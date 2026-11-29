@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795923959-208c.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795924320-8e7c.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -103,20 +103,23 @@ Estado: **pospuesta** (25 nov 2026). Nada se ha conectado todavía.
   red de las cámaras, autorización y avisos de videovigilancia). La fase 1,
   búsqueda en clips MP4 exportados, ya está en la pestaña Cámaras.
 
-## Estilo felino
+## Estilo robótico
 
-- Concepto: el gato caza como nosotros rastreamos envíos. Gato en la marca
-  cuando la empresa no sube logo y en la pantalla del cliente; gato al acecho
-  junto al título de la búsqueda; ojos de gato que rastrean de lado a lado
-  mientras la IA busca; gato dormido en los mensajes vacíos ("sin presa").
-- Fondo: un rastro de huellas de gato que aparecen una tras otra, como un gato
-  caminando (la app ya llama "huella" al rastro visual de cada paquete).
-- Se mantiene la franja tricolor con las proporciones de la bandera
-  (amarillo 2, azul 1, rojo 1). Paleta gris grafito (noche) y gris claro
-  (día); el único color fuerte son los ojos ámbar del gato.
+- Ilustración técnica de línea, como un plano de bodega: un brazo robótico
+  escanea una caja con un láser ámbar junto al título de la búsqueda, y un
+  robot de bodega (AMR) lleva otra caja. Emblema de la marca (cuando la
+  empresa no sube logo) y de la pantalla del cliente: una pinza robótica
+  sosteniendo una caja.
+- Mientras la IA busca, un láser recorre una caja en el radar. En los
+  mensajes vacíos, un robot de bodega en espera.
+- Fondo: plano de bodega con estanterías, ruta punteada con nodos y un robot
+  que la recorre.
+- Paleta gris grafito (noche) y gris claro (día) con acento ámbar industrial
+  para láser y articulaciones; franja tricolor con las proporciones de la
+  bandera (2:1:1).
 - Funciona en modo noche, día y agente; sin movimiento si el dispositivo
   pide reducir animaciones. El administrador puede apagarlo en Tablero →
-  Marca de la empresa → Estilo felino.
+  Marca de la empresa → Estilo robótico.
 
 ## Pendiente: imagen visual (pospuesta)
 

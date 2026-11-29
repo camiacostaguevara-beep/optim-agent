@@ -22,7 +22,7 @@
   --grid:rgba(220,220,225,.05);
   --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.6);
   --f-display:"Chakra Petch","Rajdhani",system-ui,sans-serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
-  --ojo:#f5b400;--co-am:#fcd116;--co-az:#003893;--co-ro:#ce1126;--ruff:var(--bg);--nieve:color-mix(in srgb,var(--ink) 18%,var(--bg));
+  --laser:#f59e0b;--co-am:#fcd116;--co-az:#003893;--co-ro:#ce1126;--ruff:var(--bg);--nieve:color-mix(in srgb,var(--ink) 18%,var(--bg));
   --bar-h:62px;--tab-h:66px;color-scheme:dark;
 }
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
@@ -199,27 +199,41 @@ body[data-modo=cliente] .shell,body[data-modo=cliente] #estilo_btn,body[data-mod
 .marca-prev{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* Estilo felino: el gato caza como nosotros rastreamos envíos. Sus huellas cruzan el fondo (la app ya llama "huella" al rastro visual de cada paquete);
-   ojos que rastrean mientras la IA busca; gato dormido cuando no hay presa. Franja con las proporciones de la bandera (2:1:1). */
+/* Estilo robótico: líneas técnicas como un plano de bodega. Un brazo robótico escanea una caja junto a la búsqueda,
+   al fondo un robot de bodega recorre su ruta entre estanterías, y un láser ámbar marca cada escaneo. Franja con las proporciones de la bandera (2:1:1). */
 .cielo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.huellas{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);opacity:.07}
-.huellas use{animation:pisada 14s linear infinite}
-.huellas use:nth-child(1){animation-delay:0.0s}.huellas use:nth-child(2){animation-delay:0.7s}.huellas use:nth-child(3){animation-delay:1.4s}.huellas use:nth-child(4){animation-delay:2.1s}.huellas use:nth-child(5){animation-delay:2.8s}.huellas use:nth-child(6){animation-delay:3.5s}.huellas use:nth-child(7){animation-delay:4.2s}.huellas use:nth-child(8){animation-delay:4.9s}.huellas use:nth-child(9){animation-delay:5.6s}.huellas use:nth-child(10){animation-delay:6.3s}.huellas use:nth-child(11){animation-delay:7.0s}
-@keyframes pisada{0%{opacity:0}3%{opacity:1}55%{opacity:1}75%,100%{opacity:0}}
+.plano{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);opacity:.09}
+.plano .rack{fill:none;stroke:currentColor;stroke-width:2}
+.plano .ruta{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:8 10}
+.plano .nodo{fill:var(--bg);stroke:currentColor;stroke-width:2}
+.plano .bot{fill:currentColor}.plano .bot-led{fill:var(--laser)}
 .franja{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--co-am) 0 50%,var(--co-az) 50% 75%,var(--co-ro) 75% 100%)}
-.marca .ini svg{width:26px;height:22px;--ruff:color-mix(in srgb,var(--brand) 80%,var(--info))}
+.marca .ini svg{width:24px;height:24px}
 .radar{width:34px;height:34px}
-.radar .ojos{position:absolute;left:50%;top:50%;width:24px;height:10px;margin:-5px 0 0 -12px;z-index:1}
-.radar .pupila{fill:#111;animation:rastreo 1.8s ease-in-out infinite}
-@keyframes rastreo{0%,100%{transform:translateX(-2.6px)}50%{transform:translateX(2.6px)}}
-.vacio{display:flex;gap:14px;align-items:center;padding:6px 0}.vacio svg{width:58px;height:33px;flex:none;color:color-mix(in srgb,var(--ink) 70%,var(--bg));--ruff:var(--bg);transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite}.vacio p{margin:0}
-@keyframes respira{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
-.gato-hero{float:right;width:168px;height:84px;margin:6px 0 0 18px;color:color-mix(in srgb,var(--ink) 82%,var(--bg));--ruff:var(--bg);animation:acecho 9s ease-in-out infinite}
-@keyframes acecho{0%,100%{transform:translateX(0)}45%{transform:translateX(-6px)}55%{transform:translateX(-6px)}}
-@media(max-width:640px){.gato-hero{width:104px;height:52px;margin:2px 0 0 10px}}
-.portal-gato{display:block;width:64px;height:54px;color:var(--ink);--ruff:var(--surface-solid);margin:0 0 12px}
-[data-colombia="off"] .gato-hero,[data-estilo="agente"] .gato-hero,[data-colombia="off"] .cielo,[data-colombia="off"] .franja,[data-colombia="off"] .radar .ojos,[data-colombia="off"] .portal-gato,[data-colombia="off"] .vacio svg{display:none}
-[data-estilo="agente"] .huellas{color:#ffffff;opacity:.05}[data-estilo="agente"] .franja{filter:saturate(.75)}
+.radar .scan{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;color:var(--ink);z-index:1}
+.radar .laser{stroke:var(--laser);stroke-width:1.6;stroke-linecap:round;animation:laserMini 1.6s ease-in-out infinite}
+@keyframes laserMini{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+.vacio{display:flex;gap:14px;align-items:center;padding:6px 0}.vacio svg{width:58px;height:33px;flex:none;color:var(--mute)}.vacio p{margin:0}
+.robot-hero{float:right;width:230px;height:138px;margin:-10px 0 0 18px}
+.robot-hero .rh-piso{stroke:var(--mute);stroke-width:1.4;stroke-dasharray:3 4;fill:none}
+.robot-hero .rh-sol{fill:var(--surface-2);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.robot-hero .rh-tubo{stroke:var(--ink);stroke-width:10;stroke-linecap:round;fill:none}
+.robot-hero .rh-tubo-in{stroke:var(--surface-2);stroke-width:6.6;stroke-linecap:round;fill:none}
+.robot-hero .rh-jun{fill:var(--surface-2);stroke:var(--laser);stroke-width:2}
+.robot-hero .rh-lin{stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;fill:none}
+.robot-hero .rh-haz{fill:none;stroke:var(--laser);stroke-width:1;stroke-dasharray:2 2.4;opacity:.8}
+.robot-hero .rh-laser{stroke:var(--laser);stroke-width:1.6;stroke-linecap:round;animation:laser 2.8s ease-in-out infinite}
+.robot-hero .rh-rueda{fill:var(--ink)}.robot-hero .rh-led{fill:var(--laser);animation:led 1.4s steps(2,jump-none) infinite}
+.robot-hero .rh-ante{transform-box:view-box;transform-origin:88px 40px;animation:brazo 7s ease-in-out infinite}
+.robot-hero .rh-amr{animation:amr 10s ease-in-out infinite}
+@keyframes laser{0%,100%{transform:translateY(0)}50%{transform:translateY(24px)}}
+@keyframes brazo{0%,100%{transform:rotate(0)}50%{transform:rotate(-3.5deg)}}
+@keyframes amr{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+@keyframes led{0%{opacity:1}100%{opacity:.25}}
+@media(max-width:640px){.robot-hero{width:132px;height:80px;margin:-2px 0 0 10px}}
+.portal-pinza{display:block;width:44px;height:44px;color:var(--ink);margin:0 0 12px}
+[data-colombia="off"] .robot-hero,[data-estilo="agente"] .robot-hero,[data-colombia="off"] .cielo,[data-colombia="off"] .franja,[data-colombia="off"] .radar .scan,[data-colombia="off"] .portal-pinza,[data-colombia="off"] .vacio svg{display:none}
+[data-estilo="agente"] .plano{color:#ffffff;opacity:.06}[data-estilo="agente"] .franja{filter:saturate(.75)}
 
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 /* ===== MODO AGENTE: estilo alternativo negro, de unidad de rastreo. Se activa por dispositivo con el botón del ojo. ===== */
@@ -289,11 +303,8 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-gato-acecho" viewBox="0 0 124 62"><path d="M100 36C110 34 117 25 114 14 112.6 9.4 107.6 8.6 106.4 12.6" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/><path d="M30 30C38 23.6 56 24.4 74 25.2 88 25.8 101 29 102 38.4 102.8 45.6 96 50.4 86 50.4H40C32 50.4 26.6 45.4 26.6 38.6Z" fill="currentColor"/><path d="M84 46 92.4 57.6H99L95.6 54.2 92 42ZM70 47 73 57.6H79.4L77 46ZM30 44 27 57.6H33.6L37.6 46ZM40 46 41.6 57.6H48L47.6 47Z" fill="currentColor"/><g transform="translate(0 3)"><path d="M8.6 34.4C7.4 27.6 11.4 21.6 17.4 19.4L16.6 7.4 25.4 16.6C28 16.4 30.6 17 32.6 18.2L38.8 9.4 39.6 22.4C42 26.4 41.6 32.2 38.2 36 33.4 41.4 22.6 42.4 15.6 40.2 12 39 9.4 37.2 8.6 34.4Z" fill="currentColor"/><path d="M14.6 27.2C16.4 25.6 19.6 25.6 21.4 27.4 19.6 29.4 16.4 29.4 14.6 27.2ZM26.4 26.4C28.2 24.8 31.4 24.8 33.2 26.6 31.4 28.6 28.2 28.6 26.4 26.4Z" fill="var(--ojo,#f5b400)"/><path d="M17.6 25.9H18.6V28.6H17.6ZM29.4 25.1H30.4V27.8H29.4Z" fill="#111"/><path d="M8.4 33.2 11.6 31.4 12.2 34Z" fill="var(--ruff,#111)" opacity=".5"/></g></symbol>
-<symbol id="i-gato" viewBox="0 0 40 34"><path d="M6 14 5 2 15.4 9C18.2 8.2 21.8 8.2 24.6 9L35 2 34 14C36.2 18 36.2 24 32.4 28 28 32.4 12 32.4 7.6 28 3.8 24 3.8 18 6 14Z" fill="currentColor"/><path d="M10.6 19.4C12.4 17.4 16 17.4 17.8 19.6 16 21.6 12.4 21.6 10.6 19.4ZM22.2 19.6C24 17.4 27.6 17.4 29.4 19.4 27.6 21.6 24 21.6 22.2 19.6Z" fill="var(--ruff,#fff)"/><path d="M18.6 24H21.4L20 25.6Z" fill="var(--ruff,#fff)"/></symbol>
-<symbol id="i-huella" viewBox="0 0 24 24"><path d="M12 11.4C15.6 11.4 18.4 14.6 18.4 17.6 18.4 20 16.4 21 14.6 20.6 13.6 20.4 12.8 20 12 20S10.4 20.4 9.4 20.6C7.6 21 5.6 20 5.6 17.6 5.6 14.6 8.4 11.4 12 11.4Z" fill="currentColor"/><ellipse cx="5.4" cy="10" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="9.6" cy="5.6" rx="2.3" ry="2.9" fill="currentColor"/><ellipse cx="14.4" cy="5.6" rx="2.3" ry="2.9" fill="currentColor"/><ellipse cx="18.6" cy="10" rx="2.2" ry="2.7" fill="currentColor"/></symbol>
-<symbol id="i-gato-dormido" viewBox="0 0 64 36"><path d="M50 30C60 30 62 20 56 16" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="34" cy="23" rx="22" ry="11" fill="currentColor"/><path d="M6.6 26C5.4 20.6 8.4 16 13 14.6L12.6 6.8 18.4 12.6C20.2 12.4 22 12.8 23.4 13.6L27.6 7.6 28.2 16.4C30 19.4 29.4 23.6 26.8 26.2 23 30 13 30.6 9.4 28.6 8 27.8 7 27 6.6 26Z" fill="currentColor"/><path d="M12 21.6Q14 23 16 21.6M19.6 21.2Q21.6 22.6 23.6 21.2" fill="none" stroke="var(--ruff,#fff)" stroke-width="1.2" stroke-linecap="round"/><path d="M6 33.4H58" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".35"/></symbol>
-<symbol id="i-ojos" viewBox="0 0 40 16"><path d="M2 8C5.4 3.4 12.6 3.4 16 8 12.6 12.6 5.4 12.6 2 8ZM24 8C27.4 3.4 34.6 3.4 38 8 34.6 12.6 27.4 12.6 24 8Z" fill="var(--ojo,#f5b400)"/></symbol>
+<symbol id="i-pinza" viewBox="0 0 32 32"><path d="M16 2V6.5M5.5 6.5H26.5M7.5 6.5V23L11.5 27.5M24.5 6.5V23L20.5 27.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="11.2" y="11" width="9.6" height="10" rx="1.2" fill="currentColor"/></symbol>
+<symbol id="i-amr" viewBox="0 0 64 36"><path d="M4 34H60" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".4"/><rect x="10" y="20" width="44" height="8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="21" y="6" width="22" height="14" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 11H43" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="30.5" r="3" fill="currentColor"/><circle cx="47" cy="30.5" r="3" fill="currentColor"/><circle cx="14.6" cy="24" r="1.6" fill="var(--laser,#f59e0b)"/></symbol>
 <symbol id="i-buscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
 <symbol id="i-registrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
 <symbol id="i-reclamos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
@@ -312,18 +323,11 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 </defs></svg>
 <div class="fondo" aria-hidden="true"></div>
 <div class="cielo" aria-hidden="true">
-  <svg class="huellas" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMax slice">
-    <use href="#i-huella" x="43" y="804" width="26" height="26" transform="rotate(72 56 817)"/>
-    <use href="#i-huella" x="135" y="803" width="26" height="26" transform="rotate(72 148 816)"/>
-    <use href="#i-huella" x="211" y="750" width="26" height="26" transform="rotate(72 224 763)"/>
-    <use href="#i-huella" x="303" y="749" width="26" height="26" transform="rotate(72 316 762)"/>
-    <use href="#i-huella" x="379" y="696" width="26" height="26" transform="rotate(72 392 709)"/>
-    <use href="#i-huella" x="471" y="695" width="26" height="26" transform="rotate(72 484 708)"/>
-    <use href="#i-huella" x="547" y="642" width="26" height="26" transform="rotate(72 560 655)"/>
-    <use href="#i-huella" x="639" y="641" width="26" height="26" transform="rotate(72 652 654)"/>
-    <use href="#i-huella" x="715" y="588" width="26" height="26" transform="rotate(72 728 601)"/>
-    <use href="#i-huella" x="807" y="587" width="26" height="26" transform="rotate(72 820 600)"/>
-    <use href="#i-huella" x="883" y="534" width="26" height="26" transform="rotate(72 896 547)"/>
+  <svg class="plano" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <rect class="rack" x="130" y="760" width="360" height="16" rx="2"/><rect class="rack" x="130" y="790" width="360" height="16" rx="2"/><rect class="rack" x="560" y="610" width="270" height="16" rx="2"/><rect class="rack" x="560" y="640" width="270" height="16" rx="2"/><rect class="rack" x="900" y="735" width="250" height="16" rx="2"/><rect class="rack" x="900" y="765" width="250" height="16" rx="2"/><rect class="rack" x="1220" y="700" width="170" height="16" rx="2"/><rect class="rack" x="1220" y="730" width="170" height="16" rx="2"/>
+    <path class="ruta" d="M90 840H520V700H860V820H1180V640H1400"/>
+    <circle class="nodo" cx="90" cy="840" r="6"/><circle class="nodo" cx="520" cy="840" r="6"/><circle class="nodo" cx="520" cy="700" r="6"/><circle class="nodo" cx="860" cy="700" r="6"/><circle class="nodo" cx="860" cy="820" r="6"/><circle class="nodo" cx="1180" cy="820" r="6"/><circle class="nodo" cx="1180" cy="640" r="6"/><circle class="nodo" cx="1400" cy="640" r="6"/>
+    <g><rect class="bot" x="-13" y="-8" width="26" height="16" rx="3"/><circle class="bot-led" cx="9" cy="0" r="2.6"/><animateMotion dur="52s" repeatCount="indefinite" rotate="auto" path="M90 840H520V700H860V820H1180V640H1400"/></g>
   </svg>
 </div>
 <header class="appbar"><span class="franja" aria-hidden="true"></span>
@@ -352,7 +356,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
   <div id="banner"></div>
 
   <section id="buscar">
-    <div class="hero"><svg class="gato-hero" viewBox="0 0 124 62" role="img" aria-label="Gato al acecho"><use href="#i-gato-acecho"/></svg><div class="eyebrow" id="h_eye">Centro de búsqueda · Red nacional de custodias</div><h1 id="h_tit">¿Qué envió el cliente?</h1><p id="h_txt">Escriba lo que describe: objeto, color, marca, ciudad, peso o parte de la guía. La búsqueda cubre todas las sedes, y "Buscar con IA" entiende descripciones vagas.</p></div>
+    <div class="hero"><svg class="robot-hero" viewBox="0 0 200 120" role="img" aria-label="Brazo robótico escaneando una caja">  <path class="rh-piso" d="M8 112H192"/>  <path class="rh-sol" d="M28 112 34 97H58L64 112Z"/><rect class="rh-sol" x="38" y="87" width="16" height="10" rx="2"/>  <path class="rh-tubo" d="M46 84 88 40"/><path class="rh-tubo-in" d="M46 84 88 40"/>  <circle class="rh-jun" cx="46" cy="84" r="7"/>  <g class="rh-ante">    <path class="rh-tubo" d="M88 40 136 50"/><path class="rh-tubo-in" d="M88 40 136 50"/>    <circle class="rh-jun" cx="136" cy="50" r="4.6"/>    <path class="rh-lin" d="M136 55V62M128 62H144M129 62V71M143 62V71"/>    <path class="rh-haz" d="M136 64 122 84H150Z"/>  </g>  <circle class="rh-jun rh-codo" cx="88" cy="40" r="6"/>  <rect class="rh-sol" x="121" y="84" width="30" height="28" rx="1.5"/><path class="rh-lin" d="M121 91H151M131 98H141"/>  <line class="rh-laser" x1="118" x2="154" y1="86" y2="86"/>  <g class="rh-amr"><rect class="rh-sol" x="160" y="101" width="30" height="6" rx="2.4"/><rect class="rh-sol" x="166" y="88" width="18" height="13" rx="1"/><path class="rh-lin" d="M166 93H184"/><circle class="rh-rueda" cx="166" cy="109" r="2.4"/><circle class="rh-rueda" cx="184" cy="109" r="2.4"/><circle class="rh-led" cx="162.6" cy="104" r="1.3"/></g></svg><div class="eyebrow" id="h_eye">Centro de búsqueda · Red nacional de custodias</div><h1 id="h_tit">¿Qué envió el cliente?</h1><p id="h_txt">Escriba lo que describe: objeto, color, marca, ciudad, peso o parte de la guía. La búsqueda cubre todas las sedes, y "Buscar con IA" entiende descripciones vagas.</p></div>
     <div class="pulso" id="pulso" aria-live="polite"></div>
     <form class="bar" id="sform">
       <input id="q" placeholder="Ej.: tenis negros Nike talla 42 para Medellín" aria-label="Descripción del cliente">
@@ -603,15 +607,16 @@ const TEXTOS={
   agente:{eye:'Unidad de rastreo · Red nacional',tit:'Localizar envío',txt:'Describa el objetivo: objeto, color, marca, ciudad, peso o fragmento de guía. El rastreo cubre todas las sedes y la IA interpreta descripciones vagas.',ph:'Objetivo: tenis negros Nike talla 42, destino Medellín',bus:'Rastrear',ia:'Rastreo con IA',btn:'Modo normal'}};
 function aplicarEstilo(){
   const ag=document.documentElement.dataset.estilo==='agente',t=TEXTOS[ag?'agente':'normal'],set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
-  set('h_eye',!ag&&document.documentElement.dataset.colombia!=='off'?'Instinto felino · Red nacional de custodias':t.eye);set('h_tit',t.tit);set('h_txt',t.txt);set('b_buscar',t.bus);set('aiq',t.ia);
+  set('h_eye',!ag&&document.documentElement.dataset.colombia!=='off'?'Rastreo robótico · Red nacional de custodias':t.eye);set('h_tit',t.tit);set('h_txt',t.txt);set('b_buscar',t.bus);set('aiq',t.ia);
   const q=document.getElementById('q');if(q)q.placeholder=t.ph;
   const b=document.getElementById('estilo_btn');if(b){b.setAttribute('aria-pressed',ag);b.title=ag?'Volver al estilo normal':'Cambiar al modo agente';b.querySelector('span').textContent=t.btn}
 }
 document.getElementById('estilo_btn').addEventListener('click',()=>{const r=document.documentElement;if(r.dataset.estilo==='agente')delete r.dataset.estilo;else r.dataset.estilo='agente';
   try{localStorage.setItem('custodia_estilo',r.dataset.estilo||'')}catch(e){}aplicarEstilo()});
 aplicarEstilo();
-const escaneo=t=>`<div class="escaneo"><span class="radar" aria-hidden="true"><svg class="ojos" viewBox="0 0 40 16"><use href="#i-ojos"/><rect class="pupila" x="8.3" y="4.2" width="1.4" height="7.6" rx=".7"/><rect class="pupila" x="30.3" y="4.2" width="1.4" height="7.6" rx=".7"/></svg></span><span>${esc(t)}</span></div>`;
-const vacio=t=>`<div class="vacio"><svg viewBox="0 0 64 36" aria-hidden="true"><use href="#i-gato-dormido"/></svg><p class="meta">${esc(t)}</p></div>`;
+try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const pl=document.querySelector('.plano');if(pl&&pl.pauseAnimations)pl.pauseAnimations()}}catch(e){}
+const escaneo=t=>`<div class="escaneo"><span class="radar" aria-hidden="true"><svg class="scan" viewBox="0 0 20 20"><rect x="4.5" y="5" width="11" height="10.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9H15.5" stroke="currentColor" stroke-width="1.1"/><line class="laser" x1="2" x2="18" y1="5" y2="5"/></svg></span><span>${esc(t)}</span></div>`;
+const vacio=t=>`<div class="vacio"><svg viewBox="0 0 64 36" aria-hidden="true"><use href="#i-amr"/></svg><p class="meta">${esc(t)}</p></div>`;
 function renderPulso(){const el=document.getElementById('pulso');if(!el)return;const c=custodia(),ns=new Set([...(typeof sedes==='function'?sedes().map(x=>x.nombre):[]),...c.map(p=>p.sede).filter(Boolean)]).size,ra=S.rec.filter(r=>r.estado==='abierto').length,nn=c.filter(p=>p.nn&&!p.guia).length;
   el.innerHTML=`<span><b>${ns||1}</b>sede(s) en red</span><span><b>${c.length}</b>en custodia</span><span><b>${ra}</b>reclamo(s) abierto(s)</span>${nn?`<span><b>${nn}</b>NN</span>`:''}<span class="ia"><b>${S.sample?'●':'○'}</b>${S.sample?'IA activa':'IA no disponible'}</span>`}
 const recuperable=p=>['custodia','separado','rezago'].includes(p.estado);
@@ -1214,7 +1219,7 @@ function aplicarMarca(m){
   if(HEX.test(MARCA.color)){r.setProperty('--brand',MARCA.color);r.setProperty('--on-brand',lumin(MARCA.color)>.42?'#111111':'#ffffff')}else{r.removeProperty('--brand');r.removeProperty('--on-brand')}
   $('#marca_nom').textContent=MARCA.nombre||'Custodia';$('#marca_sub').textContent=MARCA.nombre?'Custodia de envíos':'Buscador de envíos en custodia';
   const lg=$('#marca_logo'),ini=$('#marca_ini');
-  if(String(MARCA.logo).startsWith('data:image/')){lg.src=MARCA.logo;lg.alt=MARCA.nombre||'Logo';lg.hidden=false;ini.hidden=true}else{lg.hidden=true;ini.hidden=false;if(MARCA.colombia!==false)ini.innerHTML='<svg viewBox="0 0 40 34" aria-hidden="true"><use href="#i-gato"/></svg>';else ini.textContent=(MARCA.nombre||'C').trim().charAt(0).toUpperCase()}
+  if(String(MARCA.logo).startsWith('data:image/')){lg.src=MARCA.logo;lg.alt=MARCA.nombre||'Logo';lg.hidden=false;ini.hidden=true}else{lg.hidden=true;ini.hidden=false;if(MARCA.colombia!==false)ini.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-pinza"/></svg>';else ini.textContent=(MARCA.nombre||'C').trim().charAt(0).toUpperCase()}
   document.documentElement.dataset.colombia=MARCA.colombia===false?'off':'on';if(typeof aplicarEstilo==='function')aplicarEstilo();
   try{localStorage.setItem('custodia_marca',JSON.stringify(MARCA))}catch(e){}
   renderMarcaAdmin();
@@ -1227,7 +1232,7 @@ function renderMarcaAdmin(){
   el.innerHTML=`<h3>Marca de la empresa</h3><p class="meta">El nombre, el logo y el color de la transportadora aparecen en toda la app y en las etiquetas QR. Todo el equipo los ve.</p>
   <div class="row2"><label class="f">Nombre de la empresa<input id="mk_n" value="${esc(b.nombre)}" placeholder="Ej.: Envíos del Pacífico"></label><label class="f">Color principal<input id="mk_c" type="color" value="${HEX.test(b.color)?b.color:'#e2571b'}"></label></div>
   <div class="marca-prev"><span>${String(b.logo).startsWith('data:image/')?`<img src="${esc(b.logo)}" alt="" style="height:40px;max-width:160px;object-fit:contain">`:'<span class="meta">Sin logo</span>'}</span><span class="btn sm" style="background:${HEX.test(b.color)?b.color:'var(--brand)'};color:${HEX.test(b.color)&&lumin(b.color)>.42?'#111':'#fff'};pointer-events:none">Botón de ejemplo</span></div>
-  <label class="check"><input type="checkbox" id="mk_co" ${b.colombia!==false?'checked':''}> Estilo felino: gato cazador, huellas en el fondo y franja tricolor</label>
+  <label class="check"><input type="checkbox" id="mk_co" ${b.colombia!==false?'checked':''}> Estilo robótico: brazo robótico que escanea, robot de bodega en ruta al fondo y franja tricolor</label>
   <input type="file" id="mk_f" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
   <div class="bar"><button class="btn alt sm" id="mk_l" type="button">Subir logo</button><button class="btn red sm" id="mk_g" type="button">Guardar marca</button>${MARCA.nombre||MARCA.color||MARCA.logo?'<button class="btn alt sm" id="mk_x" type="button">Volver a la marca Custodia</button>':''}</div>`;
   const tomar=()=>{marcaBorr={...b,nombre:$('#mk_n').value.trim().slice(0,60),color:$('#mk_c').value,colombia:$('#mk_co').checked}};
@@ -2095,7 +2100,7 @@ function modoCliente(){
   document.body.dataset.modo='cliente';closeM();const pub=S.pub||{},num=/^\d{10,15}$/.test(pub.whatsapp||'')?pub.whatsapp:'';
   if(pub.nombre||pub.logo||pub.color||pub.colombia===false)aplicarMarca({nombre:pub.nombre||'',logo:pub.logo||'',color:pub.color||'',colombia:pub.colombia!==false});
   const el=$('#portal');el.hidden=false;
-  el.innerHTML=`<div class="card"><svg class="portal-gato" viewBox="0 0 40 34" aria-hidden="true"><use href="#i-gato"/></svg><h1>¿No ha llegado su envío?</h1>
+  el.innerHTML=`<div class="card"><svg class="portal-pinza" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-pinza"/></svg><h1>¿No ha llegado su envío?</h1>
   <p>Repórtelo en nuestro formulario. Lo buscamos en todas nuestras bodegas y oficinas y le respondemos por WhatsApp.</p>
   <p class="meta">Por su seguridad, aquí no se muestran envíos, fotos ni reclamos de otras personas: usted solo ingresa los datos de su envío.</p>
   ${num?`<div class="bar"><a class="btn red" href="${esc(FORM_URL+'#w'+num)}" target="_blank" rel="noopener">Reportar mi envío</a><a class="btn alt" href="https://wa.me/${num}" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>`
