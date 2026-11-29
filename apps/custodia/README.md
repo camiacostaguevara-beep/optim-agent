@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795927062-6004.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795960195-892e.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -97,6 +97,17 @@ interfaz, pero sin datos.
   ciudades. El enlace de cada lote se arma con la plantilla que guarda el
   administrador (`config/subasta.url`, https, `{lote}`). El registro, los
   permisos y las ofertas los maneja la página de la transportadora.
+- "Foto de venta con fondo" (cada lote): se elige o se sube una foto solo del
+  objeto; la app lo recorta en el equipo (color del borde como fondo,
+  relleno desde los bordes con sensibilidad ajustable, la pieza más grande,
+  borde encogido 1 px; la IA, si está, marca el rectángulo del objeto) y lo
+  pone con sombra sobre un fondo (estudio blanco, carbón, café con leche, luz
+  ámbar, vitrina o el color de la empresa) en un cuadrado de 1200 px. Si no
+  logra separarlo, usa la foto enmarcada. La foto de venta pasa a ser la
+  primera del lote y la del catálogo web.
+- Registro: casilla "Llegó sin caja" para objetos que vienen sueltos: acepta
+  fotos, los marca como fotos del objeto y los manda a los estantes OB/OD sin
+  registrarlos como abiertos.
 
 ## Pendiente: integración con los sistemas de la transportadora (pospuesta)
 
