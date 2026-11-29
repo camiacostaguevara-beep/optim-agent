@@ -273,8 +273,10 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <div class="bloques">
       <div class="bloque">
         <h3>Publicar lotes</h3>
-        <p>Suba el archivo .zip que exporta Custodia en Subastas → Catálogo web (o solo su catalogo.json). Las fotos se guardan aquí y los lotes quedan publicados.</p>
-        <div class="fila"><input id="imp_archivo" type="file" accept=".zip,.json,application/zip,application/json"><button class="btn sm" id="imp_btn" type="button">Importar</button></div>
+        <p>En Custodia → Subastas toque «Publicar en la página». Luego pegue aquí (Ctrl+V, o mantenga presionado y toque Pegar): los lotes quedan publicados con sus fotos.</p>
+        <textarea id="imp_pegar" rows="3" placeholder="Pegar lotes de Custodia" aria-label="Pegar lotes de Custodia"></textarea>
+        <p>También puede subir el .zip o el .json que exporta Custodia.</p>
+        <div class="fila"><input id="imp_archivo" type="file" accept=".zip,.json,application/zip,application/json"><button class="btn sm" id="imp_btn" type="button">Importar archivo</button></div>
         <p id="imp_estado" class="mono"></p>
       </div>
       <div class="bloque">
@@ -525,18 +527,34 @@ $('#of_csv').onclick=async()=>{const filas=[['lote','titulo','postor','documento
   try{await S.downloads.save({filename:'ofertas-'+new Date().toISOString().slice(0,10)+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('No se descargó el archivo.')}};
 
 function cargarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-$('#imp_btn').onclick=async e=>{const f=$('#imp_archivo').files[0],st=$('#imp_estado');if(!f)return toast('Elija el archivo .zip o catalogo.json.');const b=e.currentTarget;b.disabled=true;
-  try{let cat,zip=null;
-    if(/\.zip$/i.test(f.name)||f.type.includes('zip')){st.textContent='Abriendo el .zip…';if(!window.JSZip)await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');zip=await JSZip.loadAsync(f);const j=zip.file('catalogo.json');if(!j)throw new Error('El .zip no trae catalogo.json. Use el que exporta Custodia.');cat=JSON.parse(await j.async('string'))}
+/* Publica los lotes de un catálogo de Custodia: fotos dentro del .zip, o pegadas como data:image (botón «Publicar en la página») */
+let importando=false;
+async function importar(cat,zip){const st=$('#imp_estado');
+  if(!S.db||!S.admin)throw new Error('Solo el operador puede publicar lotes.');
+  const L=(cat&&Array.isArray(cat.lotes)?cat.lotes:[]).map(normalLote).filter(Boolean);if(!L.length)throw new Error('No se encontraron lotes en lo que pegó o subió.');
+  let n=0,fotos=0;
+  for(const x of L){st.textContent=`Publicando ${++n} de ${L.length}: ${x.lote}…`;const raw=(cat.lotes.find(r=>String(r.lote).slice(0,60)===x.lote)||{}).fotos||[];const urls=[];
+    for(const p of raw.slice(0,8)){const f=String(p||'');let blob=null;
+      const m=f.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if(m){const bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:m[1]})}
+      else if(zip){const zf=zip.file(f);if(zf){const tipo=/\.png$/i.test(f)?'image/png':/\.webp$/i.test(f)?'image/webp':'image/jpeg';blob=new Blob([await zf.async('blob')],{type:tipo})}}
+      else if(/^https:\/\//.test(f)){urls.push(f);continue}
+      if(blob&&S.assets){const r=await S.assets.upload(blob);urls.push(r.url||('/_blob/'+r.id));fotos++}}
+    x.fotos=urls;x.importado=new Date().toISOString();await S.db.doc('lotes/'+idSeguro(x.lote)).set(x)}
+  st.textContent=`Listo: ${L.length} lote(s) y ${fotos} foto(s) publicados.`;toast(`${L.length} lote(s) publicados en la página`);
+  const primero=L[0];if(primero)setTimeout(()=>{location.hash='lote-'+idSeguro(primero.lote)},400)}
+async function importarSeguro(fn){if(importando)return;importando=true;const st=$('#imp_estado');
+  try{await fn()}catch(err){st.textContent=(err&&err.message&&!/^[A-Z_]+$/.test(err.message)&&!/JSON|token/i.test(err.message)?err.message:'No se pudo leer. Vuelva a tocar «Publicar en la página» en Custodia y pegue de nuevo.')}
+  finally{importando=false}}
+$('#imp_btn').onclick=e=>{const f=$('#imp_archivo').files[0];if(!f)return toast('Elija el archivo .zip o .json.');const b=e.currentTarget;b.disabled=true;
+  importarSeguro(async()=>{let cat,zip=null;
+    if(/\.zip$/i.test(f.name)||f.type.includes('zip')){$('#imp_estado').textContent='Abriendo el .zip…';if(!window.JSZip)await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');zip=await JSZip.loadAsync(f);const j=zip.file('catalogo.json');if(!j)throw new Error('El .zip no trae catalogo.json. Use el que exporta Custodia.');cat=JSON.parse(await j.async('string'))}
     else cat=JSON.parse(await f.text());
-    const L=(cat.lotes||[]).map(normalLote).filter(Boolean);if(!L.length)throw new Error('El catálogo no trae lotes.');
-    let n=0,fotos=0;
-    for(const x of L){st.textContent=`Publicando ${++n} de ${L.length}: ${x.lote}…`;const raw=(cat.lotes.find(r=>String(r.lote)===x.lote)||{}).fotos||[];const urls=[];
-      for(const p of raw.slice(0,8)){if(zip&&S.assets){const zf=zip.file(String(p));if(zf){const blob=await zf.async('blob');const tipo=/\.png$/i.test(p)?'image/png':/\.webp$/i.test(p)?'image/webp':'image/jpeg';const r=await S.assets.upload(new Blob([blob],{type:tipo}));urls.push(r.url||('/_blob/'+r.id));fotos++}}else if(/^https:\/\//.test(p))urls.push(p)}
-      x.fotos=urls;x.importado=new Date().toISOString();await S.db.doc('lotes/'+idSeguro(x.lote)).set(x)}
-    st.textContent=`Listo: ${L.length} lotes y ${fotos} fotos publicados.`;$('#imp_archivo').value=''
-  }catch(err){st.textContent=(err&&err.message&&!/^[A-Z_]+$/.test(err.message)?err.message:'No se pudo importar.')}
-  finally{b.disabled=false}};
+    await importar(cat,zip);$('#imp_archivo').value=''}).finally(()=>b.disabled=false)};
+const pegar=$('#imp_pegar');
+function publicarPegado(t){t=String(t||'').trim();if(!t.startsWith('{'))return;pegar.value='';importarSeguro(()=>importar(JSON.parse(t),null))}
+pegar.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t){e.preventDefault();publicarPegado(t)}});
+pegar.addEventListener('input',()=>{const t=pegar.value.trim();if(t.startsWith('{')&&t.endsWith('}'))publicarPegado(t)});
 
 /* ---------- navegación por enlace ---------- */
 function marcarHash(scroll=true){const h=decodeURIComponent(location.hash.slice(1));

@@ -62,8 +62,8 @@ printf '%s' 'CODIGO-DEL-POSTOR' | sha256sum
 ## Del depósito de Custodia al remate
 
 1. Custodia abre los paquetes que cumplieron el rezago, toma la foto del objeto fuera de la caja y le pone precio base.
-2. En Custodia → Subastas → Catálogo web se exporta el .zip.
-3. En Martillo → Panel del operador → Publicar lotes se sube ese .zip. Los lotes quedan publicados con sus fotos.
+2. En Custodia → Subastas se toca «Publicar en la página» (un lote) o «Publicar listos en la página» (todos). Custodia copia los lotes con sus fotos y muestra el botón «Abrir la página de subastas».
+3. En Martillo → Panel del operador se pega en el recuadro «Pegar lotes de Custodia». Los lotes quedan publicados con sus fotos y la página salta al primero. También se puede subir el .zip o el .json que exporta Custodia.
 4. Al cierre, el operador adjudica cada lote y descarga el CSV. El resultado de la venta se registra en Custodia (Subastas → Vendido) para la liquidación.
 
 ## Condiciones legales
