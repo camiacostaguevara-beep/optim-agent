@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795963253-c83f.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795965758-7336.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -27,6 +27,16 @@ interfaz, pero sin datos.
   eliminación pide un motivo y queda en el Tablero (quién, cuándo, por qué,
   sin guardar los datos borrados). Los archivos que la cuenta no pudo borrar
   quedan ocultos y un administrador termina de borrarlos desde el Tablero.
+
+## Sitio de subastas aparte (Martillo)
+
+La transportadora no subasta directamente. Los lotes listos se exportan desde
+Subastas → Catálogo web (.zip con fotos y catalogo.json) y se suben al sitio
+de subastas con marca propia, Martillo (`apps/subastas`), en su Panel del
+operador → Publicar lotes. Allí se hacen la inscripción con aprobación, las
+ofertas en sobre cerrado y la adjudicación. El enlace de cada lote se
+configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
+`../subastas/README.md`.
 
 ## Del rezago a la subasta, cobro y clientes
 

@@ -1,0 +1,588 @@
+<title>Martillo Remates</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Casa de remates: lista de lotes como un catálogo de martillo. Foto | descripción | sobre de oferta. Lacre como único acento. */
+:root{
+  --bg:#ECEEEA; --panel:#F8F8F5; --ink:#16191A; --muted:#5B615D; --line:#CBCFC8;
+  --seal:#8C1D2A; --seal-ink:#FFFFFF; --seal-soft:#F1DEDF; --ok:#2E6A45; --ok-soft:#DDEBE1; --warn:#8A5E0E; --warn-soft:#F3E7CC;
+  --shadow:0 1px 0 rgba(22,25,26,.06),0 8px 24px -16px rgba(22,25,26,.35);
+  --f-display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --f-body:"Instrument Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111413; --panel:#1A1E1C; --ink:#E8EAE5; --muted:#9BA29D; --line:#2C3230;
+  --seal:#D0475A; --seal-ink:#170A0C; --seal-soft:#3A1C21; --ok:#62B583; --ok-soft:#173023; --warn:#DDA94A; --warn-soft:#352A12;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 10px 28px -16px rgba(0,0,0,.8); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111413; --panel:#1A1E1C; --ink:#E8EAE5; --muted:#9BA29D; --line:#2C3230;
+  --seal:#D0475A; --seal-ink:#170A0C; --seal-soft:#3A1C21; --ok:#62B583; --ok-soft:#173023; --warn:#DDA94A; --warn-soft:#352A12;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 10px 28px -16px rgba(0,0,0,.8); color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.eyebrow{font:600 12px/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Barra superior */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand b{font:800 26px/1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.seal{width:36px;height:36px;flex:none}
+.seal path{fill:var(--seal)}
+.seal text{fill:var(--seal-ink);font:800 15px var(--f-display)}
+nav.menu{display:flex;gap:4px;flex-wrap:wrap}
+nav.menu a{padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:500;color:var(--muted)}
+nav.menu a:hover{color:var(--ink);background:var(--bg)}
+.cuenta{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:500}
+.cuenta.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+
+/* Portada */
+.hero{padding-block:44px 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero h1{font:800 clamp(44px,7vw,88px)/.92 var(--f-display);text-transform:uppercase;letter-spacing:.005em}
+.hero h1 em{font-style:normal;color:var(--seal)}
+.hero p.lead{max-width:56ch;font-size:17px;color:var(--muted);margin:16px 0 0}
+.cartel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:var(--panel);border-radius:4px}
+.cartel div{padding:14px 16px;border-left:1px solid var(--line);min-width:0}
+.cartel div:first-child{border-left:0}
+.cartel dt{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.cartel dd{margin:4px 0 0;font:800 30px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.cartel dd small{font:500 12px var(--f-body);color:var(--muted);display:block;margin-top:4px}
+.demo{margin-top:14px;padding:10px 12px;border:1px dashed var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:4px;font-size:13px}
+
+/* Cómo funciona */
+.pasos{border-block:1px solid var(--line);background:var(--panel)}
+.pasos ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pasos li{padding-block:18px;padding-right:18px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline}
+.pasos li span{font:800 34px/1 var(--f-display);color:var(--seal);grid-row:span 2}
+.pasos li b{font-weight:600}
+.pasos li p{margin:0;color:var(--muted);font-size:14px;grid-column:2}
+
+/* Filtros */
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-block:24px 12px}
+.filtros h2{font:800 30px/1 var(--f-display);text-transform:uppercase;margin-right:auto}
+.filtros input,.filtros select{height:40px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:0 12px;min-width:0}
+.filtros input{flex:1 1 220px;max-width:320px}
+
+/* Lotes */
+#lista{display:grid;gap:14px;padding-bottom:36px}
+.lote{display:grid;grid-template-columns:300px minmax(0,1fr) 250px;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);scroll-margin-top:90px;transition:outline-color .3s}
+.lote.marcado{outline:2px solid var(--seal);outline-offset:3px}
+.fotos{padding:12px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.fotos .grande{display:block;width:100%;aspect-ratio:1;max-width:100%;border-radius:2px;overflow:hidden;background:var(--bg);border:0;padding:0;cursor:zoom-in}
+.fotos .grande img{width:100%;height:100%;object-fit:contain;display:block}
+.fotos .mini{display:flex;gap:6px;flex-wrap:wrap}
+.fotos .mini button{width:52px;height:52px;padding:0;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:var(--bg);cursor:pointer}
+.fotos .mini button[aria-current="true"]{border-color:var(--seal);box-shadow:0 0 0 1px var(--seal)}
+.fotos .mini img{width:100%;height:100%;object-fit:cover;display:block}
+.sinfoto{aspect-ratio:1;max-width:100%;display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(135deg,var(--bg) 0 10px,var(--panel) 10px 20px);border:1px dashed var(--line);border-radius:2px;color:var(--muted);font-size:13px;padding:12px}
+.sinfoto b{display:block;font:800 22px var(--f-display);color:var(--ink);letter-spacing:.03em}
+.texto{padding:18px 22px;min-width:0;display:grid;gap:10px;align-content:start}
+.num{font:800 15px/1 var(--f-display);letter-spacing:.1em;color:var(--seal);text-transform:uppercase}
+.texto h3{font:600 21px/1.25 var(--f-body)}
+.texto p{margin:0;max-width:62ch;color:var(--ink)}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 16px;margin:4px 0 0}
+.ficha div{min-width:0}
+.ficha dt{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ficha dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.sobre{padding:18px;border-left:1px dashed var(--line);display:grid;gap:10px;align-content:start;background:linear-gradient(var(--panel),var(--panel)) padding-box}
+.sobre .base dt{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.sobre .base dd{margin:2px 0 0;font:800 34px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.cierra{font-size:13px;color:var(--muted)}
+.cierra b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;width:fit-content}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.seal{background:var(--seal-soft);color:var(--seal)}
+.pill.mute{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.mia{font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.mia b{font-family:var(--f-mono)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:6px;border:1px solid transparent;background:var(--seal);color:var(--seal-ink);font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{background:var(--bg)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.vacio{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:4px;color:var(--muted)}
+
+/* Condiciones */
+.cond{padding-block:32px 40px;border-top:1px solid var(--line)}
+.cond .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+.cond h2{font:800 30px/1 var(--f-display);text-transform:uppercase}
+.cond ul{margin:0;padding-left:18px;display:grid;gap:8px;max-width:70ch}
+.cond li::marker{color:var(--seal)}
+
+/* Panel del operador */
+#panel{padding-block:28px 40px;border-top:3px solid var(--seal);background:var(--panel)}
+#panel h2{font:800 34px/1 var(--f-display);text-transform:uppercase}
+.bloques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.bloque{border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg);min-width:0;display:grid;gap:10px;align-content:start}
+.bloque.ancho{grid-column:1/-1}
+.bloque h3{font:600 16px var(--f-body)}
+.bloque p{margin:0;color:var(--muted);font-size:13px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grupo{border:1px solid var(--line);border-radius:4px;background:var(--panel);margin-top:8px}
+.grupo>header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.grupo>header b{font:800 16px var(--f-display);letter-spacing:.08em;color:var(--seal)}
+.grupo>header span{color:var(--muted);font-size:13px;margin-right:auto}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=datetime-local],input[type=password],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 10px;min-height:40px;width:100%;min-width:0}
+
+/* Diálogo */
+dialog{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,12,11,.55)}
+dialog form,dialog .cuerpo{padding:22px;display:grid;gap:14px}
+dialog h2{font:800 30px/1 var(--f-display);text-transform:uppercase}
+dialog .sub{margin:-6px 0 0;color:var(--muted);font-size:14px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campos .full{grid-column:1/-1}
+label.campo{display:grid;gap:4px;font-size:13px;font-weight:500;min-width:0}
+label.check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+label.check input{margin-top:3px;flex:none}
+.acciones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.monto{display:flex;align-items:center;border:2px solid var(--ink);border-radius:6px;background:var(--panel);padding:0 12px}
+.monto span{font:800 30px var(--f-display);color:var(--muted)}
+.monto input{border:0;background:transparent;font:800 40px/1.2 var(--f-display);width:100%;min-width:0;padding:6px 8px;outline:none;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.error{color:var(--seal);font-size:13px;font-weight:500;margin:0}
+.recibo{border:1px dashed var(--line);border-radius:4px;padding:14px;display:grid;gap:6px;background:var(--bg)}
+.recibo .codigo{font:500 22px var(--f-mono);letter-spacing:.06em}
+pre.copiable{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px;margin:0;max-height:220px;overflow:auto}
+.visor img{display:block;width:100%;height:auto;max-height:75dvh;object-fit:contain;background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;z-index:20;max-width:calc(100vw - 32px)}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+
+@media (max-width:980px){
+  .lote{grid-template-columns:220px minmax(0,1fr)}
+  .sobre{grid-column:1/-1;border-left:0;border-top:1px dashed var(--line);grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+  .pasos ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .hero .wrap,.cond .wrap,.bloques{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:28px 20px}
+  .lote{grid-template-columns:minmax(0,1fr)}
+  .fotos{border-right:0;border-bottom:1px solid var(--line)}
+  .fotos .grande{aspect-ratio:4/3}
+  .sobre{grid-template-columns:minmax(0,1fr)}
+  .campos{grid-template-columns:minmax(0,1fr)}
+  nav.menu{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .cartel dd{font-size:24px}
+}
+@media (max-width:440px){.pasos ol{grid-template-columns:minmax(0,1fr)}.cartel{grid-template-columns:minmax(0,1fr)}.cartel div{border-left:0;border-top:1px solid var(--line)}.cartel div:first-child{border-top:0}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#lotes" aria-label="Inicio">
+      <svg class="seal" viewBox="0 0 40 40" aria-hidden="true"><path id="sello"/><text x="20" y="25.5" text-anchor="middle">M</text></svg>
+      <span><b id="marca">Martillo</b><small id="lema">Remates de objetos no reclamados</small></span>
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#lotes">Lotes</a>
+      <a href="#como">Cómo participar</a>
+      <a href="#condiciones">Condiciones</a>
+      <a href="#panel" id="ir_panel" hidden>Panel del operador</a>
+    </nav>
+    <button class="cuenta" id="cuenta" type="button">Inscribirme</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow" id="eyebrow">Subasta en sobre cerrado</p>
+      <h1>Objetos que nadie reclamó, <em>al mejor postor</em></h1>
+      <p class="lead">Cada lote viene de un envío que cumplió el plazo legal sin que su dueño apareciera. Lo revisamos, lo fotografiamos fuera de su caja y le ponemos un precio base. Usted ofrece en sobre cerrado y la oferta más alta se lo lleva.</p>
+      <div class="demo" id="aviso_demo" hidden>Está viendo lotes de ejemplo. El operador publica los lotes reales importando el catálogo que exporta Custodia.</div>
+    </div>
+    <dl class="cartel" aria-label="Resumen de la subasta">
+      <div><dt>Lotes</dt><dd id="c_lotes">–</dd></div>
+      <div><dt>Cierre</dt><dd id="c_cierre">–<small id="c_cierre_fecha"></small></dd></div>
+      <div><dt>Sedes</dt><dd id="c_sedes">–</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="pasos" id="como" aria-labelledby="como_t">
+  <div class="wrap">
+    <h2 id="como_t" class="eyebrow" style="padding-top:16px">Cómo participar</h2>
+    <ol>
+      <li><span>1</span><b>Inscríbase</b><p>Nombre, documento y un celular. Sus datos solo los ve el operador.</p></li>
+      <li><span>2</span><b>Espere la aprobación</b><p>El operador verifica su identidad y le habilita para ofertar.</p></li>
+      <li><span>3</span><b>Ofrezca en sobre cerrado</b><p>Nadie ve su oferta. Puede subirla las veces que quiera antes del cierre.</p></li>
+      <li><span>4</span><b>Pague y recoja</b><p id="paso4">Si gana, tiene 48 horas para pagar y recoger el objeto en la sede indicada.</p></li>
+    </ol>
+  </div>
+</section>
+
+<main id="lotes" class="wrap">
+  <div class="filtros">
+    <h2>Lotes</h2>
+    <input id="f_q" type="search" placeholder="Buscar por objeto, marca o número de lote" aria-label="Buscar lotes">
+    <select id="f_sede" aria-label="Sede"><option value="">Todas las sedes</option></select>
+    <select id="f_estado" aria-label="Estado del objeto"><option value="">Cualquier estado</option></select>
+    <select id="f_orden" aria-label="Orden">
+      <option value="lote">Por número de lote</option>
+      <option value="precio_asc">Precio base: menor a mayor</option>
+      <option value="precio_desc">Precio base: mayor a menor</option>
+    </select>
+  </div>
+  <div id="lista" aria-live="polite"><div class="vacio">Cargando lotes…</div></div>
+</main>
+
+<section class="cond" id="condiciones">
+  <div class="wrap">
+    <div>
+      <h2>Condiciones</h2>
+      <p class="eyebrow" style="margin-top:10px">Léalas antes de ofertar</p>
+    </div>
+    <ul id="lista_cond">
+      <li>Los objetos provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">Martillo</span> para su venta.</li>
+      <li>Se venden en el estado en que se encuentran, con las fotos y la descripción publicadas. No tienen garantía de fabricante ni accesorios que no aparezcan en las fotos.</li>
+      <li>La oferta es en sobre cerrado: nadie más ve su valor. Debe ser igual o mayor al precio base y puede subirla antes del cierre, nunca bajarla.</li>
+      <li>Toda oferta es vinculante. Si gana y no paga en el plazo, el lote pasa a la segunda oferta más alta y su inscripción puede quedar suspendida.</li>
+      <li id="cond_pago">Tiene 48 horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.</li>
+      <li>Sus datos personales se usan solo para esta subasta, conforme a la Ley 1581 de 2012. Puede pedir que se borren escribiendo a <span class="mono" id="cond_correo">subastas@example.com</span>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="panel" hidden aria-labelledby="panel_t">
+  <div class="wrap">
+    <p class="eyebrow">Solo lo ve el operador</p>
+    <h2 id="panel_t">Panel del operador</h2>
+    <div class="bloques">
+      <div class="bloque">
+        <h3>Publicar lotes</h3>
+        <p>Suba el archivo .zip que exporta Custodia en Subastas → Catálogo web (o solo su catalogo.json). Las fotos se guardan aquí y los lotes quedan publicados.</p>
+        <div class="fila"><input id="imp_archivo" type="file" accept=".zip,.json,application/zip,application/json"><button class="btn sm" id="imp_btn" type="button">Importar</button></div>
+        <p id="imp_estado" class="mono"></p>
+      </div>
+      <div class="bloque">
+        <h3>Cierre de la subasta</h3>
+        <p>Después de esta hora nadie puede ofertar. Los lotes pueden tener su propio cierre si vienen así en el catálogo.</p>
+        <div class="fila"><input id="cfg_cierre" type="datetime-local" style="flex:1 1 200px"><button class="btn sm" id="cfg_guardar" type="button">Guardar cierre</button></div>
+        <p id="cfg_estado"></p>
+      </div>
+      <div class="bloque ancho">
+        <div class="fila"><h3 style="margin-right:auto">Inscripciones</h3><span id="ins_cuenta" class="pill mute"></span></div>
+        <div class="tabla"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Contacto</th><th>Ciudad</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody id="ins_tabla"></tbody></table></div>
+      </div>
+      <div class="bloque ancho">
+        <div class="fila"><h3 style="margin-right:auto">Ofertas por lote</h3><button class="btn alt sm" id="of_csv" type="button">Descargar CSV</button></div>
+        <p>Ordenadas de mayor a menor. Adjudique cuando cierre la subasta; el comprador ve el resultado en su sobre.</p>
+        <div id="of_lista"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span id="pie_op">Martillo Remates</span>
+    <span>Subasta de objetos en rezago · Ley 1369 de 2009 · Datos personales: Ley 1581 de 2012</span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg_t"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money=n=>'$'+Math.round(+n||0).toLocaleString('es-CO');
+const fecha=d=>{try{return new Date(d).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+const fotoOk=u=>{u=String(u||'');return /^https:\/\//.test(u)||/^\/_blob\/[\w-]+$/.test(u)||/^[\w./-]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes('..')&&!u.startsWith('/')};
+const idSeguro=s=>String(s||'').replace(/[^A-Za-z0-9_-]/g,'-').slice(0,120);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600)}
+async function sha(s){const u=new TextEncoder().encode(String(s));if(window.crypto&&crypto.subtle){try{const b=await crypto.subtle.digest('SHA-256',u);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}}return sha256js(u)}
+/* SHA-256 en JS para páginas sin https (crypto.subtle no existe ahí) */
+function sha256js(m){const K=[],H=[];let n=2;for(let c=0;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p){if(c<8)H[c]=Math.pow(n,1/2)*2**32|0;K[c++]=Math.pow(n,1/3)*2**32|0}}
+  const l=m.length,w=new Uint8Array(((l+9+63)>>6)<<6);w.set(m);w[l]=128;const dv=new DataView(w.buffer);dv.setUint32(w.length-4,l*8);const W=new Array(64),r=(x,k)=>x>>>k|x<<(32-k);
+  for(let o=0;o<w.length;o+=64){let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){if(i<16)W[i]=dv.getUint32(o+i*4);else{const x=W[i-15],y=W[i-2];W[i]=(W[i-16]+(r(x,7)^r(x,18)^x>>>3)+W[i-7]+(r(y,17)^r(y,19)^y>>>10))|0}
+    const t1=(h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+(a&b^a&c^b&c))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+    H[0]=H[0]+a|0;H[1]=H[1]+b|0;H[2]=H[2]+c|0;H[3]=H[3]+d|0;H[4]=H[4]+e|0;H[5]=H[5]+f|0;H[6]=H[6]+g|0;H[7]=H[7]+h|0}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} d ${h} h`:h?`${h} h ${m} min`:`${m} min`}
+
+/* Sello de lacre: círculo de borde ondulado */
+(()=>{let d='';const n=18;for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,r=17+1.6*Math.sin(a*n);d+=(i?'L':'M')+(20+r*Math.cos(a)).toFixed(2)+' '+(20+r*Math.sin(a)).toFixed(2)}$('#sello').setAttribute('d',d+'Z')})();
+
+/* ---------- estado ---------- */
+const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[]},
+  ejemplo:[],ejemploFlag:false,lotesDb:null,subasta:{},resultados:{},
+  modo:'manual',db:null,user:null,uid:null,admin:false,puedeEscribir:true,
+  postor:null,aprobacion:null,mias:{},
+  todosPostores:{},todasAprob:{},todasOfertas:{},assets:null,downloads:null};
+
+const lotes=()=>{const l=S.lotesDb&&S.lotesDb.length?S.lotesDb:S.ejemplo;return l};
+const usandoEjemplo=()=>!(S.lotesDb&&S.lotesDb.length)&&S.ejemploFlag;
+const cierreDe=l=>l.cierre||S.subasta.cierre||S.cfg.cierre||'';
+const abierto=l=>{const c=cierreDe(l);return !S.resultados[l.lote]&&(!c||new Date(c)>Date.now())};
+const incr=()=>Math.max(0,+S.cfg.incrementoPct||0);
+function minimo(l){const prev=(S.mias[l.lote]||{}).monto||0;const base=+l.precio_base||0;if(!prev)return base;return Math.max(base,Math.ceil(prev*(1+incr()/100)/1000)*1000)}
+function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:''}}
+
+/* ---------- textos de marca ---------- */
+function aplicarMarca(){const c=S.cfg;$('#marca').textContent=c.nombre||'Martillo';$('#lema').textContent=c.lema||'';document.querySelectorAll('.op').forEach(e=>e.textContent=c.nombre||'Martillo');
+  $('#pie_op').textContent=(c.operador||c.nombre||'Martillo')+(c.nit?' · NIT '+c.nit:'')+(c.correo?' · '+c.correo:'');
+  if(c.correo)$('#cond_correo').textContent=c.correo;
+  const h=+c.plazoPagoHoras||48;$('#paso4').textContent=`Si gana, tiene ${h} horas para pagar y recoger el objeto en la sede indicada.`;$('#cond_pago').textContent=`Tiene ${h} horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.`;
+  $('#eyebrow').textContent=S.modo==='db'?'Subasta en sobre cerrado · inscripción con aprobación':'Subasta en sobre cerrado'}
+
+/* ---------- render de lotes ---------- */
+function filtros(){const L=lotes();const sedes=[...new Set(L.map(l=>l.sede).filter(Boolean))].sort(),est=[...new Set(L.map(l=>l.estado).filter(Boolean))].sort();
+  const fill=(sel,vals,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+vals.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
+  fill($('#f_sede'),sedes,'Todas las sedes');fill($('#f_estado'),est,'Cualquier estado');
+  $('#c_lotes').textContent=L.filter(abierto).length;
+  $('#c_sedes').textContent=sedes.length||'–';
+  const c=S.subasta.cierre||S.cfg.cierre;const r=c&&restante(c);
+  $('#c_cierre').firstChild.textContent=c?(r||'Cerrada'):'Abierta';$('#c_cierre_fecha').textContent=c?fecha(c):'sin fecha de cierre';
+  $('#aviso_demo').hidden=!usandoEjemplo()}
+
+function sobre(l){const mia=S.mias[l.lote],res=S.resultados[l.lote],ab=abierto(l),c=cierreDe(l),r=c&&restante(c);
+  let estado='';
+  if(res){estado=res.postor&&res.postor===S.uid?`<span class="pill ok">Usted ganó este lote</span><p class="cierra">Le contactaremos para el pago. Tiene ${+S.cfg.plazoPagoHoras||48} horas.</p>`:`<span class="pill mute">Adjudicado</span>`}
+  else if(!ab)estado=`<span class="pill mute">Cerrado</span>`;
+  else estado=`<p class="cierra">${c?`Cierra en <b class="mono">${esc(r)}</b>`:'Sin hora de cierre'}</p>`;
+  const tuya=mia?`<p class="mia">Su oferta: <b>${money(mia.monto)}</b><br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(mia.codigo||'')}</span></p>`:'';
+  const btn=res?'':ab?`<button class="btn" type="button" data-ofertar="${esc(l.lote)}">${mia?'Subir mi oferta':'Ofertar'}</button>`:'';
+  return `<aside class="sobre"><dl class="base" style="margin:0"><dt>Precio base</dt><dd>${money(l.precio_base)}</dd></dl>${estado}${tuya}${btn}</aside>`}
+
+function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);
+  const fotos=f.length?`<button class="grande" type="button" data-ver="${esc(l.lote)}" data-i="0" aria-label="Ampliar foto de ${esc(l.titulo)}"><img src="${esc(f[0])}" alt="${esc(l.titulo)}" loading="lazy"></button>${f.length>1?`<div class="mini">${f.map((u,i)=>`<button type="button" data-mini="${esc(l.lote)}" data-i="${i}" aria-current="${i===0}" aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`
+    :`<div class="sinfoto"><div><b>${esc(l.lote)}</b>Foto en preparación</div></div>`;
+  const ficha=[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  return `<article class="lote" id="${id}"><div class="fotos">${fotos}</div><div class="texto"><span class="num">${esc(l.lote)}</span><h3>${esc(l.titulo)}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}</article>`}
+
+function render(){filtros();const q=$('#f_q').value.trim().toLowerCase(),sd=$('#f_sede').value,es=$('#f_estado').value,ord=$('#f_orden').value;
+  let L=lotes().filter(l=>(!sd||l.sede===sd)&&(!es||l.estado===es)&&(!q||[l.lote,l.titulo,l.descripcion,l.marca,l.color].join(' ').toLowerCase().includes(q)));
+  L=L.slice().sort((a,b)=>ord==='precio_asc'?a.precio_base-b.precio_base:ord==='precio_desc'?b.precio_base-a.precio_base:(!b.fotos.length-!a.fotos.length)||a.lote.localeCompare(b.lote));
+  L.sort((a,b)=>abierto(b)-abierto(a));
+  $('#lista').innerHTML=L.length?L.map(tarjeta).join(''):`<div class="vacio">${lotes().length?'Ningún lote coincide con la búsqueda.':'Todavía no hay lotes publicados. Vuelva pronto.'}</div>`;
+  cuenta();if(S.admin)renderPanel();marcarHash(false)}
+
+/* ---------- foto: miniaturas y visor ---------- */
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mini]');if(m){const art=m.closest('.lote'),l=lotes().find(x=>x.lote===m.dataset.mini);if(!l)return;const i=+m.dataset.i;const g=art.querySelector('.grande');g.dataset.i=i;g.querySelector('img').src=l.fotos[i];art.querySelectorAll('[data-mini]').forEach(b=>b.setAttribute('aria-current',b===m));return}
+  const v=e.target.closest('[data-ver]');if(v){const l=lotes().find(x=>x.lote===v.dataset.ver);if(!l)return;visor(l,+v.dataset.i||0);return}
+  const o=e.target.closest('[data-ofertar]');if(o){ofertar(o.dataset.ofertar);return}});
+function visor(l,i){const d=$('#dlg');d.innerHTML=`<div class="cuerpo visor"><div class="fila"><span class="num" style="margin-right:auto">${esc(l.lote)}</span><button class="btn alt sm" type="button" data-cerrar>Cerrar</button></div><img src="${esc(l.fotos[i])}" alt="${esc(l.titulo)}">${l.fotos.length>1?`<div class="fila">${l.fotos.map((u,k)=>`<button class="btn ${k===i?'':'alt'} sm" type="button" data-vk="${k}">Foto ${k+1}</button>`).join('')}</div>`:''}</div>`;
+  d.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>visor(l,+b.dataset.vk));d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal()}
+
+/* ---------- inscripción y estado del postor ---------- */
+function estadoPostor(){if(S.modo==='db'){if(!S.postor)return 'nuevo';const a=S.aprobacion&&S.aprobacion.estado;return a==='aprobado'?'aprobado':a==='rechazado'?'rechazado':'pendiente'}
+  const p=ls.get('martillo_postor');if(!p)return 'nuevo';if((S.cfg.codigosSha256||[]).length&&!p.codigoOk)return 'codigo';return 'aprobado'}
+function cuenta(){const b=$('#cuenta'),e=estadoPostor();
+  b.textContent=e==='nuevo'?'Inscribirme':e==='pendiente'?'Inscripción en revisión':e==='rechazado'?'Inscripción no aprobada':e==='codigo'?'Ingresar código':'Postor habilitado';
+  b.className='cuenta'+(e==='aprobado'?' ok':'')}
+$('#cuenta').onclick=()=>{const e=estadoPostor();if(e==='nuevo')inscripcion();else if(e==='codigo')pedirCodigo();else miCuenta()};
+
+function miCuenta(){const d=$('#dlg'),e=estadoPostor(),p=S.modo==='db'?S.postor:ls.get('martillo_postor');const ofs=Object.values(S.mias);
+  const est={pendiente:['warn','En revisión','El operador está verificando sus datos. Le habilitamos pronto.'],aprobado:['ok','Habilitado','Puede ofertar en cualquier lote abierto.'],rechazado:['seal','No aprobada',(S.aprobacion&&S.aprobacion.motivo)||'Escriba al operador si cree que es un error.']}[e]||['mute','',''];
+  d.innerHTML=`<div class="cuerpo"><h2>Mi inscripción</h2><p class="sub">${esc(p&&p.nombre||'')}</p><span class="pill ${est[0]}">${est[1]}</span><p style="margin:0">${esc(est[2])}</p>
+  ${ofs.length?`<div class="tabla"><table><thead><tr><th>Lote</th><th>Oferta</th><th>Código</th></tr></thead><tbody>${ofs.map(o=>`<tr><td>${esc(o.lote)}</td><td class="n">${money(o.monto)}</td><td class="n">${esc(o.codigo||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="margin:0">Aún no ha ofertado.</p>'}
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal()}
+
+function inscripcion(siguiente){const d=$('#dlg');const prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ls.get('martillo_borrador')||{};
+  if(S.modo==='db'&&!S.puedeEscribir){d.innerHTML=`<div class="cuerpo"><h2>Inscripción</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para inscribirse y ofertar.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
+  d.innerHTML=`<form id="f_ins" novalidate><h2>Inscripción</h2><p class="sub">Solo el operador ve estos datos. Los usamos para verificar su identidad y contactarle si gana.</p>
+  <div class="campos">
+   <label class="campo full">Nombre completo<input id="i_nombre" type="text" autocomplete="name" required value="${esc(prev.nombre||'')}"></label>
+   <label class="campo">Tipo de documento<select id="i_tipo">${['CC','CE','NIT','Pasaporte'].map(t=>`<option${prev.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="campo">Número<input id="i_doc" type="text" inputmode="numeric" required value="${esc(prev.documento||'')}"></label>
+   <label class="campo">Celular<input id="i_cel" type="tel" autocomplete="tel" required value="${esc(prev.celular||'')}"></label>
+   <label class="campo">Correo<input id="i_correo" type="email" autocomplete="email" value="${esc(prev.correo||'')}"></label>
+   <label class="campo full">Ciudad<input id="i_ciudad" type="text" autocomplete="address-level2" value="${esc(prev.ciudad||'')}"></label>
+  </div>
+  <label class="check"><input id="i_terminos" type="checkbox"> <span>Leí y acepto las condiciones de la subasta.</span></label>
+  <label class="check"><input id="i_datos" type="checkbox"> <span>Autorizo el uso de mis datos para esta subasta (Ley 1581 de 2012).</span></label>
+  <p class="error" id="i_err" hidden></p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="i_ok">Enviar inscripción</button></div></form>`;
+  const f=d.querySelector('form');d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  f.addEventListener('input',()=>ls.set('martillo_borrador',datos()));
+  function datos(){return {nombre:$('#i_nombre').value.trim(),tipo:$('#i_tipo').value,documento:$('#i_doc').value.replace(/\s/g,''),celular:$('#i_cel').value.trim(),correo:$('#i_correo').value.trim(),ciudad:$('#i_ciudad').value.trim()}}
+  f.onsubmit=async ev=>{ev.preventDefault();const x=datos(),err=$('#i_err');const falla=m=>{err.textContent=m;err.hidden=false};
+    if(x.nombre.length<5)return falla('Escriba su nombre completo.');if(!/^[0-9A-Za-z-]{5,15}$/.test(x.documento))return falla('Revise el número de documento.');if(x.celular.replace(/\D/g,'').length<10)return falla('El celular debe tener al menos 10 dígitos.');
+    if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return falla('Revise el correo.');if(!$('#i_terminos').checked||!$('#i_datos').checked)return falla('Debe aceptar las condiciones y la autorización de datos.');
+    const b=$('#i_ok');b.disabled=true;b.textContent='Enviando…';x.fecha=new Date().toISOString();
+    try{
+      if(S.modo==='db'){await S.db.doc('postores/'+S.uid).set(x);S.postor=x}
+      else{if(S.modo==='api')await api({tipo:'inscripcion',postor:x});ls.set('martillo_postor',x)}
+      ls.set('martillo_borrador',null);d.close();cuenta();
+      if(S.modo==='db')toast('Inscripción enviada. Le avisamos aquí cuando quede habilitado.');
+      else if((S.cfg.codigosSha256||[]).length){pedirCodigo(siguiente)}
+      else{toast('Inscripción guardada.');if(siguiente)siguiente()}
+    }catch(e){b.disabled=false;b.textContent='Enviar inscripción';falla(e&&e.code==='invalid_argument'?'Su acceso no permite inscribirse. Pida acceso de participante al operador.':'No se pudo enviar. Revise su conexión e intente de nuevo.')}};
+  if(!d.open)d.showModal();$('#i_nombre').focus()}
+
+function pedirCodigo(siguiente){const d=$('#dlg');d.innerHTML=`<form><h2>Código de postor</h2><p class="sub">El operador le envía este código cuando verifica su identidad.</p>
+  <label class="campo">Código<input id="k_cod" type="password" autocomplete="one-time-code" required></label><p class="error" id="k_err" hidden></p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Más tarde</button><button class="btn" type="submit">Validar</button></div></form>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const h=await sha($('#k_cod').value.trim());if((S.cfg.codigosSha256||[]).map(s=>String(s).toLowerCase()).includes(h)){const p=ls.get('martillo_postor')||{};p.codigoOk=true;ls.set('martillo_postor',p);d.close();cuenta();toast('Código válido. Ya puede ofertar.');if(siguiente)siguiente()}else{const e=$('#k_err');e.textContent='Ese código no es válido. Revíselo o pida uno nuevo al operador.';e.hidden=false}};
+  if(!d.open)d.showModal()}
+
+/* ---------- oferta ---------- */
+function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!abierto(l))return toast('Este lote ya cerró.');
+  const e=estadoPostor();
+  if(e==='nuevo')return inscripcion(()=>ofertar(code));
+  if(e==='codigo')return pedirCodigo(()=>ofertar(code));
+  if(e==='pendiente'||e==='rechazado')return miCuenta();
+  const d=$('#dlg'),min=minimo(l),mia=S.mias[l.lote];
+  const sug=[min,Math.ceil(min*1.1/1000)*1000,Math.ceil(min*1.25/1000)*1000].filter((v,i,a)=>a.indexOf(v)===i);
+  d.innerHTML=`<form novalidate><span class="num">${esc(l.lote)}</span><h2 style="font-size:26px">${esc(l.titulo)}</h2>
+  <p class="sub">Precio base ${money(l.precio_base)}${mia?` · su oferta actual ${money(mia.monto)}. La nueva debe ser de al menos ${money(min)} (${incr()} % más).`:''}</p>
+  <label class="campo" for="o_monto">Su oferta en pesos</label><div class="monto"><span>$</span><input id="o_monto" inputmode="numeric" autocomplete="off" value="${min.toLocaleString('es-CO')}" aria-describedby="o_min"></div>
+  <div class="chips">${sug.map(v=>`<button type="button" data-v="${v}">${money(v)}</button>`).join('')}</div>
+  <p class="sub" id="o_min" style="margin:0">Mínimo ${money(min)}. Nadie más ve este valor.</p>
+  <label class="check"><input id="o_ok" type="checkbox"> <span>Entiendo que mi oferta es vinculante y que el objeto se vende en el estado en que se encuentra.</span></label>
+  <p class="error" id="o_err" hidden></p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="o_btn">Sellar oferta</button></div></form>`;
+  const inp=$('#o_monto');const val=()=>+inp.value.replace(/\D/g,'');
+  inp.addEventListener('input',()=>{const v=val();inp.value=v?v.toLocaleString('es-CO'):''});
+  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{inp.value=(+b.dataset.v).toLocaleString('es-CO')});
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const v=val(),err=$('#o_err');const falla=m=>{err.textContent=m;err.hidden=false};
+    if(!(v>=min))return falla(`La oferta mínima es ${money(min)}.`);if(v>(+l.precio_base||1)*50)return falla('Ese valor parece un error de digitación. Revíselo.');if(!$('#o_ok').checked)return falla('Confirme que entiende las condiciones.');
+    if(!abierto(l))return falla('El lote cerró mientras escribía.');
+    const b=$('#o_btn');b.disabled=true;b.textContent='Sellando…';
+    const t=new Date().toISOString();const codigo='OF-'+(await sha([l.lote,v,t,S.uid||(ls.get('martillo_postor')||{}).documento].join('|'))).slice(0,8).toUpperCase();
+    const of={lote:l.lote,monto:v,t,codigo,historial:[...((mia&&mia.historial)||[]),...(mia?[{monto:mia.monto,t:mia.t}]:[])].slice(-20)};
+    try{
+      if(S.modo==='db'){const doc={lotes:{...S.mias,[l.lote]:of},actualizado:t};await S.db.doc('ofertas/'+S.uid).set(doc);S.mias=doc.lotes;recibo(l,of)}
+      else if(S.modo==='api'){await api({tipo:'oferta',postor:ls.get('martillo_postor'),lote:l.lote,monto:v,t,codigo});guardarLocal(of);recibo(l,of)}
+      else{guardarLocal(of);recibo(l,of,true)}
+      render();
+    }catch(e){b.disabled=false;b.textContent='Sellar oferta';falla('No se pudo enviar la oferta. Revise su conexión e intente de nuevo.')}};
+  if(!d.open)d.showModal();inp.focus();inp.select()}
+function guardarLocal(of){const m=ls.get('martillo_ofertas')||{};m[of.lote]=of;ls.set('martillo_ofertas',m);S.mias=m}
+
+function recibo(l,of,manual){const d=$('#dlg'),p=S.modo==='db'?S.postor:ls.get('martillo_postor');
+  const texto=`Oferta para ${S.cfg.nombre||'Martillo'}\nLote: ${l.lote} (${l.titulo})\nOferta: ${money(of.monto)} COP\nCódigo: ${of.codigo}\nFecha: ${new Date(of.t).toLocaleString('es-CO')}\nPostor: ${p&&p.nombre||''} · ${p&&p.tipo||''} ${p&&p.documento||''} · ${p&&p.celular||''}`;
+  const wa=String(S.cfg.whatsapp||'').replace(/\D/g,'');
+  d.innerHTML=`<div class="cuerpo"><h2>${manual?'Falta un paso':'Oferta sellada'}</h2>
+  <div class="recibo"><span class="eyebrow">Código de su oferta</span><span class="codigo">${esc(of.codigo)}</span><span>${esc(l.lote)} · <b>${money(of.monto)}</b></span><span class="sub" style="margin:0">${esc(new Date(of.t).toLocaleString('es-CO'))}</span></div>
+  ${manual?`<p style="margin:0">Esta página todavía no está conectada a un servidor de ofertas. Envíe este mensaje al operador${S.cfg.correo?` (${esc(S.cfg.correo)})`:''} para que su oferta cuente:</p><pre class="copiable" id="r_txt">${esc(texto)}</pre><div class="fila"><button class="btn alt sm" type="button" id="r_copiar">Copiar mensaje</button>${wa?`<a class="btn sm" href="https://wa.me/${wa}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`:''}</div>`
+   :`<p style="margin:0">Guarde el código. Puede subir su oferta hasta el cierre; nadie más ve el valor.</p>`}
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Listo</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  const c=d.querySelector('#r_copiar');if(c)c.onclick=()=>{navigator.clipboard.writeText(texto).then(()=>toast('Mensaje copiado.'),()=>{const r=document.createRange();r.selectNodeContents($('#r_txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Seleccionado: cópielo con Ctrl+C.')})};
+  if(!d.open)d.showModal()}
+
+async function api(cuerpo){const u=String(S.cfg.apiUrl||'');if(!/^https:\/\//.test(u))throw new Error('sin api');const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json().catch(()=>({}))}
+
+/* ---------- panel del operador ---------- */
+function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
+  const ids=Object.keys(P).sort((a,b)=>String(P[b].fecha).localeCompare(String(P[a].fecha)));
+  const pend=ids.filter(i=>!(A[i]&&A[i].estado)).length;$('#ins_cuenta').textContent=`${ids.length} inscritos · ${pend} por revisar`;
+  $('#ins_tabla').innerHTML=ids.length?ids.map(i=>{const p=P[i],a=A[i]||{};const est=a.estado==='aprobado'?'<span class="pill ok">Aprobado</span>':a.estado==='rechazado'?'<span class="pill seal">Rechazado</span>':'<span class="pill warn">Por revisar</span>';
+    return `<tr><td>${esc(p.nombre)}</td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(p.ciudad)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}</td><td><div class="fila">${a.estado!=='aprobado'?`<button class="btn sm" type="button" data-aprob="${esc(i)}">Aprobar</button>`:''}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
+  const porLote={};for(const [uid,doc] of Object.entries(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{})){if(!o||!o.lote)continue;(porLote[o.lote]=porLote[o.lote]||[]).push({...o,uid})}
+  const L=lotes();const codes=[...new Set([...L.map(l=>l.lote),...Object.keys(porLote)])];
+  $('#of_lista').innerHTML=codes.map(c=>{const l=L.find(x=>x.lote===c)||{lote:c,titulo:'(lote retirado)',precio_base:0};const os=(porLote[c]||[]).sort((a,b)=>b.monto-a.monto);const res=S.resultados[c];
+    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}</span>${res?`<span class="pill ok">Adjudicado ${money(res.monto)}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
+    ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado';return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${ok?'':' <span class="pill warn">sin aprobar</span>'}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${o.monto}">Adjudicar</button>`}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>'}
+
+const ADM=async(btn,fn)=>{if(btn.dataset.ocupado)return;btn.dataset.ocupado=1;btn.disabled=true;try{await fn()}catch(e){toast('No se pudo guardar. Intente de nuevo.')}finally{delete btn.dataset.ocupado;btn.disabled=false}};
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;const t=new Date().toISOString();
+  if(b.dataset.aprob)ADM(b,()=>S.db.doc('aprobados/'+b.dataset.aprob).set({estado:'aprobado',fecha:t}));
+  else if(b.dataset.rech)ADM(b,()=>S.db.doc('aprobados/'+b.dataset.rech).set({estado:'rechazado',fecha:t,motivo:'No pudimos verificar sus datos.'}));
+  else if(b.dataset.adj){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Adjudicar'}},4000);return}
+    ADM(b,()=>S.db.doc('resultados/'+idSeguro(b.dataset.adj)).set({lote:b.dataset.adj,postor:b.dataset.uid,monto:+b.dataset.monto,fecha:t}))}
+  else if(b.dataset.anular)ADM(b,()=>S.db.doc('resultados/'+idSeguro(b.dataset.anular)).delete());
+  else if(b.dataset.quitar){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Quitar de la web?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Quitar lote'}},4000);return}
+    ADM(b,()=>S.db.doc('lotes/'+idSeguro(b.dataset.quitar)).delete())}});
+
+$('#cfg_guardar').onclick=e=>{const v=$('#cfg_cierre').value;if(!v)return toast('Elija fecha y hora.');const iso=new Date(v).toISOString();ADM(e.currentTarget,async()=>{await S.db.doc('subasta/estado').set({...S.subasta,cierre:iso});$('#cfg_estado').textContent='Cierre guardado: '+fecha(iso)})};
+
+$('#of_csv').onclick=async()=>{const filas=[['lote','titulo','postor','documento','celular','correo','oferta_cop','codigo','fecha','adjudicado']];
+  for(const [uid,doc] of Object.entries(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{})){const p=S.todosPostores[uid]||{},l=lotes().find(x=>x.lote===o.lote)||{};filas.push([o.lote,l.titulo||'',p.nombre||'',(p.tipo||'')+' '+(p.documento||''),p.celular||'',p.correo||'',o.monto,o.codigo,o.t,(S.resultados[o.lote]||{}).postor===uid?'si':''])}
+  const csv='﻿'+filas.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return /[",\n;]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
+  if(!S.downloads)return toast('Esta vista no permite descargar archivos.');
+  try{await S.downloads.save({filename:'ofertas-'+new Date().toISOString().slice(0,10)+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('No se descargó el archivo.')}};
+
+function cargarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('#imp_btn').onclick=async e=>{const f=$('#imp_archivo').files[0],st=$('#imp_estado');if(!f)return toast('Elija el archivo .zip o catalogo.json.');const b=e.currentTarget;b.disabled=true;
+  try{let cat,zip=null;
+    if(/\.zip$/i.test(f.name)||f.type.includes('zip')){st.textContent='Abriendo el .zip…';if(!window.JSZip)await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');zip=await JSZip.loadAsync(f);const j=zip.file('catalogo.json');if(!j)throw new Error('El .zip no trae catalogo.json. Use el que exporta Custodia.');cat=JSON.parse(await j.async('string'))}
+    else cat=JSON.parse(await f.text());
+    const L=(cat.lotes||[]).map(normalLote).filter(Boolean);if(!L.length)throw new Error('El catálogo no trae lotes.');
+    let n=0,fotos=0;
+    for(const x of L){st.textContent=`Publicando ${++n} de ${L.length}: ${x.lote}…`;const raw=(cat.lotes.find(r=>String(r.lote)===x.lote)||{}).fotos||[];const urls=[];
+      for(const p of raw.slice(0,8)){if(zip&&S.assets){const zf=zip.file(String(p));if(zf){const blob=await zf.async('blob');const tipo=/\.png$/i.test(p)?'image/png':/\.webp$/i.test(p)?'image/webp':'image/jpeg';const r=await S.assets.upload(new Blob([blob],{type:tipo}));urls.push(r.url||('/_blob/'+r.id));fotos++}}else if(/^https:\/\//.test(p))urls.push(p)}
+      x.fotos=urls;x.importado=new Date().toISOString();await S.db.doc('lotes/'+idSeguro(x.lote)).set(x)}
+    st.textContent=`Listo: ${L.length} lotes y ${fotos} fotos publicados.`;$('#imp_archivo').value=''
+  }catch(err){st.textContent=(err&&err.message&&!/^[A-Z_]+$/.test(err.message)?err.message:'No se pudo importar.')}
+  finally{b.disabled=false}};
+
+/* ---------- navegación por enlace ---------- */
+function marcarHash(scroll=true){const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='panel'){if(S.admin&&scroll)$('#panel').scrollIntoView();return}
+  if(!h.startsWith('lote-'))return;const el=document.getElementById(h);if(!el)return;
+  document.querySelectorAll('.lote.marcado').forEach(x=>x!==el&&x.classList.remove('marcado'));el.classList.add('marcado');if(scroll)el.scrollIntoView({block:'start'})}
+addEventListener('hashchange',()=>marcarHash(true));
+/* Foto que no carga: se cambia por el recuadro de foto en preparación */
+document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;const g=im.closest('.grande');if(g&&!g.dataset.fallo){g.dataset.fallo=1;const l=lotes().find(x=>x.lote===g.dataset.ver);const div=document.createElement('div');div.className='sinfoto';div.innerHTML=`<div><b>${esc(l?l.lote:'')}</b>Foto en preparación</div>`;g.replaceWith(div)}else if(im.closest('.mini button'))im.closest('.mini button').hidden=true},true);
+['#f_q','#f_sede','#f_estado','#f_orden'].forEach(s=>$(s).addEventListener('input',render));
+setInterval(()=>{if(!document.hidden)render()},60000);
+
+/* ---------- arranque ---------- */
+async function cargarArchivos(){
+  const [c,k]=await Promise.all([fetch('config.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('catalogo.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
+  if(c&&typeof c==='object')for(const key of Object.keys(S.cfg))if(c[key]!==undefined)S.cfg[key]=c[key];
+  if(k&&Array.isArray(k.lotes)){S.ejemplo=k.lotes.map(normalLote).filter(Boolean);S.ejemploFlag=!!k.ejemplo}
+  if(S.modo!=='db')S.modo=/^https:\/\//.test(String(S.cfg.apiUrl||''))?'api':'manual';
+  if(S.modo!=='db')S.mias=ls.get('martillo_ofertas')||{};
+  aplicarMarca();render();marcarHash(true)}
+
+async function conectar(){if(!window.claude||typeof window.claude.use!=='function')return;
+  let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
+  if(!db)return;
+  const uid=user?await user.id().catch(()=>null):null;
+  S.db=db;S.user=user;S.uid=uid;S.modo='db';S.mias={};
+  S.admin=user?!!(await user.canEdit().catch(()=>false)):false;
+  const w=user?await user.can('data.write').catch(()=>null):null;S.puedeEscribir=w!==false;
+  aplicarMarca();
+  const t=setTimeout(()=>{if(S.lotesDb===null){S.lotesDb=[];render()}},10000);
+  const err=()=>{};
+  db.collection('lotes').onSnapshot(s=>{clearTimeout(t);S.lotesDb=s.docs.map(d=>normalLote(d.data())).filter(Boolean);render()},()=>{clearTimeout(t);S.lotesDb=[];render()});
+  db.collection('resultados').onSnapshot(s=>{S.resultados={};s.docs.forEach(d=>{const x=d.data();if(x&&x.lote)S.resultados[x.lote]=x});render()},err);
+  db.doc('subasta/estado').onSnapshot(s=>{S.subasta=s.exists?(s.data()||{}):{};if(S.subasta.cierre&&S.admin){const d=new Date(S.subasta.cierre);$('#cfg_cierre').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}render()},err);
+  if(uid){
+    db.doc('postores/'+uid).onSnapshot(s=>{S.postor=s.exists?s.data():null;cuenta()},err);
+    db.doc('aprobados/'+uid).onSnapshot(s=>{const antes=S.aprobacion&&S.aprobacion.estado;S.aprobacion=s.exists?s.data():null;if(antes!=='aprobado'&&S.aprobacion&&S.aprobacion.estado==='aprobado'&&S.postor)toast('Su inscripción fue aprobada. Ya puede ofertar.');cuenta()},err);
+    db.doc('ofertas/'+uid).onSnapshot(s=>{S.mias=(s.exists&&s.data()&&s.data().lotes)||{};render()},err)}
+  if(S.admin){$('#panel').hidden=false;$('#ir_panel').hidden=false;
+    window.claude.use('assets').then(a=>S.assets=a).catch(()=>{});window.claude.use('downloads').then(d=>S.downloads=d).catch(()=>{});
+    db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel()},err);
+    db.collection('aprobados').onSnapshot(s=>{S.todasAprob={};s.docs.forEach(d=>S.todasAprob[d.id]=d.data());renderPanel()},err);
+    db.collection('ofertas').onSnapshot(s=>{S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel()},err)}
+  render()}
+
+aplicarMarca();
+cargarArchivos();
+conectar();
+</script>

@@ -1,0 +1,13 @@
+{
+  "nombre": "Martillo",
+  "lema": "Remates de objetos no reclamados",
+  "operador": "Martillo Remates S.A.S. (nombre de ejemplo)",
+  "nit": "",
+  "correo": "subastas@example.com",
+  "whatsapp": "",
+  "cierre": "2026-12-12T17:00:00-05:00",
+  "apiUrl": "",
+  "incrementoPct": 5,
+  "plazoPagoHoras": 48,
+  "codigosSha256": []
+}
