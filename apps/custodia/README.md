@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795962400-2f81.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795963253-c83f.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -46,6 +46,22 @@ interfaz, pero sin datos.
 - **Estado del reclamo para el cliente**: el personal publica solo el estado
   de cada reclamo con número REC (en `publico/estados/reclamos`, sin nombres
   ni guías) y el cliente lo consulta en su pantalla con ese número.
+- **Comprobante de entrega en PDF** (jsPDF 2.5.1 desde cdnjs): encabezado con
+  la marca de la empresa, datos del envío y de la entrega, cómo se encontró,
+  hasta 3 fotos, QR a la ficha y líneas de firma. Se ofrece al entregar y en
+  la ficha de cada envío entregado.
+- **Precio de MercadoLibre**: la app no puede entrar a internet, así que el
+  personal abre la búsqueda, copia la página y la pega; la app saca los
+  precios, descarta los raros (rango intercuartílico y 0,35 a 3 veces la
+  mediana) y, si hay IA, deja solo los del mismo producto (prefiere usados).
+  La mediana queda como precio de referencia del lote.
+- **Aviso de lotes de rezago** en Inventario, Rezago y Subastas: lotes que
+  cumplieron el plazo (recuperación y respuesta del ICBF) con paquetes por
+  abrir, lotes a los que les falta el ofrecimiento al ICBF y plazos que
+  vencen en 7 días o menos; botón "Abrir en lote" y aviso por WhatsApp.
+- **Apertura en lote de todas las sedes a la vez**: se elige una sede o todas;
+  cada sede puede trabajar al mismo tiempo y la app salta lo que otra sede ya
+  abrió; resumen por sede.
 - La admisión exige peso y medidas y marca si va en vinipel.
 - El 3D no se carga en celulares básicos ni con ahorro de datos.
 - Portada de la galería: `portada.png`.

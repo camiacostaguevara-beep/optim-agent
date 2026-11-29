@@ -483,6 +483,7 @@ canvas.robot-hero{width:320px;height:186px;margin:-24px -6px 0 10px}
     <p class="meta"><b>Antes de vender:</b> el objeto debe haber terminado el proceso de rezago (plazo de recuperación y ofrecimiento al ICBF). Confirme con su abogado que la subasta está permitida para sus rezagos.</p>
     <div class="stats" id="sb_stats"></div>
     <div class="bar" style="margin:14px 0"><select id="sb_f" aria-label="Estado en la subasta" style="flex:0 1 220px"><option value="por_tasar">Por tasar</option><option value="tasado">Con precio sugerido: por aprobar</option><option value="lista">Listos para subastar</option><option value="subastado">Vendidos en subasta</option><option value="retirado">Retirados</option><option value="">Todos</option></select><select id="sb_sede" aria-label="Sede" style="flex:0 1 200px"></select><button class="btn alt sm" id="sb_tasar" type="button">Tasar con IA los que faltan</button><button class="btn alt sm" id="sb_copy" type="button">Copiar catálogo</button><button class="btn red sm" id="sb_web" type="button">Exportar catálogo para la web (.zip)</button><button class="btn red sm" data-apertura type="button">Abrir paquetes vencidos en lote</button></div>
+    <div id="sb_avisos"></div>
     <div id="sb_webcfg"></div>
     <div class="list" id="sb_list"></div>
   </section>
@@ -536,7 +537,7 @@ canvas.robot-hero{width:320px;height:186px;margin:-24px -6px 0 10px}
     <div class="bar" id="plazobox" style="margin:10px 0"></div>
     <h3>Rezago y donación (Ley 1369 de 2009, art. 52; Res. MinTIC 1822 de 2018)</h3>
     <p class="meta">Pasados 3 meses sin entrega ni devolución, el envío queda en rezago. Va con acta, se publica 2 meses en la web, se ofrece al ICBF y luego a entidades sin ánimo de lucro. Solo lo que nadie recibe va a disposición ambiental.</p>
-    <div id="rz_eleg"></div><div id="rz_lotes"></div>
+    <div id="rz_avisos"></div><div id="rz_eleg"></div><div id="rz_lotes"></div>
     <h3>Listos para separar</h3><div id="d_sug"></div>
     <h3>Afectados en espera de plazo</h3><div id="d_wait"></div>
     <h3>Zona de disposición (separados)</h3><div id="d_sep"></div>
@@ -1014,6 +1015,7 @@ function openDetail(id,pp){
   <p class="meta">Sede: <b>${esc(sedeNom(p))}</b>${enTransito(p)?` · <b>en tránsito a ${esc(p.traslado.a)}</b> desde ${fdate(p.traslado.fecha)}${p.traslado.guia?' · guía de traslado '+esc(p.traslado.guia):''}`:''}</p>
   ${enTransito(p)?`<div class="bar"><button class="btn red sm" data-recibir="${esc(p.id)}">Recibir en ${esc(p.traslado.a)}</button><button class="btn alt sm" data-cancelt="${esc(p.id)}">Cancelar traslado</button></div>`:p.estado==='custodia'&&sedes().length>1?`<div class="bar"><button class="btn alt sm" data-trasl="${esc(p.id)}">Trasladar a otra sede</button></div>`:''}
   ${p.fueraDeCaja?`<p class="meta"><b>Objeto fuera de su caja</b> desde ${fdate((p.abierto||{}).t)} · estado <b>${esc(p.condicion||'—')}</b>${(p.estadoIA||{}).razon?' · IA: '+esc(p.estadoIA.razon):''}${(p.abierto||{}).acta?' · acta '+esc(p.abierto.acta):''}${(p.abierto||{}).testigo?' · testigo '+esc(p.abierto.testigo):''}</p>`:''}
+  ${p.estado==='entregado'&&p.entrega?`<p class="meta">Entregado a <b>${esc(p.entrega.a)}</b> el ${fdate(p.entrega.fecha)}${p.entrega.atribucion?' · '+esc((ATRIB[p.entrega.atribucion]||{}).t||''):''} <button class="btn alt sm" data-comprobante="${esc(p.id)}" type="button">Comprobante (PDF)</button></p>`:''}
   ${(esVinipel(p)||esNN(p))&&!p.guia&&recuperable(p)?gemelosFisicos(p):''}
   ${enSubasta(p)?`<p class="meta"><b>Subasta: ${esc(SB_EST[estadoSubasta(p)])}</b>${precioBase(p)?' · precio base '+money(precioBase(p)):''}${p.tasacion?' · usado en el mercado '+esc(rango(p.tasacion.usado)):''} <button class="btn alt sm" data-ir="subastas">Ver en Subastas</button></p>`:''}
   ${estadoAveria(p)?`<p class="meta" style="color:var(--danger,#c0392b)"><b>Avería ${esc(AV_EST[estadoAveria(p)])}</b>: ${esc((p.averia||{}).descripcion||p.averias||p.condicion||'')} <button class="btn alt sm" data-ir="averias">Ver en Averías</button></p>`:''}
@@ -1098,7 +1100,7 @@ function deliver(id){
     const rid=$('#d_rec').value;
     const ok=await write(()=>S.db.collection('paquetes').doc(p.id).update({estado:'entregado',reclamoId:rid||p.reclamoId||'',entrega:{a,fecha:new Date().toISOString(),por:S.me||'',atribucion:$('#d_atr').value,cuenta:!!(ATRIB[$('#d_atr').value]||{}).cuenta},historial:histAdd(p,'Entregado a '+a+' · '+((ATRIB[$('#d_atr').value]||{}).t||''))}),'Entregado. Indemnización evitada.');
     if(ok&&rid){const r=S.rec.find(x=>x.id===rid);await write(()=>S.db.collection('reclamos').doc(rid).update({estado:'cerrado',paqueteId:p.id,cerrado:new Date().toISOString()}))}
-    if(ok)closeM();
+    if(ok){$('#mbody').innerHTML=`<h2>Entregado a ${esc(a)}</h2><p>${esc(p.codigo)} quedó entregado. Descargue el comprobante para que lo firme quien recibe.</p><div class="bar"><button class="btn red" data-comprobante="${esc(p.id)}" type="button">Descargar comprobante (PDF)</button><button class="btn alt" data-close>Cerrar</button></div>`}
   };
   $('#nov').onclick=async()=>{await write(()=>S.db.collection('paquetes').doc(p.id).update({historial:histAdd(p,'Intento de reclamo rechazado: dato no coincide')}),'Entrega bloqueada. Quedó registrado.');closeM()};
 }
@@ -1425,6 +1427,7 @@ function renderInv(){
   $('#alerts').innerHTML=
     llegan.map(p=>`<div class="alert g"><span>Por recibir en <b>${esc(ms)}</b>: <b>${esc(p.codigo)}</b> · ${esc(p.objeto||p.descripcion)} · viene de ${esc(sedeNom(p))}</span><button class="btn sm" data-recibir="${esc(p.id)}">Recibir</button></div>`).join('')+
     matches.slice(0,10).map(m=>`<div class="alert g"><span>Posible coincidencia: reclamo de <b>${esc(m.r.cliente)}</b> con <b>${esc(m.p.codigo)}</b> (${m.s.pct}%) · ${esc(sedeNom(m.p))}, estante <b>${esc(m.p.ubicacion)}</b>: verifíquelo</span><span class="bar"><button class="btn alt sm" data-open="${esc(m.p.id)}">Ver</button><button class="btn sm" data-link="${esc(m.r.id)}|${esc(m.p.id)}">Vincular</button></span></div>`).join('')+
+    avisosRezago()+
     (()=>{const n=S.paq.filter(p=>estadoAveria(p)==='por_revisar').length;return n?`<div class="alert"><span><b>${n}</b> paquete(s) con averías por revisar</span><button class="btn sm" data-ir="averias">Ver averías</button></div>`:''})()+
     (()=>{const n=custodia().filter(p=>p.estado==='custodia'&&!p.fueraDeCaja&&days(p.ingreso)>=90).length;return n?`<div class="alert k"><span><b>${n}</b> paquete(s) con más de 3 meses: con el acta de rezago se abren, se fotografían y pasan a Subastas</span><button class="btn red sm" data-apertura type="button">Abrir en lote</button></div>`:''})()+
     (old.length?`<div class="alert"><span><b>${old.length}</b> paquete(s) con más de 30 días en custodia</span></div>`:'')+
@@ -1606,6 +1609,7 @@ const addDays=(d,n)=>new Date(new Date(d).getTime()+n*864e5).toISOString();
 const addBizDays=(d,n)=>{const x=new Date(d);let k=0;while(k<n){x.setDate(x.getDate()+1);const w=x.getDay();if(w!==0&&w!==6)k++}return x.toISOString()};
 const PASOS=[['comite','Comité de Rezagos reunido (preside el representante legal)'],['acta','Acta de apertura firmada'],['web','Acta publicada en la web del operador'],['procuraduria','Procuraduría notificada de fecha, hora y lugar'],['icbf','Ofrecido al ICBF']];
 function renderRezago(){
+  {const a=$('#rz_avisos');if(a)a.innerHTML=avisosRezago()}
   const el=S.paq.filter(p=>(p.estado==='custodia'||p.estado==='separado')&&days(p.ingreso)>=90&&!openClaim(p));
   $('#rz_eleg').innerHTML=el.length?`<div class="alert k"><span><b>${el.length}</b> envío(s) con más de 3 meses sin entrega ni devolución: ${el.slice(0,8).map(p=>esc(p.codigo)).join(', ')}${el.length>8?'…':''}</span><button class="btn sm" id="rz_new">Declarar en rezago</button></div>`:'<p class="meta">Ningún envío cumple 3 meses sin reclamo.</p>';
   const nb=$('#rz_new');if(nb)nb.onclick=async()=>{nb.disabled=true;const now=new Date().toISOString(),cod='REZ-'+now.slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,5).toUpperCase(),id=cod.toLowerCase();
@@ -2041,26 +2045,31 @@ function iniciarRobot3D(svg){
 let AP=null;
 function colaApertura(){return custodia().filter(p=>!p.fueraDeCaja&&!enTransito(p)&&['custodia','rezago'].includes(p.estado)&&(p.estado==='rezago'||days(p.ingreso)>=90)&&!openClaim(p))
   .sort((a,b)=>sedeNom(a).localeCompare(sedeNom(b))||String(a.ubicacion).localeCompare(String(b.ubicacion),'es',{numeric:true}))}
-function iniciarApertura(){
-  const cola=colaApertura().filter(p=>!miSede()||sedeNom(p)===miSede()||!sedes().length);if(!cola.length){toast('No hay paquetes con más de 3 meses por abrir'+(miSede()?' en '+miSede():''));return}
+function iniciarApertura(alcance){
+  const todas=colaApertura(),alc=alcance==='*'?'':(alcance||(miSede()&&todas.some(p=>sedeNom(p)===miSede())?miSede():'')),cola=todas.filter(p=>!alc||sedeNom(p)===alc);
+  if(!todas.length){toast('No hay paquetes con más de 3 meses por abrir');return}
+  const porSede={};for(const p of todas)porSede[sedeNom(p)]=(porSede[sedeNom(p)]||0)+1;
   if(!canUpload()){toast('Solo el personal autorizado puede subir fotos');return}
   const prev=(()=>{try{return JSON.parse(localStorage.getItem('custodia_apertura')||'{}')}catch(e){return {}}})();
   $('#mbody').innerHTML=`<h2>Apertura en lote · ${cola.length} paquete(s)</h2>
-  <p class="meta">Se recorren en orden de estante${miSede()?' de '+esc(miSede()):''}. Por cada paquete: lo abre, toma una foto del objeto y la app hace el resto: declara su estado, le pone precio, arma la foto de venta con fondo y lo manda a Subastas, o a Averías si está dañado.</p>
+  <label class="f">Sedes<select id="ap_alc"><option value="" ${!alc?'selected':''}>Todas las sedes a la vez (${todas.length})</option>${Object.entries(porSede).map(([k,n])=>`<option value="${esc(k)}" ${k===alc?'selected':''}>${esc(k)} (${n})</option>`).join('')}</select></label>
+  <p class="meta">Se recorren en orden de sede y estante. Si abre "todas las sedes", cada sede puede trabajar al mismo tiempo desde su celular: la app salta los paquetes que otra sede ya abrió. Por cada paquete: lo abre, toma una foto del objeto y la app hace el resto: declara su estado, le pone precio, arma la foto de venta con fondo y lo manda a Subastas, o a Averías si está dañado.</p>
   <div class="row2"><label class="f">Testigo de la apertura<input id="ap_test" value="${esc(prev.test||'')}"></label><label class="f">Número de acta de rezago<input id="ap_acta" value="${esc(prev.acta||'')}"></label></div>
   <label class="f">Fondo de las fotos de venta<select id="ap_fondo">${FONDOS.map(f=>`<option value="${f.id}" ${f.id===(prev.fondo||'estudio')?'selected':''}>${esc(f.nombre)}</option>`).join('')}</select></label>
   <label class="check"><input type="checkbox" id="ap_auto" ${prev.auto===false?'':'checked'}> Aprobar de una vez el precio base sugerido (se puede cambiar después en Subastas)</label>
   <div class="bar" style="margin-top:12px"><button class="btn red" id="ap_go" type="button">Empezar</button><button class="btn alt" data-close>Cancelar</button></div>`;
-  modal.style.display='grid';cargarSegmentador();
+  modal.style.display='grid';cargarSegmentador();$('#ap_alc').onchange=e=>iniciarApertura(e.target.value||'*');
   $('#ap_go').onclick=()=>{const test=$('#ap_test').value.trim(),acta=$('#ap_acta').value.trim();if(!test){toast('Escriba el testigo');return}if(!acta){toast('Escriba el número del acta de rezago');return}
     AP={cola,i:0,test,acta,fondo:$('#ap_fondo').value,auto:$('#ap_auto').checked,hechos:[],saltados:0};
     try{localStorage.setItem('custodia_apertura',JSON.stringify({test,acta,fondo:AP.fondo,auto:AP.auto}))}catch(e){}pasoApertura()};
 }
 function pasoApertura(){
-  if(!AP)return;if(AP.i>=AP.cola.length){finApertura();return}
+  if(!AP)return;
+  while(AP.i<AP.cola.length){const q=S.paq.find(x=>x.id===AP.cola[AP.i].id);if(q&&!q.fueraDeCaja&&recuperable(q))break;AP.otros=(AP.otros||0)+1;AP.i++}
+  if(AP.i>=AP.cola.length){finApertura();return}
   const p=S.paq.find(x=>x.id===AP.cola[AP.i].id)||AP.cola[AP.i];AP.p=p;AP.fotos=[];AP.ia=null;AP.venta=null;AP.seq=(AP.seq||0)+1;
   const src=fotoSrc(p);
-  $('#mbody').innerHTML=`<div class="meta">Paquete ${AP.i+1} de ${AP.cola.length} · ${AP.hechos.length} abiertos</div>
+  $('#mbody').innerHTML=`<div class="meta">Paquete ${AP.i+1} de ${AP.cola.length} · ${AP.hechos.length} abiertos · <b>${esc(sedeNom(p))}</b></div>
   <div style="display:flex;gap:12px;align-items:center;margin:6px 0 10px">${src?`<img src="${esc(src)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:''}<div><h2 style="margin:0">Estante ${esc(p.ubicacion)}</h2><div class="meta">${esc(p.codigo)} · ${esc(sedeNom(p))} · ${days(p.ingreso)} días · ${esc(p.descripcion||p.objeto||'')}</div></div></div>
   <input type="file" id="ap_cam" accept="image/*" capture="environment" hidden><input type="file" id="ap_gal" accept="image/*" multiple hidden>
   <div class="bar"><button class="btn red" id="ap_tomar" type="button">Tomar foto del objeto</button><button class="btn alt sm" id="ap_subir" type="button">Subir foto</button><button class="btn alt sm" id="ap_saltar" type="button">Saltar</button><button class="btn alt sm" id="ap_fin" type="button">Terminar</button></div>
@@ -2105,18 +2114,112 @@ async function guardarApertura(){
       if(A.auto&&sug)upd.historial=[...upd.historial,ev('Precio base '+money(sug)+' aprobado en la apertura en lote')].slice(-30)}
     if(A.ia)fbLog({tipo:'estado_objeto',ref:p.id,ok:norm(A.ia.condicion||'')===norm(cond),campos:{condicion:norm(A.ia.condicion||'')===norm(cond)},corr:norm(A.ia.condicion||'')===norm(cond)?[]:[{campo:'condicion',ia:String(A.ia.condicion||''),final:cond}]});
     if(!await write(()=>S.db.collection('paquetes').doc(p.id).update(upd))){b.disabled=false;b.textContent='Guardar y siguiente';return}
-    A.hechos.push({id:p.id,codigo:p.codigo,cond,ubi,subasta:/^(Bueno|Usado)$/.test(cond),lista:upd.subasta&&upd.subasta.estado==='lista'});A.i++;pasoApertura();
+    A.hechos.push({id:p.id,codigo:p.codigo,sede:sedeNom(p),cond,ubi,subasta:/^(Bueno|Usado)$/.test(cond),lista:upd.subasta&&upd.subasta.estado==='lista'});A.i++;pasoApertura();
   }catch(e){toast('No se pudo guardar: intente de nuevo');b.disabled=false;b.textContent='Guardar y siguiente'}
 }
 function finApertura(){
   const A=AP;AP=null;if(!A){closeM();return}const sub=A.hechos.filter(h=>h.subasta),av=A.hechos.filter(h=>!h.subasta);
   $('#mbody').innerHTML=`<h2>Apertura terminada</h2><p>${A.hechos.length} paquete(s) abiertos: <b>${sub.length}</b> a Subastas (${sub.filter(h=>h.lista).length} con precio aprobado) y <b>${av.length}</b> a Averías.${A.saltados?' '+A.saltados+' saltado(s).':''}</p>
+  ${A.otros?`<p class="meta">${A.otros} paquete(s) ya los había abierto otra sede.</p>`:''}
+  ${new Set(A.hechos.map(h=>h.sede)).size>1?`<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Sede</th><th style="text-align:right">A Subastas</th><th style="text-align:right">A Averías</th></tr></thead><tbody>${[...new Set(A.hechos.map(h=>h.sede))].map(sd=>`<tr><td>${esc(sd)}</td><td style="text-align:right">${A.hechos.filter(h=>h.sede===sd&&h.subasta).length}</td><td style="text-align:right">${A.hechos.filter(h=>h.sede===sd&&!h.subasta).length}</td></tr>`).join('')}</tbody></table></div>`:''}
   ${A.hechos.length?`<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Código</th><th>Estado</th><th>Estante nuevo</th><th>Va a</th></tr></thead><tbody>${A.hechos.map(h=>`<tr><td><button class="btn alt sm" data-open="${esc(h.id)}">${esc(h.codigo)}</button></td><td>${esc(h.cond)}</td><td>${esc(h.ubi)}</td><td>${h.subasta?(h.lista?'Subastas: listo':'Subastas: por tasar'):'Averías'}</td></tr>`).join('')}</tbody></table></div>`:''}
   <div class="bar" style="margin-top:12px"><button class="btn red" data-ir="subastas" type="button">Ver Subastas</button><button class="btn alt" data-close>Cerrar</button></div>`;
   modal.style.display='grid';
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-apertura]');if(t)iniciarApertura()});
 document.addEventListener('keydown',e=>{if(AP&&e.key==='Enter'&&document.activeElement&&document.activeElement.id==='ap_ok'){e.preventDefault();guardarApertura()}});
+
+
+/* ---------- comprobante de entrega en PDF ---------- */
+async function cargarJsPDF(){if(window.jspdf)return window.jspdf.jsPDF;await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});return window.jspdf.jsPDF}
+async function fotoParaPdf(id,lado){const b=await blobOf(blobUrl(id));if(!b)return null;const img=await loadImg(URL.createObjectURL(b));if(!img)return null;
+  const c=document.createElement('canvas');c.width=c.height=lado;const g=c.getContext('2d'),k=Math.max(lado/img.width,lado/img.height),w=img.width*k,h=img.height*k;g.fillStyle='#fff';g.fillRect(0,0,lado,lado);g.drawImage(img,(lado-w)/2,(lado-h)/2,w,h);return c.toDataURL('image/jpeg',.85)}
+const rgbDe=h=>HEX.test(h||'')?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):[42,44,48];
+async function comprobantePDF(id,btn){
+  const p=S.paq.find(x=>x.id===id);if(!p||!p.entrega){toast('Este envío no tiene entrega registrada');return}
+  if(!S.downloads){toast('La descarga no está disponible en esta vista');return}
+  const txt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Preparando PDF…'}
+  try{
+    const JsPDF=await cargarJsPDF(),doc=new JsPDF({unit:'mm',format:'a4'}),W=210,M=16,e=p.entrega,empresa=MARCA.nombre||'Custodia',col=rgbDe(MARCA.color),
+      claro=lumin(HEX.test(MARCA.color||'')?MARCA.color:'#2a2c30')>.42,tinta=claro?[17,17,17]:[255,255,255],num='ENT-'+String(p.codigo).replace(/^CST-/,'')+'-'+String(e.fecha||'').slice(0,10).replace(/-/g,'');
+    let quien='';try{if(S.user&&e.por){const ps=await S.user.profiles([e.por]);quien=(ps&&ps[e.por]&&ps[e.por].name)||''}}catch(err){}
+    const rec=S.rec.find(r=>r.id===p.reclamoId),atr=(ATRIB[e.atribucion]||{}).t||'',fecha=new Date(e.fecha||Date.now());
+    /* encabezado */
+    doc.setFillColor(...col);doc.rect(0,0,W,34,'F');doc.setTextColor(...tinta);
+    if(String(MARCA.logo||'').startsWith('data:image/')){try{doc.addImage(MARCA.logo,M,8,0,14)}catch(err){}}
+    doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text(empresa,String(MARCA.logo||'').startsWith('data:image/')?M+42:M,17);
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text('Comprobante de entrega de envío en custodia',String(MARCA.logo||'').startsWith('data:image/')?M+42:M,25);
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(num,W-M,17,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+    doc.text(fecha.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · '+fecha.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),W-M,24,{align:'right'});
+    /* tabla de datos */
+    doc.setTextColor(30,30,30);let y=46;
+    const titulo=t=>{doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(110,110,110);doc.text(t.toUpperCase(),M,y);doc.setDrawColor(220,220,220);doc.line(M,y+2,W-M,y+2);y+=8;doc.setTextColor(30,30,30)};
+    const fila=(k,v)=>{if(v===undefined||v===null||v==='')return;doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(110,110,110);doc.text(k,M,y);doc.setTextColor(30,30,30);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+      const ls=doc.splitTextToSize(String(v),W-M-70);doc.text(ls,M+52,y);y+=Math.max(6.5,ls.length*5+1.5)};
+    titulo('Envío');fila('Código en custodia',p.codigo);fila('Guía',p.guia||'Sin guía legible');fila('Contenido',(p.objeto&&!/paquete cerrado/i.test(p.objeto)?p.objeto+': ':'')+(p.descripcion||''));
+    fila('Origen y destino',[p.origen,p.destino].filter(Boolean).join(' - '));fila('Sede de custodia',sedeNom(p)+(p.ubicacion?' · estante '+p.ubicacion:''));fila('Días en custodia',String(Math.max(0,Math.round((Date.parse(e.fecha)-Date.parse(p.ingreso))/864e5))));
+    if(+p.valor)fila('Valor declarado',money(p.valor));if(p.pesoBascula||p.peso)fila('Peso',((p.pesoBascula||{}).kg||p.peso)+' kg'+(p.medidas?' · '+p.medidas+' cm':''));
+    y+=3;titulo('Entrega');fila('Entregado a',e.a);fila('Entregado por',quien||'Personal de la sede');fila('Cómo se encontró',atr);if(rec)fila('Reclamo',(rec.codigoCliente?rec.codigoCliente+' · ':'')+'abierto el '+fdate(rec.creado));
+    fila('Verificación','Quien recibe confirmó un dato del envío que solo conoce su dueño.');
+    /* fotos */
+    const ids=[...new Set([...fotosDe(p).map(x=>x.id)])].slice(0,3);
+    if(ids.length){y+=3;titulo('Fotos del envío');const lado=(W-2*M-2*6)/3;let x=M;for(const id of ids){const u=await fotoParaPdf(id,600);if(u){doc.addImage(u,'JPEG',x,y,lado,lado);doc.setDrawColor(225,225,225);doc.roundedRect(x,y,lado,lado,2,2)}x+=lado+6}y+=lado+8}
+    /* QR y firmas */
+    if(y>226){doc.addPage();y=24}
+    try{if(typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(APP_URL+'#'+p.id);q.make();doc.addImage(q.createDataURL(6,2),'GIF',W-M-30,y,30,30);doc.setFontSize(8);doc.setTextColor(110,110,110);doc.text('Ficha del envío',W-M-15,y+34,{align:'center'})}}catch(err){}
+    doc.setDrawColor(60,60,60);doc.line(M,y+22,M+70,y+22);doc.line(M+80,y+22,M+150,y+22);doc.setFontSize(9);doc.setTextColor(60,60,60);doc.setFont('helvetica','normal');
+    doc.text('Firma de quien recibe · C.C.',M,y+27);doc.text('Firma de quien entrega',M+80,y+27);
+    /* pie */
+    doc.setFontSize(8);doc.setTextColor(130,130,130);
+    doc.text(doc.splitTextToSize('Generado por Custodia el '+new Date().toLocaleString('es-CO')+'. Los datos personales se tratan solo para gestionar esta entrega (Ley 1581 de 2012). Este comprobante no reemplaza la guía ni la factura del servicio.',W-2*M),M,285);
+    await S.downloads.save({filename:`comprobante-${p.codigo}.pdf`,data:doc.output('blob')});
+    toast('Comprobante descargado');
+  }catch(err){toast(err&&err.code==='declined'?'Descarga cancelada':'No se pudo generar el comprobante')}finally{if(btn){btn.disabled=false;btn.textContent=txt}}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-comprobante]');if(t)comprobantePDF(t.dataset.comprobante,t)});
+
+/* ---------- precio de venta en MercadoLibre: se pega la página de resultados y la app saca los precios ---------- */
+function preciosDeTexto(t){const out=[];for(const m of String(t).matchAll(/\$\s?(\d{1,3}(?:[.\s]\d{3})+|\d{4,9})(?![\d])/g)){const v=+m[1].replace(/[.\s]/g,'');if(v>=1000&&v<=200000000)out.push(v)}return out}
+function resumenPrecios(v){if(v.length<3)return null;const a=[...v].sort((x,y)=>x-y),q=f=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))],q1=q(.25),q3=q(.75),iqr=q3-q1;
+  const f0=a.filter(x=>x>=q1-1.5*iqr&&x<=q3+1.5*iqr),m0=f0[Math.floor(f0.length/2)],f=f0.filter(x=>x>=m0*.35&&x<=m0*3);if(f.length<3)return null;const med=f[Math.floor(f.length/2)];return {n:f.length,mediana:med,min:f[0],max:f.at(-1)}}
+function abrirPreciosML(id){
+  const p=S.paq.find(x=>x.id===id);if(!p)return;const ta=p.tasacion||{},q=ta.busqueda||[p.marca,p.objeto].filter(Boolean).join(' ')||p.descripcion||'';
+  const ml='https://listado.mercadolibre.com.co/'+encodeURIComponent(norm(q).replace(/\s+/g,'-'));
+  $('#mbody').innerHTML=`<h2>Precio en MercadoLibre · ${esc((ta.modelo)||p.objeto||p.codigo)}</h2>
+  <ol class="pasos"><li><a href="${esc(ml)}" target="_blank" rel="noopener">Abra la búsqueda en MercadoLibre</a> (filtre por "Usado" si quiere el precio de segunda).</li><li>En esa página seleccione todo (Ctrl+A o mantener presionado) y copie.</li><li>Pegue aquí. La app saca los precios, descarta los raros${S.sample?' y la IA deja solo los del mismo producto':''}.</li></ol>
+  <textarea id="ml_txt" style="min-height:140px" placeholder="Pegue aquí la página de resultados"></textarea>
+  <p class="meta" id="ml_st"></p>
+  <div class="bar"><button class="btn red sm" id="ml_ok" type="button" disabled>Usar este precio</button><button class="btn alt sm" data-close>Cancelar</button></div>`;
+  modal.style.display='grid';let res=null,seq=0;
+  $('#ml_txt').oninput=async e=>{const t=e.target.value,n=++seq;const base=resumenPrecios(preciosDeTexto(t));res=base;
+    $('#ml_st').textContent=base?`${base.n} precios: mediana ${money(base.mediana)} (de ${money(base.min)} a ${money(base.max)}).`:'Pegue la página de resultados con al menos 3 precios.';$('#ml_ok').disabled=!base;
+    if(base&&S.sample&&t.length>200){$('#ml_st').textContent+=' La IA está revisando cuáles son del mismo producto…';
+      try{const o=await S.sample.json(`Este es el texto copiado de una página de resultados de MercadoLibre Colombia. Producto que se va a subastar: ${JSON.stringify({objeto:p.objeto,descripcion:p.descripcion,marca:p.marca,modelo:ta.modelo,estado:p.condicion})}. Devuelve SOLO los precios (en pesos) de publicaciones del MISMO producto (no accesorios, repuestos, combos ni otros modelos), indicando si son nuevos o usados. Responde SOLO con JSON: {"precios":[{"precio":número,"usado":true|false}]}\n\nTexto:\n${t.slice(0,14000)}`,{modelTier:'quick'});
+        if(n!==seq)return;const ps=(o&&Array.isArray(o.precios)?o.precios:[]).map(x=>({v:+x.precio,u:!!x.usado})).filter(x=>x.v>=1000);
+        const us=ps.filter(x=>x.u).map(x=>x.v),todos=ps.map(x=>x.v),r=resumenPrecios(us.length>=3?us:todos);
+        if(r){res={...r,ia:true,usados:us.length>=3};$('#ml_st').textContent=`La IA dejó ${r.n} publicaciones del mismo producto${us.length>=3?' (usados)':''}: mediana ${money(r.mediana)} (de ${money(r.min)} a ${money(r.max)}).`}
+        else $('#ml_st').textContent=$('#ml_st').textContent.replace(' La IA está revisando cuáles son del mismo producto…',' La IA no encontró suficientes del mismo producto: se usan todos los precios.')}catch(err){if(n===seq)$('#ml_st').textContent=$('#ml_st').textContent.replace(' La IA está revisando cuáles son del mismo producto…','')}}};
+  $('#ml_ok').onclick=async()=>{if(!res)return;const sb=p.subasta||{},base=Math.max(1000,Math.round(res.mediana*(SB_FACTOR[p.condicion]||.5)/1000)*1000);
+    if(await write(()=>S.db.collection('paquetes').doc(id).update({subasta:{...sb,referencia:res.mediana,mercado:{fuente:'MercadoLibre',n:res.n,mediana:res.mediana,min:res.min,max:res.max,ia:!!res.ia,usados:!!res.usados,t:new Date().toISOString()}},historial:histAdd(p,'Precio de MercadoLibre: mediana '+money(res.mediana)+' de '+res.n+' publicaciones')}),'Precio de MercadoLibre guardado: base sugerida '+money(base))){closeM()}};
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-preciosml]');if(t)abrirPreciosML(t.dataset.preciosml)});
+
+/* ---------- aviso de lotes de rezago que cumplen el plazo legal ---------- */
+function estadoLotes(){
+  const hoy=Date.now(),out=[];
+  for(const r of S.rez){const ps=r.pasos||{},items=S.paq.filter(p=>p.rezagoId===r.id&&p.estado==='rezago');if(!items.length)continue;
+    const rec=Date.parse(r.recuperacionHasta),lim=ps.icbf&&ps.icbf.limite?Date.parse(ps.icbf.limite):null,porAbrir=items.filter(p=>!p.fueraDeCaja).length;
+    let estado,fecha;if(hoy<=rec){estado='recuperacion';fecha=rec}else if(!lim){estado='icbf';fecha=rec}else if(hoy<=lim){estado='esperaIcbf';fecha=lim}else{estado='listo';fecha=lim}
+    out.push({r,items,porAbrir,estado,fecha,dias:Math.ceil((fecha-hoy)/864e5)})}
+  return out;
+}
+function avisosRezago(){
+  const L=estadoLotes(),listos=L.filter(x=>x.estado==='listo'&&x.porAbrir),icbf=L.filter(x=>x.estado==='icbf'),pronto=L.filter(x=>(x.estado==='recuperacion'||x.estado==='esperaIcbf')&&x.dias<=7);
+  const wa=(S.cfgE||{}).whatsapp,msg=listos.length?'Custodia: '+listos.map(x=>`lote ${x.r.codigo} cumplió el plazo de rezago, ${x.porAbrir} paquete(s) listos para abrir y subastar`).join('; ')+'.':'';
+  return (listos.length?`<div class="alert g"><span><b>${listos.reduce((t,x)=>t+x.porAbrir,0)}</b> paquete(s) de ${listos.length} lote(s) de rezago ya cumplieron el plazo legal: ${listos.map(x=>esc(x.r.codigo)).join(', ')}. Se pueden abrir y pasar a subasta.</span><span class="bar"><button class="btn red sm" data-apertura type="button">Abrir en lote</button>${wa?`<a class="btn alt sm" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`:''}</span></div>`:'')+
+    (icbf.length?`<div class="alert"><span>${icbf.map(x=>esc(x.r.codigo)).join(', ')}: terminó el plazo de recuperación; falta ofrecer los objetos al ICBF (pestaña Rezago y disposición).</span></div>`:'')+
+    (pronto.length?`<div class="alert k"><span>Pronto: ${pronto.map(x=>`${esc(x.r.codigo)} ${x.estado==='recuperacion'?'termina la recuperación':'termina la espera del ICBF'} en ${x.dias} día(s)`).join(' · ')}.</span></div>`:'');
+}
 
 /* ---------- subastas: objetos abiertos por tiempo en buen estado ---------- */
 const PROMPT_PRECIO='"modelo":"marca y modelo exactos si se leen, o vacío","precio_nuevo_cop":{"min":número,"max":número} precio de este producto NUEVO en tiendas de Colombia en pesos, o null si no lo puedes estimar,"precio_usado_cop":{"min":número,"max":número} precio de uno USADO en buen estado en Colombia (MercadoLibre, Facebook Marketplace), o null,"busqueda":"texto corto para buscar este producto en MercadoLibre Colombia","confianza_precio":"alta|media|baja"';
@@ -2130,7 +2233,7 @@ function tasacionDe(o){const nuevo=rangoOk(o.precio_nuevo_cop),usado=rangoOk(o.p
 const enSubasta=p=>p.fueraDeCaja&&(p.estado==='subastado'||recuperable(p)&&/^(Bueno|Usado)$/.test(p.condicion||''));
 const estadoSubasta=p=>p.estado==='subastado'?'subastado':(p.subasta||{}).estado==='lista'?'lista':(p.subasta||{}).estado==='retirado'?'retirado':p.tasacion?'tasado':'por_tasar';
 /* Valor de referencia: el precio que el personal verificó en el mercado; si no hay, el punto medio del precio usado que estimó la IA. */
-function referencia(p){const sb=p.subasta||{},ta=p.tasacion||{};if(+sb.referencia>0)return {v:+sb.referencia,de:'precio verificado por el personal'};
+function referencia(p){const sb=p.subasta||{},ta=p.tasacion||{};if(+sb.referencia>0)return {v:+sb.referencia,de:sb.mercado&&+sb.mercado.mediana===+sb.referencia?'precio mediano en MercadoLibre':'precio verificado por el personal'};
   if(ta.usado)return {v:medio(ta.usado),de:'precio usado estimado por la IA'};if(ta.nuevo)return {v:medio(ta.nuevo)*.5,de:'mitad del precio nuevo estimado por la IA'};return null}
 const sugerido=p=>{const r=referencia(p);return r?Math.max(1000,Math.round(r.v*(SB_FACTOR[p.condicion]||.5)/1000)*1000):0};
 const precioBase=p=>+(p.subasta||{}).precioBase||sugerido(p);
@@ -2382,7 +2485,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fotoventa]
 function renderSubastas(){
   const el=$('#sb_list');if(!el)return;const a=document.activeElement;if(a&&a.tagName==='INPUT'&&el.contains(a))return;
   const fs=$('#sb_sede');if(fs){const v=fs.value;fs.innerHTML='<option value="">Todas las sedes</option>'+opcSedes(v);fs.value=v}
-  renderWebCfg();const todos=S.paq.filter(enSubasta),fe=$('#sb_f').value,fsd=fs?fs.value:'',cnt=k=>todos.filter(p=>estadoSubasta(p)===k).length;
+  renderWebCfg();{const a=$('#sb_avisos');if(a)a.innerHTML=avisosRezago()}const todos=S.paq.filter(enSubasta),fe=$('#sb_f').value,fsd=fs?fs.value:'',cnt=k=>todos.filter(p=>estadoSubasta(p)===k).length;
   const vend=todos.filter(p=>p.estado==='subastado').reduce((s,p)=>s+(+((p.subasta||{}).venta||{}).valor||0),0);
   $('#sb_stats').innerHTML=[['Por tasar',cnt('por_tasar')],['Precio por aprobar',cnt('tasado')],['Listos para subastar',cnt('lista')],['Vendidos',cnt('subastado')],['Valor obtenido',money(vend)]].map(([k,v])=>`<div class="stat"><span class="big">${esc(v)}</span><span class="meta">${esc(k)}</span></div>`).join('');
   const list=todos.filter(p=>(!fe||estadoSubasta(p)===fe)&&(!fsd||sedeNom(p)===fsd)).sort((a,b)=>days(b.ingreso)-days(a.ingreso));
@@ -2393,12 +2496,13 @@ function renderSubastas(){
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${sb.lote?'Lote '+esc(sb.lote)+' · ':''}${esc((ta&&ta.modelo)||p.objeto||'objeto')}</b><span class="meta">${esc(SB_EST[est])}${sb.publicado?' · exportado a la web '+fdate(sb.publicado.t):''}</span></div>
       <div>${esc(p.descripcion||'')}</div><div class="meta">${esc(p.codigo)}</div>
       <div class="meta">Estado <b>${esc(p.condicion)}</b> · ${esc(sedeNom(p))}, estante ${esc(p.ubicacion)} · ${days(p.ingreso)} días en custodia${+p.valor?' · valor declarado en la guía '+money(p.valor):''}</div>
+      ${sb.mercado?`<div class="meta"><b>MercadoLibre</b> (${fdate(sb.mercado.t)}): mediana ${money(sb.mercado.mediana)} de ${sb.mercado.n} publicaciones${sb.mercado.usados?' usadas':''}, de ${money(sb.mercado.min)} a ${money(sb.mercado.max)}${sb.mercado.ia?' · filtradas por la IA':''}.</div>`:''}
       ${ta?`<div class="meta">Precio en el mercado estimado por la IA el ${fdate(ta.t)} (confianza ${esc(ta.confianza)}): nuevo ${esc(rango(ta.nuevo))} · usado ${esc(rango(ta.usado))}. Es un estimado con lo que sabe la IA, no una consulta en vivo: confírmelo con los enlaces.</div>`:'<div class="meta">Aún sin precio de mercado.</div>'}
       ${est==='subastado'?`<div><b>Vendido en ${money(sb.venta.valor)}</b> · ${fdate(sb.venta.fecha)}${sb.venta.acta?' · acta '+esc(sb.venta.acta):''}</div>`
         :sug?`<div style="margin-top:4px">Precio base sugerido: <b>${money(sug)}</b> <span class="meta">(${Math.round((SB_FACTOR[p.condicion]||.5)*100)}% del ${esc(ref.de)}, ${money(ref.v)})</span>${est==='lista'?` · <b>aprobado: ${money(sb.precioBase)}</b>`:''}</div>`:''}
       <div class="meta" style="color:${lg.ok?'inherit':'var(--danger,#c0392b)'}">${esc(lg.txt)}</div>
     </div></div>
-    <div class="bar" style="margin-top:8px">${enlacesMercado(q)}${w&&est!=='subastado'?`<button class="btn ${fo.length&&((p.media||[]).find(m=>m.id===fo[0])||{}).venta?'alt':'red'} sm" data-fotoventa="${esc(p.id)}">Foto de venta con fondo</button>`:''}<button class="btn alt sm" data-open="${esc(p.id)}">Ver ficha</button>${web&&est==='lista'&&sb.publicado?`<a class="btn alt sm" href="${esc(web)}" target="_blank" rel="noopener">Ver lote en la web</a>`:''}</div>
+    <div class="bar" style="margin-top:8px">${enlacesMercado(q)}${w&&est!=='subastado'?`<button class="btn alt sm" data-preciosml="${esc(p.id)}">Pegar precios de MercadoLibre</button>`:''}${w&&est!=='subastado'?`<button class="btn ${fo.length&&((p.media||[]).find(m=>m.id===fo[0])||{}).venta?'alt':'red'} sm" data-fotoventa="${esc(p.id)}">Foto de venta con fondo</button>`:''}<button class="btn alt sm" data-open="${esc(p.id)}">Ver ficha</button>${web&&est==='lista'&&sb.publicado?`<a class="btn alt sm" href="${esc(web)}" target="_blank" rel="noopener">Ver lote en la web</a>`:''}</div>
     ${w&&est!=='subastado'?`<div class="bar" style="margin-top:6px">${est==='retirado'?`<button class="btn alt sm" data-sb="volver|${esc(p.id)}">Volver a la subasta</button>`:`
       ${S.sample&&!ta?`<button class="btn red sm" data-sb="tasar|${esc(p.id)}">Tasar con IA</button>`:''}
       <input type="number" inputmode="numeric" placeholder="Precio verificado en el mercado" data-sbref="${esc(p.id)}" value="${+sb.referencia||''}" style="flex:1 1 170px" aria-label="Precio de referencia verificado">
