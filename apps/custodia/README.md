@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795878437-f75c.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795922916-4b23.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -102,6 +102,20 @@ Estado: **pospuesta** (25 nov 2026). Nada se ha conectado todavía.
   para TI (marca del grabador, acceso ONVIF/RTSP, computador por bodega en la
   red de las cámaras, autorización y avisos de videovigilancia). La fase 1,
   búsqueda en clips MP4 exportados, ya está en la pestaña Cámaras.
+
+## Identidad colombiana
+
+- Emblema del cóndor de los Andes (ave del escudo nacional) en la marca
+  cuando la empresa no sube logo, en la animación de búsqueda (el cóndor
+  vuela en círculos sobre el radar: "vista de cóndor") y en la pantalla del
+  cliente.
+- Fondo: el cóndor planea despacio sobre las tres cordilleras (Occidental,
+  Central y Oriental) con picos nevados y una bandada lejana; franja tricolor
+  con las proporciones de la bandera (amarillo 2, azul 1, rojo 1) en la barra
+  superior; colibrí en los mensajes vacíos.
+- Funciona en modo noche, día y agente; sin movimiento si el dispositivo
+  pide reducir animaciones. El administrador puede apagarla en Tablero →
+  Marca de la empresa.
 
 ## Pendiente: imagen visual (pospuesta)
 
