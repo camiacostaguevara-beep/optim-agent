@@ -62,6 +62,12 @@ interfaz, pero sin datos.
 - **Apertura en lote de todas las sedes a la vez**: se elige una sede o todas;
   cada sede puede trabajar al mismo tiempo y la app salta lo que otra sede ya
   abrió; resumen por sede.
+- **A subasta con un clic** (Inventario): botón por fila y casillas para varios.
+  Un objeto ya abierto queda listo con el precio sugerido; uno cerrado queda
+  en Subastas como "por abrir y fotografiar", con el botón "Abrir y
+  fotografiar" (usa el testigo y el acta guardados). Si tiene menos de 3 meses
+  o un reclamo parecido, pide un segundo clic; la venta sigue esperando el
+  rezago.
 - La admisión exige peso y medidas y marca si va en vinipel.
 - El 3D no se carga en celulares básicos ni con ahorro de datos.
 - Portada de la galería: `portada.png`.
