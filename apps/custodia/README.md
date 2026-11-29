@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795922916-4b23.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795923481-5440.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -112,7 +112,11 @@ Estado: **pospuesta** (25 nov 2026). Nada se ha conectado todavía.
 - Fondo: el cóndor planea despacio sobre las tres cordilleras (Occidental,
   Central y Oriental) con picos nevados y una bandada lejana; franja tricolor
   con las proporciones de la bandera (amarillo 2, azul 1, rojo 1) en la barra
-  superior; colibrí en los mensajes vacíos.
+  superior; colibrí en los mensajes vacíos; guacamaya bandera (roja, amarilla
+  y azul) posada en una rama junto al título de la búsqueda.
+- Paleta gris grafito (modo noche) y gris claro (modo día) en lugar del azul;
+  el color de acento por defecto es plata/gris oscuro. La franja de la
+  bandera y la guacamaya conservan sus colores reales.
 - Funciona en modo noche, día y agente; sin movimiento si el dispositivo
   pide reducir animaciones. El administrador puede apagarla en Tablero →
   Marca de la empresa.
