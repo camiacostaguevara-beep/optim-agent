@@ -646,7 +646,7 @@ const ESTADO={custodia:'en custodia',separado:'separado para disposición',entre
 /* ---------- tarjetas ---------- */
 const fotoSrc=p=>p.fotoId?'/_blob/'+encodeURIComponent(p.fotoId):(String(p.fotoMini||'').startsWith('data:image/')?p.fotoMini:'');
 function thumb(p,hide){const src=fotoSrc(p);
-  return `<button class="thumb ${hide&&p.privado?'blur':''}" data-open="${esc(p.id)}" aria-label="Ver paquete">${src?`<img src="${esc(src)}" alt="">`:`<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect x="14" y="32" width="72" height="54" rx="3" fill="#c79a62"/><path d="M14 32 L30 16 H70 L86 32Z" fill="#c79a62" opacity=".75"/><rect x="44" y="32" width="12" height="54" fill="var(--brand)" opacity=".85"/></svg>`}</button>`}
+  return `<button class="thumb ${hide&&p.privado?'blur':''}" data-open="${esc(p.id)}" aria-label="Ver paquete">${src?`<img src="${esc(src)}" alt="">`:`<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect x="14" y="32" width="72" height="54" rx="3" fill="#8c9097"/><path d="M14 32 L30 16 H70 L86 32Z" fill="#8c9097" opacity=".75"/><rect x="44" y="32" width="12" height="54" fill="var(--brand)" opacity=".85"/></svg>`}</button>`}
 /* Fotos del envío: las fotos del personal y los cuadros que se sacaron de cada video (sin la de la báscula). */
 function fotosDe(p){
   const out=[];for(const m of (p.media||[])){if(m.origen==='bascula'||m.pend||String(m.id||'').startsWith('pend-'))continue;
@@ -1914,7 +1914,7 @@ function iniciarRobot3D(svg){
   Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:30});key.shadow.bias=-.0005;sc.add(key);
   const rim=new T.PointLight(0xf59e0b,.7,16);rim.position.set(-3.5,3.5,-2.5);sc.add(rim);
   const M=(c,m,ro,e)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:ro,emissive:e||0});
-  const grafito=M(0x2f3236,.75,.34),plata=M(0xcfd2d6,.6,.28),ambar=M(0xe07a0a,.35,.32,0x2a1400),carton=M(0xb68b57,0,.82),cinta=M(0xe3d3ae,0,.5),negro=M(0x151618,.3,.55),etiqueta=M(0xf2f2f0,0,.7);
+  const grafito=M(0x2f3236,.75,.34),plata=M(0xcfd2d6,.6,.28),ambar=M(0xe07a0a,.35,.32,0x2a1400),carton=M(0x8c9097,.05,.7),cinta=M(0xc9ccd1,0,.45),negro=M(0x151618,.3,.55),etiqueta=M(0xf2f2f0,0,.7);
   const piso=new T.Mesh(new T.CircleGeometry(7,56),new T.ShadowMaterial({opacity:.3}));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;sc.add(piso);
   const add=(g,m,p,parent)=>{const o=new T.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;if(p)o.position.set(p[0],p[1],p[2]);(parent||sc).add(o);return o};
   const tubo=(len,rad,mat,parent)=>{add(new T.CylinderGeometry(rad,rad,len,32),mat,[0,len/2,0],parent);add(new T.SphereGeometry(rad,24,16),mat,[0,len,0],parent)};
