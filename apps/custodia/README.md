@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795924320-8e7c.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795924745-3810.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -110,6 +110,14 @@ Estado: **pospuesta** (25 nov 2026). Nada se ha conectado todavía.
   robot de bodega (AMR) lleva otra caja. Emblema de la marca (cuando la
   empresa no sube logo) y de la pantalla del cliente: una pinza robótica
   sosteniendo una caja.
+- En 3D: el brazo robótico y el robot de bodega se dibujan en vivo con WebGL
+  (three.js r128 desde cdnjs, cargado después de los datos), con luces,
+  sombras suaves y metal, a la resolución real de la pantalla (hasta 3x de
+  densidad: nítido en 4K). El brazo sigue la caja con cinemática inversa,
+  el láser la recorre y el robot de bodega se mueve. Solo anima a 30 cuadros
+  por segundo cuando se ve; queda quieto si el dispositivo pide reducir
+  animaciones; sin WebGL se ve el dibujo de línea. No se carga en la pantalla
+  del cliente ni en modo agente.
 - Mientras la IA busca, un láser recorre una caja en el radar. En los
   mensajes vacíos, un robot de bodega en espera.
 - Fondo: plano de bodega con estanterías, ruta punteada con nodos y un robot
