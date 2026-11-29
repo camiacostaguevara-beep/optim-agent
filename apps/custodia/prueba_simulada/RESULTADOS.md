@@ -46,3 +46,14 @@ Clip sintético de 60 s (`generar_clip_camara.py`): bodega con dos cajas quietas
 | Juicio visual (Claude como IA de la app) | Paquete A en 9 de 9 cuadros con él; el cuadro sin el paquete se descarta |
 | Resultado mostrado | Un paso por la cámara: 08:00:24 a 08:00:32, 81 % (sin guía legible en cámara) |
 | Avistamiento guardado | En el reclamo, con sede, cámara, hora y foto del cuadro |
+
+## Recorte de fotos de venta (29 nov 2026)
+
+- Recorte por color (bordes + relleno): con 6 cuadros reales del video de una
+  caja blanca sostenida a mano sobre piso claro, dejó solo 1 % a 5 % del
+  objeto. No sirve con poco contraste.
+- U²-Net pequeño en el navegador: las 6 cuadros salen recortados limpios
+  (1,5 a 4 s por foto en Chromium sin GPU); la mano queda en algunos.
+- Dos fotos reales de un ageLOC Galvanic Spa sobre una colcha estampada: el
+  aparato sale limpio aun sin la caja de la IA; en la foto con el manual al
+  lado, el modelo se queda solo con el aparato.

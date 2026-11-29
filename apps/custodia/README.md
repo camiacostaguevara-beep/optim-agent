@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795960195-892e.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795960987-671c.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -98,10 +98,14 @@ interfaz, pero sin datos.
   administrador (`config/subasta.url`, https, `{lote}`). El registro, los
   permisos y las ofertas los maneja la página de la transportadora.
 - "Foto de venta con fondo" (cada lote): se elige o se sube una foto solo del
-  objeto; la app lo recorta en el equipo (color del borde como fondo,
-  relleno desde los bordes con sensibilidad ajustable, la pieza más grande,
-  borde encogido 1 px; la IA, si está, marca el rectángulo del objeto) y lo
-  pone con sombra sobre un fondo (estudio blanco, carbón, café con leche, luz
+  objeto; la app lo recorta en el equipo con U²-Net pequeño (u2netp, Apache
+  2.0) en onnxruntime-web 1.17.3 (WebAssembly, un hilo). El modelo y el motor
+  se publican junto a la app en `ia/` (el modelo como `u2netp.json` en
+  base64, porque los artifacts no sirven `.onnx`); no están en git: se bajan
+  con `ia/descargar.sh` y se verifican con `ia/SHA256SUMS`. Si la IA de
+  Claude está, marca el rectángulo del objeto y se recorta a él antes. Si el
+  modelo no carga, se usa el recorte por color (bordes + relleno). Ajuste
+  automático de luz sobre el objeto. Lo pone con sombra sobre un fondo (estudio blanco, carbón, café con leche, luz
   ámbar, vitrina o el color de la empresa) en un cuadrado de 1200 px. Si no
   logra separarlo, usa la foto enmarcada. La foto de venta pasa a ser la
   primera del lote y la del catálogo web.
