@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795924869-7696.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795924947-eecf.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
