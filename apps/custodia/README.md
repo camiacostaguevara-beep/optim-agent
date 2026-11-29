@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795960987-671c.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795962400-2f81.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -27,6 +27,28 @@ interfaz, pero sin datos.
   eliminación pide un motivo y queda en el Tablero (quién, cuándo, por qué,
   sin guardar los datos borrados). Los archivos que la cuenta no pudo borrar
   quedan ocultos y un administrador termina de borrarlos desde el Tablero.
+
+## Del rezago a la subasta, cobro y clientes
+
+- **Apertura en lote** (aviso del Inventario o botón en Subastas): toma los
+  paquetes con más de 3 meses o en rezago, sin reclamo abierto, en orden de
+  sede y estante. Testigo, acta, fondo de la foto de venta y "aprobar el
+  precio sugerido" se piden una sola vez. Por paquete: una foto del objeto;
+  en paralelo la IA declara estado, descripción y precio, y el recorte arma
+  la foto de venta. "Guardar y siguiente" (o Enter) lo deja fuera de caja en
+  OB/OD, con lote y precio base aprobado si está bueno, o en Averías si está
+  dañado, y pasa al siguiente. Al final, un resumen.
+- **Atribución al entregar**: cada entrega guarda cómo se encontró el envío
+  (sugerido desde el historial); "tenía guía legible" no cuenta para el cobro.
+- **Liquidación mensual** (Tablero): envíos recuperados que cuentan y ventas
+  en subasta del mes, con porcentaje, mínimo y tope por envío e IVA
+  configurables (`config/cobro`); descarga en CSV.
+- **Estado del reclamo para el cliente**: el personal publica solo el estado
+  de cada reclamo con número REC (en `publico/estados/reclamos`, sin nombres
+  ni guías) y el cliente lo consulta en su pantalla con ese número.
+- La admisión exige peso y medidas y marca si va en vinipel.
+- El 3D no se carga en celulares básicos ni con ahorro de datos.
+- Portada de la galería: `portada.png`.
 
 ## Fotos y peso junto a cada envío
 

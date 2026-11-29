@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Custodia: buscador de envíos</title>
+<link rel="artifact-thumbnail" href="portada.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -481,7 +482,7 @@ canvas.robot-hero{width:320px;height:186px;margin:-24px -6px 0 10px}
     <p class="meta">Objetos que se abrieron por tiempo y quedaron en buen estado (los dañados van a Averías). La IA reconoce el objeto en la foto y estima su precio en el mercado colombiano; confírmelo con los enlaces de búsqueda y apruebe el precio base.</p>
     <p class="meta"><b>Antes de vender:</b> el objeto debe haber terminado el proceso de rezago (plazo de recuperación y ofrecimiento al ICBF). Confirme con su abogado que la subasta está permitida para sus rezagos.</p>
     <div class="stats" id="sb_stats"></div>
-    <div class="bar" style="margin:14px 0"><select id="sb_f" aria-label="Estado en la subasta" style="flex:0 1 220px"><option value="por_tasar">Por tasar</option><option value="tasado">Con precio sugerido: por aprobar</option><option value="lista">Listos para subastar</option><option value="subastado">Vendidos en subasta</option><option value="retirado">Retirados</option><option value="">Todos</option></select><select id="sb_sede" aria-label="Sede" style="flex:0 1 200px"></select><button class="btn alt sm" id="sb_tasar" type="button">Tasar con IA los que faltan</button><button class="btn alt sm" id="sb_copy" type="button">Copiar catálogo</button><button class="btn red sm" id="sb_web" type="button">Exportar catálogo para la web (.zip)</button></div>
+    <div class="bar" style="margin:14px 0"><select id="sb_f" aria-label="Estado en la subasta" style="flex:0 1 220px"><option value="por_tasar">Por tasar</option><option value="tasado">Con precio sugerido: por aprobar</option><option value="lista">Listos para subastar</option><option value="subastado">Vendidos en subasta</option><option value="retirado">Retirados</option><option value="">Todos</option></select><select id="sb_sede" aria-label="Sede" style="flex:0 1 200px"></select><button class="btn alt sm" id="sb_tasar" type="button">Tasar con IA los que faltan</button><button class="btn alt sm" id="sb_copy" type="button">Copiar catálogo</button><button class="btn red sm" id="sb_web" type="button">Exportar catálogo para la web (.zip)</button><button class="btn red sm" data-apertura type="button">Abrir paquetes vencidos en lote</button></div>
     <div id="sb_webcfg"></div>
     <div class="list" id="sb_list"></div>
   </section>
@@ -499,6 +500,7 @@ canvas.robot-hero{width:320px;height:186px;margin:-24px -6px 0 10px}
       <label class="f">Contenido declarado por el remitente<input id="ad_cont"></label>
       <label class="f">Cómo se ve el empaque (la IA lo llena)<input id="ad_desc"></label>
       <label class="f">Etiquetas de búsqueda<input id="ad_tags"></label>
+      <label class="check"><input type="checkbox" id="ad_vin"> Va envuelto en vinipel negro</label>
       <div class="row2"><label class="f">Peso (kg)<input id="ad_peso" type="number" step="0.01"></label><label class="f">Medidas (cm)<input id="ad_med"></label><label class="f">Valor declarado ($)<input id="ad_val" type="number"></label></div>
       <button class="btn red">Guardar admisión</button>
     </form>
@@ -557,6 +559,7 @@ canvas.robot-hero{width:320px;height:186px;margin:-24px -6px 0 10px}
     <div id="empresa"></div>
     <div id="personal"></div>
     <h3>Precisión de la IA</h3><div id="prec"></div>
+    <div id="liquidacion"></div>
     <div id="eliminados"></div>
     <div id="admin" style="margin-top:24px"></div>
   </section>
@@ -1034,6 +1037,50 @@ async function fillNames(){
   let ps={};if(S.user&&ids.length){try{ps=await S.user.profiles(ids)||{}}catch(e){}}
   for(const e of els)e.textContent=(ps[e.dataset.u]&&ps[e.dataset.u].name)||'Equipo';
 }
+/* Atribución de cada entrega: qué hizo Custodia para encontrar el envío. Solo "cuenta" lo que el envío no habría logrado solo. */
+const ATRIB={reclamo:{t:'Coincidencia con un reclamo en Custodia',cuenta:true},busqueda:{t:'Búsqueda por descripción o fotos en Custodia',cuenta:true},admision:{t:'Cruce con la foto de admisión',cuenta:true},camaras:{t:'Video de cámaras',cuenta:true},nn:{t:'Paquete NN o en vinipel identificado por peso y medidas',cuenta:true},guia:{t:'Tenía guía legible: no cuenta para el cobro',cuenta:false}};
+function sugerirAtrib(p){const h=(p.historial||[]).map(x=>String(x.accion||'')).join(' ');
+  if(/asignada por foto de admisi/i.test(h))return 'admision';
+  if(p.guia&&S.adm.some(a=>a.guia===p.guia&&(a.avistamientos||[]).some(v=>v.ok)))return 'camaras';
+  if(S.rec.some(r=>r.paqueteId===p.id||((r.busquedaIA||{}).candidatos||[]).some(c=>c.id===p.id)))return 'reclamo';
+  if(esNN(p)||esVinipel(p))return 'nn';
+  if(p.guia&&/leída/.test(h))return 'guia';
+  return 'busqueda';}
+const COBRO_DEF={pctRec:10,minRec:8000,maxRec:150000,pctSub:15,iva:19};
+const cobro=()=>({...COBRO_DEF,...(S.cfgCobro||{})});
+const honorarioRec=p=>{const c=cobro(),v=+p.valor||0;return Math.round(Math.min(c.maxRec,Math.max(c.minRec,v*c.pctRec/100)))};
+function liquidacion(mes){
+  const ent=S.paq.filter(p=>p.estado==='entregado'&&p.entrega&&p.entrega.cuenta&&String(p.entrega.fecha||'').slice(0,7)===mes);
+  const sub=S.paq.filter(p=>p.estado==='subastado'&&String((((p.subasta||{}).venta)||{}).fecha||'').slice(0,7)===mes);
+  const c=cobro(),hr=ent.reduce((t,p)=>t+honorarioRec(p),0),hs=sub.reduce((t,p)=>t+Math.round((+p.subasta.venta.valor||0)*c.pctSub/100),0),base=hr+hs;
+  return {ent,sub,hr,hs,base,iva:Math.round(base*c.iva/100),total:Math.round(base*(1+c.iva/100))};
+}
+function renderLiquidacion(){
+  const el=$('#liquidacion');if(!el)return;const a=document.activeElement;if(a&&el.contains(a)&&a.tagName==='INPUT'&&a.type!=='month')return;
+  const mesEl=$('#lq_mes'),mes=(mesEl&&mesEl.value)||new Date().toISOString().slice(0,7),L=liquidacion(mes),c=cobro();
+  el.innerHTML=`<h3>Liquidación del cobro por resultados</h3><p class="meta">Envíos entregados que Custodia ayudó a encontrar (según la atribución de cada entrega) y objetos vendidos en subasta. Mínimo ${money(c.minRec)} y tope ${money(c.maxRec)} por envío.</p>
+  <div class="bar"><input type="month" id="lq_mes" value="${esc(mes)}" style="flex:0 1 180px" aria-label="Mes"><button class="btn red sm" id="lq_csv" type="button">Descargar liquidación (.csv)</button></div>
+  <div class="stats" style="margin-top:10px">${[['Envíos recuperados',L.ent.length],['Honorario por recuperados',money(L.hr)],['Objetos subastados',L.sub.length],['Honorario por subastas',money(L.hs)],['Total con IVA',money(L.total)]].map(([k,v])=>`<div class="stat"><span class="big">${esc(v)}</span><span class="meta">${esc(k)}</span></div>`).join('')}</div>
+  ${L.ent.length||L.sub.length?`<div style="overflow-x:auto;margin-top:10px"><table class="stack"><thead><tr><th>Concepto</th><th>Código</th><th>Cómo se encontró</th><th style="text-align:right">Base</th><th style="text-align:right">Honorario</th></tr></thead><tbody>${L.ent.map(p=>`<tr><td>Recuperado ${fdate(p.entrega.fecha)}</td><td><button class="btn alt sm" data-open="${esc(p.id)}">${esc(p.codigo)}</button></td><td>${esc((ATRIB[p.entrega.atribucion]||{}).t||'')}</td><td style="text-align:right">${money(p.valor)}</td><td style="text-align:right">${money(honorarioRec(p))}</td></tr>`).join('')}${L.sub.map(p=>`<tr><td>Subasta ${fdate(p.subasta.venta.fecha)}</td><td>${esc(p.subasta.lote||p.codigo)}</td><td>Acta ${esc(p.subasta.venta.acta||'')}</td><td style="text-align:right">${money(p.subasta.venta.valor)}</td><td style="text-align:right">${money(Math.round(p.subasta.venta.valor*c.pctSub/100))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Sin envíos recuperados ni ventas en este mes.</p>'}
+  ${S.isAdmin?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Condiciones del cobro</summary><div class="row2" style="margin-top:8px"><label class="f">% sobre recuperados<input id="lq_pr" type="number" value="${c.pctRec}"></label><label class="f">Mínimo por envío ($)<input id="lq_min" type="number" value="${c.minRec}"></label><label class="f">Tope por envío ($)<input id="lq_max" type="number" value="${c.maxRec}"></label><label class="f">% sobre subastas<input id="lq_ps" type="number" value="${c.pctSub}"></label><label class="f">IVA %<input id="lq_iva" type="number" value="${c.iva}"></label></div><button class="btn alt sm" id="lq_g" type="button" style="margin-top:8px">Guardar condiciones</button></details>`:''}`;
+  $('#lq_mes').onchange=renderLiquidacion;
+  const g=$('#lq_g');if(g)g.onclick=()=>{const n=id=>Math.max(0,+$(id).value||0);write(()=>S.db.doc('config/cobro').set({pctRec:n('#lq_pr'),minRec:n('#lq_min'),maxRec:n('#lq_max'),pctSub:n('#lq_ps'),iva:n('#lq_iva')}),'Condiciones del cobro guardadas')};
+  $('#lq_csv').onclick=async()=>{if(!L.ent.length&&!L.sub.length){toast('No hay nada que liquidar en este mes');return}if(!S.downloads){toast('La descarga no está disponible en esta vista');return}
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',filas=[['concepto','fecha','codigo','guia','como_se_encontro','base_cop','porcentaje','honorario_cop'],
+      ...L.ent.map(p=>['recuperado',String(p.entrega.fecha).slice(0,10),p.codigo,p.guia||'',(ATRIB[p.entrega.atribucion]||{}).t||'',+p.valor||0,c.pctRec,honorarioRec(p)]),
+      ...L.sub.map(p=>['subasta',String(p.subasta.venta.fecha).slice(0,10),p.subasta.lote||p.codigo,'','acta '+(p.subasta.venta.acta||''),+p.subasta.venta.valor||0,c.pctSub,Math.round(p.subasta.venta.valor*c.pctSub/100)]),
+      [],['subtotal','','','','','','',L.base],['iva','','','','','',c.iva,L.iva],['total','','','','','','',L.total]];
+    try{await S.downloads.save({filename:`liquidacion-${mes}.csv`,data:'\ufeff'+filas.map(f=>f.map(q).join(',')).join('\n')});toast('Liquidación descargada')}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada':'No se pudo descargar')}};
+}
+/* Estado público de cada reclamo, solo por su número REC-…: sin nombres, guías ni descripciones. */
+const ESTADO_PUB={abierto:'Recibido: lo estamos buscando en todas nuestras bodegas y oficinas.',encontrado:'Encontramos un paquete que puede ser el suyo. Le escribiremos por WhatsApp para confirmarlo.',cerrado:'Cerrado: su envío fue entregado.'};
+const codigoPub=c=>String(c||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+let pubEst=null;const pubEnviado={};
+function sincronizarEstados(){
+  if(!S.realDb||S.canWrite===false||!pubEst)return;let n=0;
+  for(const r of S.rec){const k=codigoPub(r.codigoCliente);if(!/^REC-[A-Z0-9]{4,10}$/.test(k))continue;const e=ESTADO_PUB[r.estado]?r.estado:'abierto';
+    if(pubEst[k]===e||pubEnviado[k]===e)continue;pubEnviado[k]=e;if(++n>20)break;S.realDb.doc('publico/estados/reclamos/'+k).set({estado:e,t:new Date().toISOString()}).catch(()=>{})}
+}
 function deliver(id){
   const p=S.paq.find(x=>x.id===id);if(!p)return;
   $('#mbody').innerHTML=`<h2>Verificar propietario · ${esc(p.codigo)}</h2>
@@ -1041,6 +1088,7 @@ function deliver(id){
   <button class="btn alt sm" id="showv">Mostrar respuesta esperada</button>
   <p class="secret" id="sv" hidden>${esc(p.verificacion||'No se registró dato de verificación: pida factura o foto del producto.')}</p>
   <label class="f" style="margin-top:12px">Entregado a (nombre de quien recibe)<input id="d_a"></label>
+  <label class="f" style="margin-top:12px">¿Cómo se encontró este envío? <span class="meta">(soporta el cobro por resultados)</span><select id="d_atr">${Object.entries(ATRIB).map(([k,v])=>`<option value="${k}" ${k===sugerirAtrib(p)?'selected':''}>${esc(v.t)}</option>`).join('')}</select></label>
   <label class="f" style="margin-top:12px">Reclamo vinculado<select id="d_rec"><option value="">Ninguno</option>${S.rec.filter(r=>r.estado!=='cerrado').map(r=>`<option value="${esc(r.id)}" ${p.reclamoId===r.id?'selected':''}>${esc(r.cliente)}: ${esc(String(r.descripcion).slice(0,40))}</option>`).join('')}</select></label>
   <div class="row2" style="margin-top:14px"><button class="btn" id="okv">Coincide: entregar</button><button class="btn alt" id="nov">No coincide</button></div>`;
   modal.style.display='grid';
@@ -1048,7 +1096,7 @@ function deliver(id){
   $('#okv').onclick=async()=>{
     const a=$('#d_a').value.trim();if(!a){toast('Escriba quién recibe');return}
     const rid=$('#d_rec').value;
-    const ok=await write(()=>S.db.collection('paquetes').doc(p.id).update({estado:'entregado',reclamoId:rid||p.reclamoId||'',entrega:{a,fecha:new Date().toISOString(),por:S.me||''},historial:histAdd(p,'Entregado a '+a)}),'Entregado. Indemnización evitada.');
+    const ok=await write(()=>S.db.collection('paquetes').doc(p.id).update({estado:'entregado',reclamoId:rid||p.reclamoId||'',entrega:{a,fecha:new Date().toISOString(),por:S.me||'',atribucion:$('#d_atr').value,cuenta:!!(ATRIB[$('#d_atr').value]||{}).cuenta},historial:histAdd(p,'Entregado a '+a+' · '+((ATRIB[$('#d_atr').value]||{}).t||''))}),'Entregado. Indemnización evitada.');
     if(ok&&rid){const r=S.rec.find(x=>x.id===rid);await write(()=>S.db.collection('reclamos').doc(rid).update({estado:'cerrado',paqueteId:p.id,cerrado:new Date().toISOString()}))}
     if(ok)closeM();
   };
@@ -1378,7 +1426,7 @@ function renderInv(){
     llegan.map(p=>`<div class="alert g"><span>Por recibir en <b>${esc(ms)}</b>: <b>${esc(p.codigo)}</b> · ${esc(p.objeto||p.descripcion)} · viene de ${esc(sedeNom(p))}</span><button class="btn sm" data-recibir="${esc(p.id)}">Recibir</button></div>`).join('')+
     matches.slice(0,10).map(m=>`<div class="alert g"><span>Posible coincidencia: reclamo de <b>${esc(m.r.cliente)}</b> con <b>${esc(m.p.codigo)}</b> (${m.s.pct}%) · ${esc(sedeNom(m.p))}, estante <b>${esc(m.p.ubicacion)}</b>: verifíquelo</span><span class="bar"><button class="btn alt sm" data-open="${esc(m.p.id)}">Ver</button><button class="btn sm" data-link="${esc(m.r.id)}|${esc(m.p.id)}">Vincular</button></span></div>`).join('')+
     (()=>{const n=S.paq.filter(p=>estadoAveria(p)==='por_revisar').length;return n?`<div class="alert"><span><b>${n}</b> paquete(s) con averías por revisar</span><button class="btn sm" data-ir="averias">Ver averías</button></div>`:''})()+
-    (()=>{const n=custodia().filter(p=>p.estado==='custodia'&&!p.fueraDeCaja&&days(p.ingreso)>=90).length;return n?`<div class="alert k"><span><b>${n}</b> paquete(s) con más de 3 meses: con el acta de rezago se pueden abrir y pasar a objetos fuera de caja (botón en la ficha)</span></div>`:''})()+
+    (()=>{const n=custodia().filter(p=>p.estado==='custodia'&&!p.fueraDeCaja&&days(p.ingreso)>=90).length;return n?`<div class="alert k"><span><b>${n}</b> paquete(s) con más de 3 meses: con el acta de rezago se abren, se fotografían y pasan a Subastas</span><button class="btn red sm" data-apertura type="button">Abrir en lote</button></div>`:''})()+
     (old.length?`<div class="alert"><span><b>${old.length}</b> paquete(s) con más de 30 días en custodia</span></div>`:'')+
     (disp.length?`<div class="alert"><span><b>${disp.length}</b> paquete(s) afectados listos para separar (pestaña Disposición)</span></div>`:'')+
     (stale.length?`<div class="alert k"><span><b>${stale.length}</b> paquete(s) sin confirmar en estante hace más de 15 días</span></div>`:'')+
@@ -1845,13 +1893,15 @@ function suggestShelfEn(z,sd){
   const list=Object.entries(used).sort((a,b)=>a[1]-b[1]);return list.length&&list[0][1]<15?list[0][0]:z+'-'+(Object.keys(used).length+1)+'-1';
 }
 let obSeq=0;
+/* La IA mira el objeto ya fuera de su caja: estado, descripción y precio en el mercado, en una sola consulta. */
+const iaObjeto=blobs=>S.sample.json(`Estas fotos muestran un objeto que se sacó de su caja en la bodega de custodia de una empresa de mensajería en Colombia (ya es custodia de la empresa por tiempo). Declara su estado mirando solo lo que se ve: golpes, grietas, piezas rotas o faltantes, rayones, manchas, humedad, óxido, fugas, fechas vencidas. Si no se ve ningún daño, el estado es "Bueno" (o "Usado" si tiene uso normal). Responde SOLO con JSON: {"objeto":"nombre corto","descripcion":"una frase en español con marca, modelo, color y accesorios","condicion":"Bueno|Usado|Dañado parcial|Dañado total|Vencido o perecedero","danos":"daños vistos, en una frase, o vacío","razon":"en qué te basas, frase corta","seguro":true si las fotos alcanzan para decidir, false si hace falta otra foto,"etiquetas":["6 a 10 palabras clave en español, minúsculas, sin tildes"],"marca":"o vacío","color":"",${PROMPT_PRECIO}}`,{images:blobs.slice(0,6),modelTier:'default'});
 async function analizarObjeto(p){
   const res=$('#ob_res'),st=$('#ob_st'),n=++obSeq;if(!OBJ.length)return;res.hidden=false;
   if(!$('#ob_desc').value)$('#ob_desc').value=p.descripcion&&!/paquete cerrado/i.test(p.objeto||'')?p.descripcion:'';
   const fijar=()=>{if(!$('#ob_ubi').value||/^O[BD]-/.test($('#ob_ubi').value))$('#ob_ubi').value=suggestShelfEn(zonaSuelto($('#ob_cond').value),p.sede||'')};
   if(!S.sample||!navigator.onLine){st.textContent='Sin IA en este momento: declare el estado a mano.';fijar();return}
   st.innerHTML=escaneo('La IA está revisando el estado del objeto…');
-  try{const o=await S.sample.json(`Estas fotos muestran un objeto que se sacó de su caja en la bodega de custodia de una empresa de mensajería en Colombia (ya es custodia de la empresa por tiempo). Declara su estado mirando solo lo que se ve: golpes, grietas, piezas rotas o faltantes, rayones, manchas, humedad, óxido, fugas, fechas vencidas. Si no se ve ningún daño, el estado es "Bueno" (o "Usado" si tiene uso normal). Responde SOLO con JSON: {"objeto":"nombre corto","descripcion":"una frase en español con marca, modelo, color y accesorios","condicion":"Bueno|Usado|Dañado parcial|Dañado total|Vencido o perecedero","danos":"daños vistos, en una frase, o vacío","razon":"en qué te basas, frase corta","seguro":true si las fotos alcanzan para decidir, false si hace falta otra foto,"etiquetas":["6 a 10 palabras clave en español, minúsculas, sin tildes"],"marca":"o vacío","color":"",${PROMPT_PRECIO}}`,{images:OBJ.map(m=>m.blob).slice(0,6),modelTier:'default'});
+  try{const o=await iaObjeto(OBJ.map(m=>m.blob));
     if(n!==obSeq||!o)return;
     if(o.descripcion)$('#ob_desc').value=String(o.descripcion).slice(0,200);
     const op=[...$('#ob_cond').options].find(x=>norm(x.value)===norm(o.condicion||''));if(op)$('#ob_cond').value=op.value;
@@ -1860,23 +1910,28 @@ async function analizarObjeto(p){
     st.textContent='La IA declara: '+$('#ob_cond').value+(o.razon?' ('+String(o.razon).slice(0,140)+')':'')+'.'+(o.seguro===false?' Pide otra foto para estar segura: agregue una de cerca.':' Revise y guarde.');
   }catch(e){if(n===obSeq){st.textContent=e&&e.code==='rate_limited'?'IA ocupada: declare el estado a mano o intente en un momento.':'La IA no respondió: declare el estado a mano.';fijar()}}
 }
-async function guardarObjeto(p){
-  const base=$('#ob_base').value,test=$('#ob_test').value.trim(),acta=$('#ob_acta').value.trim(),cond=$('#ob_cond').value,ubi=$('#ob_ubi').value.trim().toUpperCase(),dano=$('#ob_dano').value.trim();
-  if(!test){toast('Una apertura necesita testigo');return}if(base==='rezago'&&!acta){toast('Escriba el número del acta de rezago');return}if(!ubi){toast('Indique el estante');return}
-  if(base==='rezago'&&days(p.ingreso)<90&&p.estado!=='rezago'){toast('Aún no cumple 3 meses');return}
-  const b=$('#ob_ok');b.disabled=true;b.textContent='Subiendo fotos…';
-  const up=await uploadMedia(OBJ,'personal','paquetes/'+p.id);up.media=up.media.map(m=>m.tipo==='foto'?{...m,objeto:true}:m);if(!up.media.length){b.disabled=false;b.textContent='Guardar como objeto fuera de caja';return}
-  const ia=OBJ.ia||null,now=new Date().toISOString();
+/* Arma el cambio de un paquete que se abre: queda fuera de su caja, con estado, estante, tasación y avería si la hay. */
+function armarApertura(p,{base,test,acta,cond,ubi,dano,desc,ia,media,mainId}){
+  const now=new Date().toISOString();
   const upd={fueraDeCaja:true,apertura:base,abierto:{t:now,por:S.me||'',testigo:test,acta,base},condicion:cond,ubicacionAnterior:p.ubicacion,ubicacion:ubi,verificado:now,
-    descripcion:$('#ob_desc').value.trim()||p.descripcion||'',media:[...(p.media||[]),...up.media].slice(-30),
+    descripcion:desc||p.descripcion||'',media:[...(p.media||[]),...media].slice(-30),
     historial:histAdd(p,'Abierto ('+(base==='rezago'?'rezago, acta '+acta:'autorización del '+base)+', testigo '+test+'): objeto fuera de su caja, estado '+cond+', pasa del estante '+p.ubicacion+' al '+ubi)};
-  if(up.mainId)upd.fotoId=up.mainId;
+  if(mainId)upd.fotoId=mainId;
   if(ia){upd.estadoIA={condicion:ia.condicion||'',razon:String(ia.razon||'').slice(0,200),seguro:ia.seguro!==false,t:ia.t};const ta=tasacionDe(ia);if(ta)upd.tasacion=ta;
     if(ia.objeto&&(!p.objeto||/paquete cerrado/i.test(p.objeto)))upd.objeto=String(ia.objeto).slice(0,60);if(ia.marca&&!p.marca)upd.marca=String(ia.marca).slice(0,60);if(ia.color&&!p.color)upd.color=String(ia.color).slice(0,40);
     if(Array.isArray(ia.etiquetas))upd.etiquetas=[...new Set([...(p.etiquetas||[]),...ia.etiquetas.map(x=>norm(x).trim()).filter(Boolean)])].slice(0,30)}
   if(dano)upd.averias=[p.averias,'objeto: '+dano].filter(Boolean).join(' · ').slice(0,300);
   const tras={...p,...upd};if(esAveriado(tras)&&(!p.averia||p.averia.estado==='descartado'))upd.averia=nuevaAveria(tras,ia?'ia':'personal');
   else if(p.averia&&dano)upd.averia={...p.averia,descripcion:textoAveria(tras).slice(0,300)};
+  return upd;
+}
+async function guardarObjeto(p){
+  const base=$('#ob_base').value,test=$('#ob_test').value.trim(),acta=$('#ob_acta').value.trim(),cond=$('#ob_cond').value,ubi=$('#ob_ubi').value.trim().toUpperCase(),dano=$('#ob_dano').value.trim();
+  if(!test){toast('Una apertura necesita testigo');return}if(base==='rezago'&&!acta){toast('Escriba el número del acta de rezago');return}if(!ubi){toast('Indique el estante');return}
+  if(base==='rezago'&&days(p.ingreso)<90&&p.estado!=='rezago'){toast('Aún no cumple 3 meses');return}
+  const b=$('#ob_ok');b.disabled=true;b.textContent='Subiendo fotos…';
+  const up=await uploadMedia(OBJ,'personal','paquetes/'+p.id);up.media=up.media.map(m=>m.tipo==='foto'?{...m,objeto:true}:m);if(!up.media.length){b.disabled=false;b.textContent='Guardar como objeto fuera de caja';return}
+  const ia=OBJ.ia||null,upd=armarApertura(p,{base,test,acta,cond,ubi,dano,desc:$('#ob_desc').value.trim(),ia,media:up.media,mainId:up.mainId});
   if(ia)fbLog({tipo:'estado_objeto',ref:p.id,ok:norm(ia.condicion||'')===norm(cond),campos:{condicion:norm(ia.condicion||'')===norm(cond)},corr:norm(ia.condicion||'')===norm(cond)?[]:[{campo:'condicion',ia:String(ia.condicion||''),final:cond}]});
   if(await write(()=>S.db.collection('paquetes').doc(p.id).update(upd),p.codigo+' quedó como objeto fuera de caja en '+ubi+(upd.averia&&DANO.test(cond)?' · pasó a Averías':/^(Bueno|Usado)$/.test(cond)?' · pasó a Subastas':''))){OBJ=[];closeM();setTimeout(()=>openDetail(p.id),300)}
   else{b.disabled=false;b.textContent='Guardar como objeto fuera de caja'}
@@ -1902,6 +1957,8 @@ const ROBOT3D={on:false,cargando:false};
 function cargarRobot3D(){
   const svg=document.querySelector('svg.robot-hero');const de=document.documentElement;
   if(!svg||ROBOT3D.on||ROBOT3D.cargando||de.dataset.estilo==='agente'||de.dataset.colombia==='off'||document.body.dataset.modo==='cliente')return;
+  /* celulares básicos (poca memoria o pocos núcleos) o modo de ahorro de datos: se queda el dibujo de línea */
+  const nav=navigator,basico=(nav.deviceMemory&&nav.deviceMemory<=2)||(nav.hardwareConcurrency&&nav.hardwareConcurrency<=4&&matchMedia('(max-width:640px)').matches)||(nav.connection&&nav.connection.saveData);if(basico)return;
   ROBOT3D.cargando=true;const go=()=>{ROBOT3D.cargando=false;try{iniciarRobot3D(svg)}catch(e){}};
   if(window.THREE)go();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=go;s.onerror=()=>{ROBOT3D.cargando=false};document.head.appendChild(s)}
 }
@@ -1978,6 +2035,88 @@ function iniciarRobot3D(svg){
   document.addEventListener('visibilitychange',arrancar);
   ajustar();arrancar();
 }
+
+
+/* ---------- apertura en lote: de 3 meses en custodia a subasta, paquete por paquete, recorriendo los estantes en orden ---------- */
+let AP=null;
+function colaApertura(){return custodia().filter(p=>!p.fueraDeCaja&&!enTransito(p)&&['custodia','rezago'].includes(p.estado)&&(p.estado==='rezago'||days(p.ingreso)>=90)&&!openClaim(p))
+  .sort((a,b)=>sedeNom(a).localeCompare(sedeNom(b))||String(a.ubicacion).localeCompare(String(b.ubicacion),'es',{numeric:true}))}
+function iniciarApertura(){
+  const cola=colaApertura().filter(p=>!miSede()||sedeNom(p)===miSede()||!sedes().length);if(!cola.length){toast('No hay paquetes con más de 3 meses por abrir'+(miSede()?' en '+miSede():''));return}
+  if(!canUpload()){toast('Solo el personal autorizado puede subir fotos');return}
+  const prev=(()=>{try{return JSON.parse(localStorage.getItem('custodia_apertura')||'{}')}catch(e){return {}}})();
+  $('#mbody').innerHTML=`<h2>Apertura en lote · ${cola.length} paquete(s)</h2>
+  <p class="meta">Se recorren en orden de estante${miSede()?' de '+esc(miSede()):''}. Por cada paquete: lo abre, toma una foto del objeto y la app hace el resto: declara su estado, le pone precio, arma la foto de venta con fondo y lo manda a Subastas, o a Averías si está dañado.</p>
+  <div class="row2"><label class="f">Testigo de la apertura<input id="ap_test" value="${esc(prev.test||'')}"></label><label class="f">Número de acta de rezago<input id="ap_acta" value="${esc(prev.acta||'')}"></label></div>
+  <label class="f">Fondo de las fotos de venta<select id="ap_fondo">${FONDOS.map(f=>`<option value="${f.id}" ${f.id===(prev.fondo||'estudio')?'selected':''}>${esc(f.nombre)}</option>`).join('')}</select></label>
+  <label class="check"><input type="checkbox" id="ap_auto" ${prev.auto===false?'':'checked'}> Aprobar de una vez el precio base sugerido (se puede cambiar después en Subastas)</label>
+  <div class="bar" style="margin-top:12px"><button class="btn red" id="ap_go" type="button">Empezar</button><button class="btn alt" data-close>Cancelar</button></div>`;
+  modal.style.display='grid';cargarSegmentador();
+  $('#ap_go').onclick=()=>{const test=$('#ap_test').value.trim(),acta=$('#ap_acta').value.trim();if(!test){toast('Escriba el testigo');return}if(!acta){toast('Escriba el número del acta de rezago');return}
+    AP={cola,i:0,test,acta,fondo:$('#ap_fondo').value,auto:$('#ap_auto').checked,hechos:[],saltados:0};
+    try{localStorage.setItem('custodia_apertura',JSON.stringify({test,acta,fondo:AP.fondo,auto:AP.auto}))}catch(e){}pasoApertura()};
+}
+function pasoApertura(){
+  if(!AP)return;if(AP.i>=AP.cola.length){finApertura();return}
+  const p=S.paq.find(x=>x.id===AP.cola[AP.i].id)||AP.cola[AP.i];AP.p=p;AP.fotos=[];AP.ia=null;AP.venta=null;AP.seq=(AP.seq||0)+1;
+  const src=fotoSrc(p);
+  $('#mbody').innerHTML=`<div class="meta">Paquete ${AP.i+1} de ${AP.cola.length} · ${AP.hechos.length} abiertos</div>
+  <div style="display:flex;gap:12px;align-items:center;margin:6px 0 10px">${src?`<img src="${esc(src)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:''}<div><h2 style="margin:0">Estante ${esc(p.ubicacion)}</h2><div class="meta">${esc(p.codigo)} · ${esc(sedeNom(p))} · ${days(p.ingreso)} días · ${esc(p.descripcion||p.objeto||'')}</div></div></div>
+  <input type="file" id="ap_cam" accept="image/*" capture="environment" hidden><input type="file" id="ap_gal" accept="image/*" multiple hidden>
+  <div class="bar"><button class="btn red" id="ap_tomar" type="button">Tomar foto del objeto</button><button class="btn alt sm" id="ap_subir" type="button">Subir foto</button><button class="btn alt sm" id="ap_saltar" type="button">Saltar</button><button class="btn alt sm" id="ap_fin" type="button">Terminar</button></div>
+  <div id="ap_res"></div>`;
+  const tomar=async e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));e.target.value='';if(!fs.length)return;
+    for(const f of fs){if(AP.fotos.length>=4)break;try{AP.fotos.push(await prepMedia(f,null))}catch(err){toast(err.message||'No se pudo leer la foto')}}procesarApertura()};
+  $('#ap_cam').onchange=tomar;$('#ap_gal').onchange=tomar;$('#ap_tomar').onclick=()=>$('#ap_cam').click();$('#ap_subir').onclick=()=>$('#ap_gal').click();
+  $('#ap_saltar').onclick=()=>{AP.saltados++;AP.i++;pasoApertura()};$('#ap_fin').onclick=finApertura;
+}
+async function procesarApertura(){
+  const A=AP,seq=A.seq,p=A.p,box=$('#ap_res');if(!A.fotos.length)return;
+  box.innerHTML=escaneo('La IA revisa el estado, el precio y arma la foto de venta…');
+  const blobs=A.fotos.map(m=>m.blob);
+  const [ia,venta]=await Promise.all([
+    S.sample&&navigator.onLine?iaObjeto(blobs).then(o=>o?{...o,t:new Date().toISOString()}:null).catch(()=>null):Promise.resolve(null),
+    (async()=>{try{const img=await loadImg(URL.createObjectURL(blobs[0]));if(!img)return null;const sal=await saliencia(img);const mk=sal?mascaraDeSaliencia(sal,40):mascaraObjeto(img,40,null);const r=componerVenta(img,mk,A.fondo);return {canvas:r.canvas,recortado:r.recortado,ia:!!sal}}catch(e){return null}})()]);
+  if(!AP||AP.seq!==seq)return;A.ia=ia;A.venta=venta;
+  const cond=ia&&['Bueno','Usado','Dañado parcial','Dañado total','Vencido o perecedero'].find(x=>norm(x)===norm(ia.condicion||''))||'Bueno';
+  const dano=ia&&!sinAveria(ia.danos)?String(ia.danos).slice(0,200):'';
+  box.innerHTML=`<div class="ficha-sub" style="margin-top:10px"><div class="ficha-foto">${venta?'<canvas id="ap_prev" width="1200" height="1200" style="width:172px;height:172px;border-radius:12px;border:1px solid var(--line)"></canvas>':`<img src="${esc(A.fotos[0].mini)}" alt="">`}</div><div style="flex:1;min-width:0">
+    <label class="f">Qué es<input id="ap_desc" value="${esc((ia&&ia.descripcion)||p.descripcion||'')}"></label>
+    <div class="row2"><label class="f">Estado${ia?' <span class="meta">(IA)</span>':''}<select id="ap_cond">${['Bueno','Usado','Dañado parcial','Dañado total','Vencido o perecedero'].map(x=>`<option ${x===cond?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">Daños<input id="ap_dano" value="${esc(dano)}" placeholder="Vacío si está bien"></label></div>
+    <p class="meta" id="ap_resumen"></p></div></div>
+  <div class="bar" style="margin-top:10px"><button class="btn red" id="ap_ok" type="button">Guardar y siguiente</button><button class="btn alt sm" id="ap_otra" type="button">Agregar otra foto</button></div>`;
+  if(venta)$('#ap_prev').getContext('2d').drawImage(venta.canvas,0,0);
+  const resumen=()=>{const c=$('#ap_cond').value,bueno=/^(Bueno|Usado)$/.test(c),ta=ia&&tasacionDe(ia),sug=bueno&&ta?sugerido({...p,condicion:c,tasacion:ta}):0;
+    $('#ap_resumen').textContent=(bueno?'Va a Subastas, estante '+suggestShelfEn('OB',p.sede||'')+(sug?(A.auto?' · precio base '+money(sug)+' aprobado':' · precio sugerido '+money(sug)):' · sin precio: se tasa en Subastas'):'Va a Averías, estante '+suggestShelfEn(zonaSuelto(c),p.sede||''))+(venta?(venta.ia?' · foto de venta recortada con IA':' · foto de venta enmarcada'):'')+(ia?'':' · sin IA: revise el estado a mano')};
+  resumen();$('#ap_cond').onchange=resumen;
+  $('#ap_otra').onclick=()=>$('#ap_gal').click();$('#ap_ok').onclick=guardarApertura;
+  $('#ap_ok').focus();
+}
+async function guardarApertura(){
+  const A=AP,p=A.p,b=$('#ap_ok');if(!A||!A.fotos.length)return;b.disabled=true;b.textContent='Guardando…';
+  try{
+    const cond=$('#ap_cond').value,dano=$('#ap_dano').value.trim(),desc=$('#ap_desc').value.trim(),ubi=suggestShelfEn(zonaSuelto(cond),p.sede||''),lista=[...A.fotos];
+    if(A.venta){const vb=await new Promise(r=>A.venta.canvas.toBlob(r,'image/jpeg',.9)),mc=document.createElement('canvas');mc.width=mc.height=200;mc.getContext('2d').drawImage(A.venta.canvas,0,0,200,200);lista.push({kind:'foto',blob:vb,mini:mc.toDataURL('image/jpeg',.7)})}
+    const up=await uploadMedia(lista,'personal','paquetes/'+p.id);if(!up.media.length){b.disabled=false;b.textContent='Guardar y siguiente';return}
+    const media=up.media.map((m,i)=>m.tipo!=='foto'?m:(A.venta&&i===up.media.length-1)?{...m,objeto:true,venta:true,fondo:A.fondo,recorte:A.venta.recortado}:{...m,objeto:true});
+    const upd=armarApertura(p,{base:'rezago',test:A.test,acta:A.acta,cond,ubi,dano,desc,ia:A.ia,media,mainId:up.mainId});
+    if(/^(Bueno|Usado)$/.test(cond)){const tras={...p,...upd},sug=sugerido(tras),now=new Date().toISOString();
+      upd.subasta={...(p.subasta||{}),lote:(p.subasta||{}).lote||loteDe(p),...(A.venta&&media.at(-1).venta?{fotoVenta:media.at(-1).id}:{}),...(A.auto&&sug?{estado:'lista',precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',auto:true}}:{})};
+      if(A.auto&&sug)upd.historial=[...upd.historial,ev('Precio base '+money(sug)+' aprobado en la apertura en lote')].slice(-30)}
+    if(A.ia)fbLog({tipo:'estado_objeto',ref:p.id,ok:norm(A.ia.condicion||'')===norm(cond),campos:{condicion:norm(A.ia.condicion||'')===norm(cond)},corr:norm(A.ia.condicion||'')===norm(cond)?[]:[{campo:'condicion',ia:String(A.ia.condicion||''),final:cond}]});
+    if(!await write(()=>S.db.collection('paquetes').doc(p.id).update(upd))){b.disabled=false;b.textContent='Guardar y siguiente';return}
+    A.hechos.push({id:p.id,codigo:p.codigo,cond,ubi,subasta:/^(Bueno|Usado)$/.test(cond),lista:upd.subasta&&upd.subasta.estado==='lista'});A.i++;pasoApertura();
+  }catch(e){toast('No se pudo guardar: intente de nuevo');b.disabled=false;b.textContent='Guardar y siguiente'}
+}
+function finApertura(){
+  const A=AP;AP=null;if(!A){closeM();return}const sub=A.hechos.filter(h=>h.subasta),av=A.hechos.filter(h=>!h.subasta);
+  $('#mbody').innerHTML=`<h2>Apertura terminada</h2><p>${A.hechos.length} paquete(s) abiertos: <b>${sub.length}</b> a Subastas (${sub.filter(h=>h.lista).length} con precio aprobado) y <b>${av.length}</b> a Averías.${A.saltados?' '+A.saltados+' saltado(s).':''}</p>
+  ${A.hechos.length?`<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Código</th><th>Estado</th><th>Estante nuevo</th><th>Va a</th></tr></thead><tbody>${A.hechos.map(h=>`<tr><td><button class="btn alt sm" data-open="${esc(h.id)}">${esc(h.codigo)}</button></td><td>${esc(h.cond)}</td><td>${esc(h.ubi)}</td><td>${h.subasta?(h.lista?'Subastas: listo':'Subastas: por tasar'):'Averías'}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="bar" style="margin-top:12px"><button class="btn red" data-ir="subastas" type="button">Ver Subastas</button><button class="btn alt" data-close>Cerrar</button></div>`;
+  modal.style.display='grid';
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-apertura]');if(t)iniciarApertura()});
+document.addEventListener('keydown',e=>{if(AP&&e.key==='Enter'&&document.activeElement&&document.activeElement.id==='ap_ok'){e.preventDefault();guardarApertura()}});
 
 /* ---------- subastas: objetos abiertos por tiempo en buen estado ---------- */
 const PROMPT_PRECIO='"modelo":"marca y modelo exactos si se leen, o vacío","precio_nuevo_cop":{"min":número,"max":número} precio de este producto NUEVO en tiendas de Colombia en pesos, o null si no lo puedes estimar,"precio_usado_cop":{"min":número,"max":número} precio de uno USADO en buen estado en Colombia (MercadoLibre, Facebook Marketplace), o null,"busqueda":"texto corto para buscar este producto en MercadoLibre Colombia","confianza_precio":"alta|media|baja"';
@@ -2390,6 +2529,7 @@ function borrarReclamo(id){
   const quita=[...new Set([...(r.media||[]).flatMap(archivosDe),r.fotoId].filter(x=>x&&!String(x).startsWith('pend-')))];
   pedirBorrado('Eliminar reclamo',`Se borrará el reclamo de ${r.cliente||'un cliente'}${r.codigoCliente?' ('+r.codigoCliente+')':''} con sus datos de contacto${quita.length?', sus '+quita.length+' archivo(s)':''} y el resultado de la búsqueda.${r.paqueteId?' El paquete vinculado sigue en custodia.':''}`,async motivo=>{
     if(!await write(()=>S.db.collection('reclamos').doc(id).delete()))return;
+    {const k=codigoPub(r.codigoCliente);if(/^REC-/.test(k)&&S.realDb)S.realDb.doc('publico/estados/reclamos/'+k).delete().catch(()=>{})}
     const quedan=await borrarArchivos(quita);await registrarBorrado({tipo:'reclamo',coleccion:'reclamos',registro:id,motivo,archivos:quita.length},quedan);
     toast('Reclamo eliminado'+(quedan.length?' · un administrador debe terminar de borrar '+quedan.length+' archivo(s) desde el Tablero':''));closeM()});
 }
@@ -2411,6 +2551,11 @@ function renderEliminados(){
 }
 
 /* ---------- portal del cliente: quien no es del personal no ve envíos, fotos ni reclamos ---------- */
+async function consultarReporte(){
+  const out=$('#pc_res'),k=codigoPub($('#pc_cod').value);if(!/^REC-[A-Z0-9]{4,10}$/.test(k)){out.textContent='Revise el número: empieza por REC- y tiene letras y números.';return}
+  if(!S.realDb){out.textContent='No se pudo consultar en este momento. Escríbanos por WhatsApp.';return}
+  out.textContent='Consultando…';try{const d=await S.realDb.doc('publico/estados/reclamos/'+k).get();out.textContent=d.exists?(ESTADO_PUB[(d.data()||{}).estado]||ESTADO_PUB.abierto)+' Actualizado el '+fdate((d.data()||{}).t)+'.':'Aún no vemos ese número. Si lo envió hace poco, intente más tarde o escríbanos por WhatsApp.'}catch(e){out.textContent='No se pudo consultar en este momento. Escríbanos por WhatsApp.'}
+}
 function modoCliente(){
   document.body.dataset.modo='cliente';closeM();const pub=S.pub||{},num=/^\d{10,15}$/.test(pub.whatsapp||'')?pub.whatsapp:'';
   if(pub.nombre||pub.logo||pub.color||pub.colombia===false)aplicarMarca({nombre:pub.nombre||'',logo:pub.logo||'',color:pub.color||'',colombia:pub.colombia!==false});
@@ -2420,7 +2565,10 @@ function modoCliente(){
   <p class="meta">Por su seguridad, aquí no se muestran envíos, fotos ni reclamos de otras personas: usted solo ingresa los datos de su envío.</p>
   ${num?`<div class="bar"><a class="btn red" href="${esc(FORM_URL+'#w'+num)}" target="_blank" rel="noopener">Reportar mi envío</a><a class="btn alt" href="https://wa.me/${num}" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>`
    :`<p class="meta">Pida a la transportadora el enlace del formulario de reclamos.</p>`}
+  <h2 style="margin-top:22px;font-size:20px">Consultar mi reporte</h2><p class="meta">Escriba el número que le dio el formulario, por ejemplo REC-AB12CD.</p>
+  <div class="bar"><input id="pc_cod" placeholder="REC-…" autocomplete="off" style="flex:1 1 180px;text-transform:uppercase" aria-label="Número de reporte"><button class="btn alt" id="pc_ok" type="button">Consultar</button></div><p id="pc_res" aria-live="polite"></p>
   <p class="meta" style="margin-top:22px">¿Trabaja en la transportadora? Su cuenta aún no tiene acceso al inventario: pida al administrador que lo agregue como Colaborador o Editor.</p></div>`;
+  $('#pc_ok').onclick=consultarReporte;$('#pc_cod').onkeydown=e=>{if(e.key==='Enter')consultarReporte()};
 }
 const publicoDeseado=()=>({whatsapp:S.cfgE.whatsapp||'',nombre:MARCA.nombre||'',color:MARCA.color||'',logo:MARCA.logo||'',colombia:MARCA.colombia!==false});
 function sincronizarPublico(){
@@ -2472,12 +2620,13 @@ const onAdmFoto=async e=>{const files=[...e.target.files];e.target.value='';if(!
 $('#ad_foto').addEventListener('change',onAdmFoto);$('#ad_foto_gal').addEventListener('change',onAdmFoto);$('#ad_drop').addEventListener('click',()=>$('#ad_foto').click());$('#ad_drop_gal').addEventListener('click',()=>$('#ad_foto_gal').click());
 $('#aform').addEventListener('submit',async e=>{
   e.preventDefault();const v=id=>$(id).value.trim(),g=v('#ad_guia').replace(/\D/g,'');
-  if(g.length<6){toast('Escriba el número de guía completo');return}if(!AM.length){toast('Tome al menos una foto del paquete cerrado');return}
+  if(g.length<6){toast('Escriba el número de guía completo');return}
+  if(!(+v('#ad_peso')>0)||!parseMed(v('#ad_med'))){toast('Registre el peso y las medidas (largo x ancho x alto): son lo que permite reconocer después un paquete sin guía o en vinipel');return}if(!AM.length){toast('Tome al menos una foto del paquete cerrado');return}
   if(S.adm.some(a=>a.guia===g)){toast('Esa guía ya tiene admisión con foto');return}
   const b=e.target.querySelector('button.red');b.disabled=true;$('#ad_st').textContent='Subiendo fotos…';
   const up=await uploadMedia(AM,'admision','admisiones/adm-'+g);
   const a={guia:g,fecha:new Date().toISOString(),oficina:$('#ad_of').value,origen:v('#ad_orig'),destino:v('#ad_dest'),contenido:v('#ad_cont'),descripcion:v('#ad_desc'),
-    etiquetas:[...new Set(v('#ad_tags').split(',').map(t=>norm(t).trim()).filter(Boolean))],textoVisible:String((AM.ai&&AM.ai.texto_visible)||''),averias:String((AM.ai&&AM.ai.averias)||''),
+    etiquetas:[...new Set(v('#ad_tags').split(',').map(t=>norm(t).trim()).filter(Boolean))],textoVisible:String((AM.ai&&AM.ai.texto_visible)||''),averias:String((AM.ai&&AM.ai.averias)||''),vinipel:$('#ad_vin').checked,
     peso:+v('#ad_peso')||0,medidas:v('#ad_med'),valor:+v('#ad_val')||0,media:up.media,avistamientos:[],por:S.me||''};if(AM.ai&&AM.ai.huella&&typeof AM.ai.huella==='object')a.huella=AM.ai.huella;
   const ok=await write(()=>S.db.collection('admisiones').doc('adm-'+g).set(a),'Admisión de la guía '+g+' guardada');b.disabled=false;
   if(ok){e.target.reset();AM.length=0;AM.ai=null;$('#ad_grid').innerHTML='';$('#ad_st').textContent=''}
@@ -2660,7 +2809,7 @@ function renderStats(){
   const b=$('#deldemo');if(b)b.onclick=async()=>{b.disabled=true;for(const p of S.paq.filter(p=>p.muestra))await write(()=>S.db.collection('paquetes').doc(p.id).delete());for(const r of S.rec.filter(r=>r.muestra))await write(()=>S.db.collection('reclamos').doc(r.id).delete());toast('Datos de ejemplo borrados')};
 }
 
-function renderAll(){renderMiSede();renderPulso();renderAverias();renderSubastas();renderCamaras();renderRec();renderInv();renderDisp();renderRezago();renderConc();renderStats();renderPrec();const q=$('#q').value;if(q&&!$('#res').querySelector('.why'))localSearch(q)}
+function renderAll(){renderLiquidacion();renderMiSede();renderPulso();renderAverias();renderSubastas();renderCamaras();renderRec();renderInv();renderDisp();renderRezago();renderConc();renderStats();renderPrec();const q=$('#q').value;if(q&&!$('#res').querySelector('.why'))localSearch(q)}
 function banner(m){$('#banner').innerHTML=m?`<div class="banner">${esc(m)}</div>`:''}
 
 /* ---------- pestañas y QR ---------- */
@@ -2701,7 +2850,7 @@ window.addEventListener('hashchange',routeHash);
     renderAll();if(first1){first1=false;done()}
   },e=>{clearTimeout(timer);$('#status').textContent='Sin acceso a los datos';banner('No se pudieron leer los paquetes. Verifique que tiene acceso a esta aplicación.')});
   db.collection('reclamos').orderBy('creado','desc').limit(500).onSnapshot(s=>{
-    S.rec=s.docs.map(d=>({...d.data(),id:d.id}));reaplicar('reclamos');programarCopia();renderAll();programarAuto();if(first2){first2=false;done()}
+    S.rec=s.docs.map(d=>({...d.data(),id:d.id}));reaplicar('reclamos');programarCopia();renderAll();programarAuto();sincronizarEstados();if(first2){first2=false;done()}
   },()=>{});
   db.collection('lotes').orderBy('fecha','desc').limit(200).onSnapshot(s=>{S.lotes=s.docs.map(d=>({...d.data(),id:d.id}));renderAll()},()=>{});
   db.collection('rezagos').orderBy('fecha','desc').limit(100).onSnapshot(s=>{S.rez=s.docs.map(d=>({...d.data(),id:d.id}));renderAll()},()=>{});
@@ -2711,6 +2860,8 @@ window.addEventListener('hashchange',routeHash);
   db.doc('config/sedes').onSnapshot(s=>{S.cfgS=s.exists?s.data():{};const o=$('#ad_of');if(o)o.innerHTML=sedeOpts('Oficina');renderSedes();renderMiSede();renderAll()},()=>{});
   db.collection('admisiones').orderBy('fecha','desc').limit(1000).onSnapshot(s=>{S.adm=s.docs.map(d=>({...d.data(),id:d.id}));reaplicar('admisiones');programarCopia();renderAdm()},()=>{});
   db.doc('config/empresa').onSnapshot(s=>{S.cfgE=s.exists?s.data():{};S.cfgEok=!s.metadata||!s.metadata.fromCache;renderEmpresa();sincronizarPublico()},()=>{});
+  db.doc('config/cobro').onSnapshot(s=>{S.cfgCobro=s.exists?s.data():{};renderLiquidacion()},()=>{});
+  db.collection('publico/estados/reclamos').limit(1000).onSnapshot(s=>{pubEst=Object.fromEntries(s.docs.map(d=>[d.id,(d.data()||{}).estado]));sincronizarEstados()},()=>{});
   db.doc('config/subasta').onSnapshot(s=>{S.cfgSub=s.exists?s.data():{};renderSubastas()},()=>{});
   db.doc('publico/portal').onSnapshot(s=>{S.pub=s.exists?s.data():{};sincronizarPublico()},()=>{});
   db.collection('eliminaciones').orderBy('t','desc').limit(100).onSnapshot(s=>{S.elim=s.docs.map(d=>({...d.data(),id:d.id}));renderEliminados()},()=>{});
