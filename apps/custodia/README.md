@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795923481-5440.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795923959-208c.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -103,23 +103,20 @@ Estado: **pospuesta** (25 nov 2026). Nada se ha conectado todavía.
   red de las cámaras, autorización y avisos de videovigilancia). La fase 1,
   búsqueda en clips MP4 exportados, ya está en la pestaña Cámaras.
 
-## Identidad colombiana
+## Estilo felino
 
-- Emblema del cóndor de los Andes (ave del escudo nacional) en la marca
-  cuando la empresa no sube logo, en la animación de búsqueda (el cóndor
-  vuela en círculos sobre el radar: "vista de cóndor") y en la pantalla del
-  cliente.
-- Fondo: el cóndor planea despacio sobre las tres cordilleras (Occidental,
-  Central y Oriental) con picos nevados y una bandada lejana; franja tricolor
-  con las proporciones de la bandera (amarillo 2, azul 1, rojo 1) en la barra
-  superior; colibrí en los mensajes vacíos; guacamaya bandera (roja, amarilla
-  y azul) posada en una rama junto al título de la búsqueda.
-- Paleta gris grafito (modo noche) y gris claro (modo día) en lugar del azul;
-  el color de acento por defecto es plata/gris oscuro. La franja de la
-  bandera y la guacamaya conservan sus colores reales.
+- Concepto: el gato caza como nosotros rastreamos envíos. Gato en la marca
+  cuando la empresa no sube logo y en la pantalla del cliente; gato al acecho
+  junto al título de la búsqueda; ojos de gato que rastrean de lado a lado
+  mientras la IA busca; gato dormido en los mensajes vacíos ("sin presa").
+- Fondo: un rastro de huellas de gato que aparecen una tras otra, como un gato
+  caminando (la app ya llama "huella" al rastro visual de cada paquete).
+- Se mantiene la franja tricolor con las proporciones de la bandera
+  (amarillo 2, azul 1, rojo 1). Paleta gris grafito (noche) y gris claro
+  (día); el único color fuerte son los ojos ámbar del gato.
 - Funciona en modo noche, día y agente; sin movimiento si el dispositivo
-  pide reducir animaciones. El administrador puede apagarla en Tablero →
-  Marca de la empresa.
+  pide reducir animaciones. El administrador puede apagarlo en Tablero →
+  Marca de la empresa → Estilo felino.
 
 ## Pendiente: imagen visual (pospuesta)
 

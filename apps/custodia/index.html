@@ -22,7 +22,7 @@
   --grid:rgba(220,220,225,.05);
   --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.6);
   --f-display:"Chakra Petch","Rajdhani",system-ui,sans-serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
-  --co-am:#fcd116;--co-az:#003893;--co-ro:#ce1126;--ruff:var(--bg);--nieve:color-mix(in srgb,var(--ink) 18%,var(--bg));
+  --ojo:#f5b400;--co-am:#fcd116;--co-az:#003893;--co-ro:#ce1126;--ruff:var(--bg);--nieve:color-mix(in srgb,var(--ink) 18%,var(--bg));
   --bar-h:62px;--tab-h:66px;color-scheme:dark;
 }
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
@@ -199,30 +199,27 @@ body[data-modo=cliente] .shell,body[data-modo=cliente] #estilo_btn,body[data-mod
 .marca-prev{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* Identidad colombiana: el cóndor de los Andes vigila la red desde arriba, sobre las tres cordilleras; franja con las proporciones de la bandera (2:1:1). */
+/* Estilo felino: el gato caza como nosotros rastreamos envíos. Sus huellas cruzan el fondo (la app ya llama "huella" al rastro visual de cada paquete);
+   ojos que rastrean mientras la IA busca; gato dormido cuando no hay presa. Franja con las proporciones de la bandera (2:1:1). */
 .cielo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.andes{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(110px,22vh,210px)}
-.andes .c1{fill:color-mix(in srgb,var(--brand) 7%,var(--bg))}.andes .c2{fill:color-mix(in srgb,var(--brand) 12%,var(--bg))}.andes .c3{fill:color-mix(in srgb,var(--brand) 18%,var(--bg))}
-.andes .nieve{fill:var(--nieve)}
-.condor-vuelo{position:absolute;top:13vh;left:0;width:clamp(150px,19vw,280px);aspect-ratio:64/30;color:var(--ink);--ruff:var(--bg);opacity:.075;animation:planeo 80s linear infinite;will-change:transform}
-@keyframes planeo{0%{transform:translate(-32vw,0) rotate(-3deg)}25%{transform:translate(22vw,4vh) rotate(2deg)}50%{transform:translate(55vw,-1vh) rotate(-2deg)}75%{transform:translate(88vw,5vh) rotate(3deg)}100%{transform:translate(135vw,1vh) rotate(-3deg)}}
-.bandada{position:absolute;right:9vw;bottom:calc(clamp(110px,22vh,210px) + 1.5vh);width:96px;height:34px;color:var(--ink);opacity:.16}
+.huellas{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);opacity:.07}
+.huellas use{animation:pisada 14s linear infinite}
+.huellas use:nth-child(1){animation-delay:0.0s}.huellas use:nth-child(2){animation-delay:0.7s}.huellas use:nth-child(3){animation-delay:1.4s}.huellas use:nth-child(4){animation-delay:2.1s}.huellas use:nth-child(5){animation-delay:2.8s}.huellas use:nth-child(6){animation-delay:3.5s}.huellas use:nth-child(7){animation-delay:4.2s}.huellas use:nth-child(8){animation-delay:4.9s}.huellas use:nth-child(9){animation-delay:5.6s}.huellas use:nth-child(10){animation-delay:6.3s}.huellas use:nth-child(11){animation-delay:7.0s}
+@keyframes pisada{0%{opacity:0}3%{opacity:1}55%{opacity:1}75%,100%{opacity:0}}
 .franja{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--co-am) 0 50%,var(--co-az) 50% 75%,var(--co-ro) 75% 100%)}
-.marca .ini svg{width:30px;height:14px;--ruff:color-mix(in srgb,var(--brand) 80%,var(--info))}
+.marca .ini svg{width:26px;height:22px;--ruff:color-mix(in srgb,var(--brand) 80%,var(--info))}
 .radar{width:34px;height:34px}
-.radar .orbita{position:absolute;left:50%;top:50%;width:16px;height:8px;margin:-4px 0 0 -8px;color:var(--brand-ink);--ruff:var(--surface-solid);z-index:1;animation:orbita 2.6s linear infinite}
-@keyframes orbita{from{transform:rotate(0deg) translateY(-11px)}to{transform:rotate(360deg) translateY(-11px)}}
-.vacio{display:flex;gap:14px;align-items:center;padding:6px 0}.vacio svg{width:46px;height:37px;flex:none;color:var(--brand-ink);--ruff:var(--bg);animation:libar 2.8s ease-in-out infinite}.vacio p{margin:0}
-@keyframes libar{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.guaca{float:right;width:84px;height:163px;margin:-14px 0 0 18px;transform-origin:50% 54%;animation:posada 7s ease-in-out infinite}
-@keyframes posada{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-4deg)}94%{transform:rotate(2deg)}}
-@media(max-width:640px){.guaca{width:56px;height:108px;margin:-6px 0 0 10px}}
-.portal-condor{display:block;width:104px;height:49px;color:var(--brand-ink);--ruff:var(--surface-solid);margin:0 0 10px}
-[data-colombia="off"] .guaca,[data-estilo="agente"] .guaca,[data-colombia="off"] .cielo,[data-colombia="off"] .franja,[data-colombia="off"] .radar .orbita,[data-colombia="off"] .portal-condor,[data-colombia="off"] .vacio svg{display:none}
-[data-estilo="agente"] .andes .c1{fill:#0a0a0a}[data-estilo="agente"] .andes .c2{fill:#0f0f0f}[data-estilo="agente"] .andes .c3{fill:#151515}[data-estilo="agente"] .andes .nieve{fill:#2a2a2a}
-[data-estilo="agente"] .condor-vuelo{color:#ffffff;opacity:.06}[data-estilo="agente"] .franja{filter:saturate(.75)}
-@media(prefers-reduced-motion:reduce){.condor-vuelo{transform:translate(58vw,42vh)}}
-@media(max-width:640px){.bandada{display:none}.condor-vuelo{top:9vh}}
+.radar .ojos{position:absolute;left:50%;top:50%;width:24px;height:10px;margin:-5px 0 0 -12px;z-index:1}
+.radar .pupila{fill:#111;animation:rastreo 1.8s ease-in-out infinite}
+@keyframes rastreo{0%,100%{transform:translateX(-2.6px)}50%{transform:translateX(2.6px)}}
+.vacio{display:flex;gap:14px;align-items:center;padding:6px 0}.vacio svg{width:58px;height:33px;flex:none;color:color-mix(in srgb,var(--ink) 70%,var(--bg));--ruff:var(--bg);transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite}.vacio p{margin:0}
+@keyframes respira{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+.gato-hero{float:right;width:168px;height:84px;margin:6px 0 0 18px;color:color-mix(in srgb,var(--ink) 82%,var(--bg));--ruff:var(--bg);animation:acecho 9s ease-in-out infinite}
+@keyframes acecho{0%,100%{transform:translateX(0)}45%{transform:translateX(-6px)}55%{transform:translateX(-6px)}}
+@media(max-width:640px){.gato-hero{width:104px;height:52px;margin:2px 0 0 10px}}
+.portal-gato{display:block;width:64px;height:54px;color:var(--ink);--ruff:var(--surface-solid);margin:0 0 12px}
+[data-colombia="off"] .gato-hero,[data-estilo="agente"] .gato-hero,[data-colombia="off"] .cielo,[data-colombia="off"] .franja,[data-colombia="off"] .radar .ojos,[data-colombia="off"] .portal-gato,[data-colombia="off"] .vacio svg{display:none}
+[data-estilo="agente"] .huellas{color:#ffffff;opacity:.05}[data-estilo="agente"] .franja{filter:saturate(.75)}
 
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 /* ===== MODO AGENTE: estilo alternativo negro, de unidad de rastreo. Se activa por dispositivo con el botón del ojo. ===== */
@@ -292,10 +289,11 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-condor" viewBox="0 0 64 30"><path fill="currentColor" d="M32 11 C28 10.6 25 10.2 21 9.2 C16.5 8.2 11.5 8.3 7 9.4 L2 10.8 L6.6 11.6 L1.2 12.8 L6.8 13.4 L1.6 15.2 L7.4 15.4 L2.8 17.6 L8.6 17.2 L5.4 19.8 L10.8 18.4 C15 18.6 19.5 19.6 23.6 20.4 C26 20.9 28 21.2 29.4 21.4 L28.6 26.4 L30.8 25.4 L32 27.2 L33.2 25.4 L35.4 26.4 L34.6 21.4 C36 21.2 38 20.9 40.4 20.4 C44.5 19.6 49 18.6 53.2 18.4 L58.6 19.8 L55.4 17.2 L61.2 17.6 L56.6 15.4 L62.4 15.2 L57.2 13.4 L62.8 12.8 L57.4 11.6 L62 10.8 L57 9.4 C52.5 8.3 47.5 8.2 43 9.2 C39 10.2 36 10.6 32 11Z"/><path fill="var(--ruff,#f4f1ea)" opacity=".85" d="M11 16.6C16 16.4 21 17.4 27.5 18.6L27.8 20.2C22 19.4 16.4 18.6 10.8 18.2ZM53 16.6C48 16.4 43 17.4 36.5 18.6L36.2 20.2C42 19.4 47.6 18.6 53.2 18.2Z"/><ellipse cx="32" cy="11.4" rx="3" ry="1.3" fill="var(--ruff,#f4f1ea)"/><circle cx="32" cy="9.3" r="1.6" fill="currentColor"/><path d="M31.3 10.4 32 12 32.7 10.4Z" fill="currentColor"/></symbol>
-<symbol id="i-guacamaya" viewBox="0 0 64 124"><path d="M6 66C20 63.4 42 63.6 60 66.4" fill="none" stroke="#7a5a3a" stroke-width="3.4" stroke-linecap="round"/><path d="M33.6 60C34.6 80 35.6 100 37 122 38.2 100 39 80 38.8 60Z" fill="#d7261e"/><path d="M35.6 100C36 108 36.4 114 37 122 37.6 114 38.2 108 38.7 100Z" fill="#1f6fd1"/><path d="M36.4 60C39 80 42 98 45.4 116 45.6 98 42.6 78 40.4 59Z" fill="#1f6fd1"/><path d="M31 60C31 76 31.2 94 32 111 33 94 34 76 34.4 60Z" fill="#d7261e"/><path d="M31.4 96C31.6 101 31.8 106 32 111 32.4 106 32.9 101 33.4 96Z" fill="#1f6fd1"/><path d="M23.4 24.6C19.4 36.4 19.8 51 25.4 60.6 29.4 66.8 36.4 66.6 38.6 58.4 41.8 45.6 40.2 31 35.8 22.4Z" fill="#d7261e"/><path d="M33.6 27.4C43.4 32.6 46.4 50.4 41.4 64.4 39 70.6 31.8 70 31 63.6 31.8 51.6 31 39.2 33.6 27.4Z" fill="#1f6fd1"/><path d="M33.6 27.4C41.2 31.4 44.2 40.6 43.4 47.6 39.4 47 35 44.6 32.4 40.2 32.4 35.6 32.8 31.2 33.6 27.4Z" fill="#f6c33b"/><path d="M32.6 40.6C35.4 44.4 39 46.6 43.2 47.8L43 50.4C38.8 49.6 35 47.2 32.4 43.4Z" fill="#3f9a3a"/><path d="M33.6 27.4C36.6 28.8 39 31.2 40.6 34.4 37.6 33.4 35 32.4 33 31.2Z" fill="#d7261e"/><circle cx="30" cy="18.6" r="9.4" fill="#d7261e"/><path d="M23 12.8C17.2 12.4 13.8 17 14.6 23.6 15 27.2 17.2 29.6 19.2 30.2 18 27 18.4 23.2 20.6 21.4 22.4 20 23.6 18.6 23.8 16.4Z" fill="#efe6d6"/><path d="M19.4 25.2C20 28.6 21.8 30.8 24.4 31.4 25.2 28.4 24.2 25.6 22 24.4Z" fill="#2a2522"/><ellipse cx="26.4" cy="18.2" rx="4.2" ry="5.6" fill="#f7f4ef"/><circle cx="26.8" cy="17.4" r="1.6" fill="#1b1b1b"/><circle cx="27.3" cy="16.9" r=".5" fill="#ffffff"/><path d="M27 64.2 25 67.6M30.4 64.8 29.4 68.2" stroke="#5d5d5d" stroke-width="1.8" stroke-linecap="round"/></symbol>
-<symbol id="i-colibri" viewBox="0 0 40 32"><ellipse cx="22" cy="18" rx="7.5" ry="3.6" transform="rotate(-24 22 18)" fill="currentColor"/><circle cx="15.2" cy="13.4" r="3" fill="currentColor"/><path d="M13 12.6 1.5 10.2 13.2 14.4Z" fill="currentColor"/><path d="M21 15.2C23.4 7 29.4 2.4 37 1.2 33.8 6.4 29.6 12.2 24.4 17Z" fill="currentColor" opacity=".7"/><path d="M27.6 20.2 35 27.6 30.4 21.4 36.2 24.4 28.8 18.4Z" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".8" fill="var(--ruff,#fff)"/></symbol>
-<symbol id="i-ave" viewBox="0 0 12 6"><path d="M0 4.2Q3 0 6 3.2 9 0 12 4.2 9 2.2 6 5 3 2.2 0 4.2Z" fill="currentColor"/></symbol>
+<symbol id="i-gato-acecho" viewBox="0 0 124 62"><path d="M100 36C110 34 117 25 114 14 112.6 9.4 107.6 8.6 106.4 12.6" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/><path d="M30 30C38 23.6 56 24.4 74 25.2 88 25.8 101 29 102 38.4 102.8 45.6 96 50.4 86 50.4H40C32 50.4 26.6 45.4 26.6 38.6Z" fill="currentColor"/><path d="M84 46 92.4 57.6H99L95.6 54.2 92 42ZM70 47 73 57.6H79.4L77 46ZM30 44 27 57.6H33.6L37.6 46ZM40 46 41.6 57.6H48L47.6 47Z" fill="currentColor"/><g transform="translate(0 3)"><path d="M8.6 34.4C7.4 27.6 11.4 21.6 17.4 19.4L16.6 7.4 25.4 16.6C28 16.4 30.6 17 32.6 18.2L38.8 9.4 39.6 22.4C42 26.4 41.6 32.2 38.2 36 33.4 41.4 22.6 42.4 15.6 40.2 12 39 9.4 37.2 8.6 34.4Z" fill="currentColor"/><path d="M14.6 27.2C16.4 25.6 19.6 25.6 21.4 27.4 19.6 29.4 16.4 29.4 14.6 27.2ZM26.4 26.4C28.2 24.8 31.4 24.8 33.2 26.6 31.4 28.6 28.2 28.6 26.4 26.4Z" fill="var(--ojo,#f5b400)"/><path d="M17.6 25.9H18.6V28.6H17.6ZM29.4 25.1H30.4V27.8H29.4Z" fill="#111"/><path d="M8.4 33.2 11.6 31.4 12.2 34Z" fill="var(--ruff,#111)" opacity=".5"/></g></symbol>
+<symbol id="i-gato" viewBox="0 0 40 34"><path d="M6 14 5 2 15.4 9C18.2 8.2 21.8 8.2 24.6 9L35 2 34 14C36.2 18 36.2 24 32.4 28 28 32.4 12 32.4 7.6 28 3.8 24 3.8 18 6 14Z" fill="currentColor"/><path d="M10.6 19.4C12.4 17.4 16 17.4 17.8 19.6 16 21.6 12.4 21.6 10.6 19.4ZM22.2 19.6C24 17.4 27.6 17.4 29.4 19.4 27.6 21.6 24 21.6 22.2 19.6Z" fill="var(--ruff,#fff)"/><path d="M18.6 24H21.4L20 25.6Z" fill="var(--ruff,#fff)"/></symbol>
+<symbol id="i-huella" viewBox="0 0 24 24"><path d="M12 11.4C15.6 11.4 18.4 14.6 18.4 17.6 18.4 20 16.4 21 14.6 20.6 13.6 20.4 12.8 20 12 20S10.4 20.4 9.4 20.6C7.6 21 5.6 20 5.6 17.6 5.6 14.6 8.4 11.4 12 11.4Z" fill="currentColor"/><ellipse cx="5.4" cy="10" rx="2.2" ry="2.7" fill="currentColor"/><ellipse cx="9.6" cy="5.6" rx="2.3" ry="2.9" fill="currentColor"/><ellipse cx="14.4" cy="5.6" rx="2.3" ry="2.9" fill="currentColor"/><ellipse cx="18.6" cy="10" rx="2.2" ry="2.7" fill="currentColor"/></symbol>
+<symbol id="i-gato-dormido" viewBox="0 0 64 36"><path d="M50 30C60 30 62 20 56 16" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="34" cy="23" rx="22" ry="11" fill="currentColor"/><path d="M6.6 26C5.4 20.6 8.4 16 13 14.6L12.6 6.8 18.4 12.6C20.2 12.4 22 12.8 23.4 13.6L27.6 7.6 28.2 16.4C30 19.4 29.4 23.6 26.8 26.2 23 30 13 30.6 9.4 28.6 8 27.8 7 27 6.6 26Z" fill="currentColor"/><path d="M12 21.6Q14 23 16 21.6M19.6 21.2Q21.6 22.6 23.6 21.2" fill="none" stroke="var(--ruff,#fff)" stroke-width="1.2" stroke-linecap="round"/><path d="M6 33.4H58" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".35"/></symbol>
+<symbol id="i-ojos" viewBox="0 0 40 16"><path d="M2 8C5.4 3.4 12.6 3.4 16 8 12.6 12.6 5.4 12.6 2 8ZM24 8C27.4 3.4 34.6 3.4 38 8 34.6 12.6 27.4 12.6 24 8Z" fill="var(--ojo,#f5b400)"/></symbol>
 <symbol id="i-buscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
 <symbol id="i-registrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
 <symbol id="i-reclamos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
@@ -314,13 +312,18 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 </defs></svg>
 <div class="fondo" aria-hidden="true"></div>
 <div class="cielo" aria-hidden="true">
-  <svg class="condor-vuelo" viewBox="0 0 64 30"><use href="#i-condor"/></svg>
-  <svg class="bandada" viewBox="0 0 96 34"><use href="#i-ave" x="0" y="14" width="14" height="7"/><use href="#i-ave" x="22" y="4" width="11" height="5.5"/><use href="#i-ave" x="40" y="18" width="9" height="4.5"/><use href="#i-ave" x="62" y="9" width="12" height="6"/><use href="#i-ave" x="84" y="22" width="8" height="4"/></svg>
-  <svg class="andes" viewBox="0 0 1440 220" preserveAspectRatio="none">
-    <path class="c1" d="M0 150L80 120 150 135 230 90 300 112 380 70 450 100 530 60 610 95 690 75 760 105 840 55 920 92 1000 68 1080 100 1160 62 1240 96 1320 78 1440 110V220H0Z"/>
-    <path class="c2" d="M0 175L100 140 170 158 260 115 330 140 420 95 470 118 560 88 640 130 730 104 800 135 880 92 960 128 1050 100 1120 140 1210 108 1290 135 1370 118 1440 140V220H0Z"/>
-    <path class="nieve" d="M405 103 420 95 436 104 424 101 416 106ZM545 96 560 88 575 97 563 95 553 99ZM866 100 880 92 895 101 883 98 873 103Z"/>
-    <path class="c3" d="M0 200L120 170 210 188 300 160 400 185 500 158 600 182 700 165 820 190 920 162 1030 186 1130 168 1250 192 1350 172 1440 185V220H0Z"/>
+  <svg class="huellas" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMax slice">
+    <use href="#i-huella" x="43" y="804" width="26" height="26" transform="rotate(72 56 817)"/>
+    <use href="#i-huella" x="135" y="803" width="26" height="26" transform="rotate(72 148 816)"/>
+    <use href="#i-huella" x="211" y="750" width="26" height="26" transform="rotate(72 224 763)"/>
+    <use href="#i-huella" x="303" y="749" width="26" height="26" transform="rotate(72 316 762)"/>
+    <use href="#i-huella" x="379" y="696" width="26" height="26" transform="rotate(72 392 709)"/>
+    <use href="#i-huella" x="471" y="695" width="26" height="26" transform="rotate(72 484 708)"/>
+    <use href="#i-huella" x="547" y="642" width="26" height="26" transform="rotate(72 560 655)"/>
+    <use href="#i-huella" x="639" y="641" width="26" height="26" transform="rotate(72 652 654)"/>
+    <use href="#i-huella" x="715" y="588" width="26" height="26" transform="rotate(72 728 601)"/>
+    <use href="#i-huella" x="807" y="587" width="26" height="26" transform="rotate(72 820 600)"/>
+    <use href="#i-huella" x="883" y="534" width="26" height="26" transform="rotate(72 896 547)"/>
   </svg>
 </div>
 <header class="appbar"><span class="franja" aria-hidden="true"></span>
@@ -349,7 +352,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
   <div id="banner"></div>
 
   <section id="buscar">
-    <div class="hero"><svg class="guaca" viewBox="0 0 64 124" role="img" aria-label="Guacamaya"><use href="#i-guacamaya"/></svg><div class="eyebrow" id="h_eye">Centro de búsqueda · Red nacional de custodias</div><h1 id="h_tit">¿Qué envió el cliente?</h1><p id="h_txt">Escriba lo que describe: objeto, color, marca, ciudad, peso o parte de la guía. La búsqueda cubre todas las sedes, y "Buscar con IA" entiende descripciones vagas.</p></div>
+    <div class="hero"><svg class="gato-hero" viewBox="0 0 124 62" role="img" aria-label="Gato al acecho"><use href="#i-gato-acecho"/></svg><div class="eyebrow" id="h_eye">Centro de búsqueda · Red nacional de custodias</div><h1 id="h_tit">¿Qué envió el cliente?</h1><p id="h_txt">Escriba lo que describe: objeto, color, marca, ciudad, peso o parte de la guía. La búsqueda cubre todas las sedes, y "Buscar con IA" entiende descripciones vagas.</p></div>
     <div class="pulso" id="pulso" aria-live="polite"></div>
     <form class="bar" id="sform">
       <input id="q" placeholder="Ej.: tenis negros Nike talla 42 para Medellín" aria-label="Descripción del cliente">
@@ -600,15 +603,15 @@ const TEXTOS={
   agente:{eye:'Unidad de rastreo · Red nacional',tit:'Localizar envío',txt:'Describa el objetivo: objeto, color, marca, ciudad, peso o fragmento de guía. El rastreo cubre todas las sedes y la IA interpreta descripciones vagas.',ph:'Objetivo: tenis negros Nike talla 42, destino Medellín',bus:'Rastrear',ia:'Rastreo con IA',btn:'Modo normal'}};
 function aplicarEstilo(){
   const ag=document.documentElement.dataset.estilo==='agente',t=TEXTOS[ag?'agente':'normal'],set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
-  set('h_eye',!ag&&document.documentElement.dataset.colombia!=='off'?'Vista de cóndor · Red nacional de custodias':t.eye);set('h_tit',t.tit);set('h_txt',t.txt);set('b_buscar',t.bus);set('aiq',t.ia);
+  set('h_eye',!ag&&document.documentElement.dataset.colombia!=='off'?'Instinto felino · Red nacional de custodias':t.eye);set('h_tit',t.tit);set('h_txt',t.txt);set('b_buscar',t.bus);set('aiq',t.ia);
   const q=document.getElementById('q');if(q)q.placeholder=t.ph;
   const b=document.getElementById('estilo_btn');if(b){b.setAttribute('aria-pressed',ag);b.title=ag?'Volver al estilo normal':'Cambiar al modo agente';b.querySelector('span').textContent=t.btn}
 }
 document.getElementById('estilo_btn').addEventListener('click',()=>{const r=document.documentElement;if(r.dataset.estilo==='agente')delete r.dataset.estilo;else r.dataset.estilo='agente';
   try{localStorage.setItem('custodia_estilo',r.dataset.estilo||'')}catch(e){}aplicarEstilo()});
 aplicarEstilo();
-const escaneo=t=>`<div class="escaneo"><span class="radar" aria-hidden="true"><svg class="orbita" viewBox="0 0 64 30"><use href="#i-condor"/></svg></span><span>${esc(t)}</span></div>`;
-const vacio=t=>`<div class="vacio"><svg viewBox="0 0 40 32" aria-hidden="true"><use href="#i-colibri"/></svg><p class="meta">${esc(t)}</p></div>`;
+const escaneo=t=>`<div class="escaneo"><span class="radar" aria-hidden="true"><svg class="ojos" viewBox="0 0 40 16"><use href="#i-ojos"/><rect class="pupila" x="8.3" y="4.2" width="1.4" height="7.6" rx=".7"/><rect class="pupila" x="30.3" y="4.2" width="1.4" height="7.6" rx=".7"/></svg></span><span>${esc(t)}</span></div>`;
+const vacio=t=>`<div class="vacio"><svg viewBox="0 0 64 36" aria-hidden="true"><use href="#i-gato-dormido"/></svg><p class="meta">${esc(t)}</p></div>`;
 function renderPulso(){const el=document.getElementById('pulso');if(!el)return;const c=custodia(),ns=new Set([...(typeof sedes==='function'?sedes().map(x=>x.nombre):[]),...c.map(p=>p.sede).filter(Boolean)]).size,ra=S.rec.filter(r=>r.estado==='abierto').length,nn=c.filter(p=>p.nn&&!p.guia).length;
   el.innerHTML=`<span><b>${ns||1}</b>sede(s) en red</span><span><b>${c.length}</b>en custodia</span><span><b>${ra}</b>reclamo(s) abierto(s)</span>${nn?`<span><b>${nn}</b>NN</span>`:''}<span class="ia"><b>${S.sample?'●':'○'}</b>${S.sample?'IA activa':'IA no disponible'}</span>`}
 const recuperable=p=>['custodia','separado','rezago'].includes(p.estado);
@@ -1211,7 +1214,7 @@ function aplicarMarca(m){
   if(HEX.test(MARCA.color)){r.setProperty('--brand',MARCA.color);r.setProperty('--on-brand',lumin(MARCA.color)>.42?'#111111':'#ffffff')}else{r.removeProperty('--brand');r.removeProperty('--on-brand')}
   $('#marca_nom').textContent=MARCA.nombre||'Custodia';$('#marca_sub').textContent=MARCA.nombre?'Custodia de envíos':'Buscador de envíos en custodia';
   const lg=$('#marca_logo'),ini=$('#marca_ini');
-  if(String(MARCA.logo).startsWith('data:image/')){lg.src=MARCA.logo;lg.alt=MARCA.nombre||'Logo';lg.hidden=false;ini.hidden=true}else{lg.hidden=true;ini.hidden=false;if(MARCA.colombia!==false)ini.innerHTML='<svg viewBox="0 0 64 30" aria-hidden="true"><use href="#i-condor"/></svg>';else ini.textContent=(MARCA.nombre||'C').trim().charAt(0).toUpperCase()}
+  if(String(MARCA.logo).startsWith('data:image/')){lg.src=MARCA.logo;lg.alt=MARCA.nombre||'Logo';lg.hidden=false;ini.hidden=true}else{lg.hidden=true;ini.hidden=false;if(MARCA.colombia!==false)ini.innerHTML='<svg viewBox="0 0 40 34" aria-hidden="true"><use href="#i-gato"/></svg>';else ini.textContent=(MARCA.nombre||'C').trim().charAt(0).toUpperCase()}
   document.documentElement.dataset.colombia=MARCA.colombia===false?'off':'on';if(typeof aplicarEstilo==='function')aplicarEstilo();
   try{localStorage.setItem('custodia_marca',JSON.stringify(MARCA))}catch(e){}
   renderMarcaAdmin();
@@ -1224,7 +1227,7 @@ function renderMarcaAdmin(){
   el.innerHTML=`<h3>Marca de la empresa</h3><p class="meta">El nombre, el logo y el color de la transportadora aparecen en toda la app y en las etiquetas QR. Todo el equipo los ve.</p>
   <div class="row2"><label class="f">Nombre de la empresa<input id="mk_n" value="${esc(b.nombre)}" placeholder="Ej.: Envíos del Pacífico"></label><label class="f">Color principal<input id="mk_c" type="color" value="${HEX.test(b.color)?b.color:'#e2571b'}"></label></div>
   <div class="marca-prev"><span>${String(b.logo).startsWith('data:image/')?`<img src="${esc(b.logo)}" alt="" style="height:40px;max-width:160px;object-fit:contain">`:'<span class="meta">Sin logo</span>'}</span><span class="btn sm" style="background:${HEX.test(b.color)?b.color:'var(--brand)'};color:${HEX.test(b.color)&&lumin(b.color)>.42?'#111':'#fff'};pointer-events:none">Botón de ejemplo</span></div>
-  <label class="check"><input type="checkbox" id="mk_co" ${b.colombia!==false?'checked':''}> Identidad colombiana: cóndor de los Andes, las tres cordilleras al fondo y franja tricolor</label>
+  <label class="check"><input type="checkbox" id="mk_co" ${b.colombia!==false?'checked':''}> Estilo felino: gato cazador, huellas en el fondo y franja tricolor</label>
   <input type="file" id="mk_f" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
   <div class="bar"><button class="btn alt sm" id="mk_l" type="button">Subir logo</button><button class="btn red sm" id="mk_g" type="button">Guardar marca</button>${MARCA.nombre||MARCA.color||MARCA.logo?'<button class="btn alt sm" id="mk_x" type="button">Volver a la marca Custodia</button>':''}</div>`;
   const tomar=()=>{marcaBorr={...b,nombre:$('#mk_n').value.trim().slice(0,60),color:$('#mk_c').value,colombia:$('#mk_co').checked}};
@@ -2092,7 +2095,7 @@ function modoCliente(){
   document.body.dataset.modo='cliente';closeM();const pub=S.pub||{},num=/^\d{10,15}$/.test(pub.whatsapp||'')?pub.whatsapp:'';
   if(pub.nombre||pub.logo||pub.color||pub.colombia===false)aplicarMarca({nombre:pub.nombre||'',logo:pub.logo||'',color:pub.color||'',colombia:pub.colombia!==false});
   const el=$('#portal');el.hidden=false;
-  el.innerHTML=`<div class="card"><svg class="portal-condor" viewBox="0 0 64 30" aria-hidden="true"><use href="#i-condor"/></svg><h1>¿No ha llegado su envío?</h1>
+  el.innerHTML=`<div class="card"><svg class="portal-gato" viewBox="0 0 40 34" aria-hidden="true"><use href="#i-gato"/></svg><h1>¿No ha llegado su envío?</h1>
   <p>Repórtelo en nuestro formulario. Lo buscamos en todas nuestras bodegas y oficinas y le respondemos por WhatsApp.</p>
   <p class="meta">Por su seguridad, aquí no se muestran envíos, fotos ni reclamos de otras personas: usted solo ingresa los datos de su envío.</p>
   ${num?`<div class="bar"><a class="btn red" href="${esc(FORM_URL+'#w'+num)}" target="_blank" rel="noopener">Reportar mi envío</a><a class="btn alt" href="https://wa.me/${num}" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>`
