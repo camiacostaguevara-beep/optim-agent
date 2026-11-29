@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795924947-eecf.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795927062-6004.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -85,6 +85,18 @@ interfaz, pero sin datos.
   de rezago cumplió el plazo de recuperación y el del ICBF, y si no hay un
   reclamo abierto que coincida. Confirmar con abogado que la subasta está
   permitida para rezagos postales.
+- Cada lote muestra la foto del objeto fuera de su caja al lado de la
+  descripción. Solo se usan esas fotos (marcadas `objeto` al abrir, o tomadas
+  después de abrirlo): las del paquete cerrado pueden mostrar datos de la guía.
+  Al aprobar el precio, el lote recibe su número (`LOTE-` + código).
+- "Exportar catálogo para la web (.zip)" (capacidad `downloads`, JSZip 3.10.1
+  desde cdnjs): `catalogo.html` lista para subir (foto al lado de la
+  descripción y botón "Ofertar en la subasta"), `fotos/`, `catalogo.json` y
+  `catalogo.csv` para importar a su sistema. Solo lotes con precio aprobado,
+  rezago cumplido y foto del objeto; sin guía, remitente, destinatario ni
+  ciudades. El enlace de cada lote se arma con la plantilla que guarda el
+  administrador (`config/subasta.url`, https, `{lote}`). El registro, los
+  permisos y las ofertas los maneja la página de la transportadora.
 
 ## Pendiente: integración con los sistemas de la transportadora (pospuesta)
 
