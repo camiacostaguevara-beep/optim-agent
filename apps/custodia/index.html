@@ -414,7 +414,7 @@ canvas.robot-hero{width:320px;height:186px;margin:-24px -6px 0 10px}
         <label class="f">Estado del empaque<select id="emp"><option>Etiqueta dañada</option><option>Sin guía</option><option>Caja rota</option><option>Mojado</option><option>Bueno</option></select></label>
         <label class="f">Ubicación<input id="ubi" placeholder="B-3-2 (estante-nivel-caja)"></label>
       </div>
-      <label class="f">Sede de custodia<select id="sede_reg"></select></label>
+      <div class="row2"><label class="f">Sede de custodia<select id="sede_reg"></select></label><label class="f">Llegó a la bodega el <span class="meta">(si es inventario antiguo)</span><input type="date" id="f_llegada"></label></div>
       <label class="check"><input type="checkbox" id="sincaja"> Llegó sin caja: el objeto viene suelto y se puede fotografiar directamente (va a los estantes de objetos sueltos)</label>
       <label class="check"><input type="checkbox" id="vinipel"> Envuelto en vinipel negro (no se puede destapar): se diferencia por peso, medidas, silueta y lo que tenga encima del plástico</label>
       <div class="banner" id="vin_tips" hidden><b>Cómo registrar un paquete en vinipel negro</b><ol class="pasos" style="margin:6px 0 0">
@@ -976,10 +976,11 @@ $('#rform').addEventListener('submit',async e=>{
   const tags=[...new Set([...v('#tags').split(','),v('#obj'),v('#marca'),v('#color')].map(t=>norm(t).trim()).filter(Boolean))];
   const p={codigo:code,estado:'custodia',descripcion:v('#desc'),objeto:v('#obj'),marca:v('#marca'),color:v('#color'),etiquetas:tags,textoVisible:v('#texto'),averias:v('#aver'),
     peso:+v('#peso')||0,medidas:v('#med'),valor:+v('#valor')||0,origen:v('#orig'),destino:v('#dest'),empaque:$('#emp').value,ubicacion:v('#ubi').toUpperCase(),sede:$('#sede_reg').value||'',apertura:$('#aper').value,condicion:$('#cond').value,material:$('#mat').value,
-    verificacion:v('#ver'),testigo:v('#test'),privado:$('#priv').checked,fotoId,media,fotoMini:fotoId?'':fotoMini,ingreso:now.toISOString(),verificado:now.toISOString(),
+    verificacion:v('#ver'),testigo:v('#test'),privado:$('#priv').checked,fotoId,media,fotoMini:fotoId?'':fotoMini,ingreso:llegadaReal(now),registrado:now.toISOString(),verificado:now.toISOString(),
     operario:S.me||'',historial:[ev('Apertura registrada en '+($('#sede_reg').value?$('#sede_reg').value+', estante ':'')+v('#ubi').toUpperCase())]};
   if(regAI.bascula&&+v('#peso')>0){try{const ub=await uploadMedia([{kind:'foto',blob:regAI.bascula.blob,mini:''}],'bascula','paquetes/'+id);const m=ub.media[0];
       if(m){p.media=[...p.media,m];p.pesoBascula={kg:+v('#peso'),leido:regAI.bascula.kg,fuente:regAI.bascula.fuente,fotoId:m.pend?'':(m.id||''),t:now.toISOString()};p.historial.push(ev('Peso en báscula: '+v('#peso')+' kg'+(regAI.bascula.fuente==='video'?' (leído del video)':' (foto de la báscula)')))}}catch(err){}}
+  if(p.ingreso.slice(0,10)!==now.toISOString().slice(0,10))p.historial.push(ev('Llegó a la bodega el '+fdate(p.ingreso)+' (inventario antiguo, registrado hoy)'));
   if(regAI.huella)p.huella=regAI.huella;if(regAI.guias.length)p.guiasLeidas=regAI.guias;if(regAI.barras.length)p.guiaCodigoBarras=regAI.barras[0];
   if(regAI.sinIA)p.iaPendiente=true;
   if($('#nn').checked){p.nn=true;p.historial.push(ev('Registrado como NN: sin guía ni nombre'))}
@@ -1016,6 +1017,7 @@ function openDetail(id,pp){
   <p class="meta">Sede: <b>${esc(sedeNom(p))}</b>${enTransito(p)?` · <b>en tránsito a ${esc(p.traslado.a)}</b> desde ${fdate(p.traslado.fecha)}${p.traslado.guia?' · guía de traslado '+esc(p.traslado.guia):''}`:''}</p>
   ${enTransito(p)?`<div class="bar"><button class="btn red sm" data-recibir="${esc(p.id)}">Recibir en ${esc(p.traslado.a)}</button><button class="btn alt sm" data-cancelt="${esc(p.id)}">Cancelar traslado</button></div>`:p.estado==='custodia'&&sedes().length>1?`<div class="bar"><button class="btn alt sm" data-trasl="${esc(p.id)}">Trasladar a otra sede</button></div>`:''}
   ${p.fueraDeCaja?`<p class="meta"><b>Objeto fuera de su caja</b> desde ${fdate((p.abierto||{}).t)} · estado <b>${esc(p.condicion||'—')}</b>${(p.estadoIA||{}).razon?' · IA: '+esc(p.estadoIA.razon):''}${(p.abierto||{}).acta?' · acta '+esc(p.abierto.acta):''}${(p.abierto||{}).testigo?' · testigo '+esc(p.abierto.testigo):''}</p>`:''}
+  ${recuperable(p)&&S.canWrite!==false?`<p class="meta">En custodia desde el ${fdate(p.ingreso)} (${days(p.ingreso)} días)${p.registrado&&String(p.registrado).slice(0,10)!==String(p.ingreso).slice(0,10)?' · registrado en Custodia el '+fdate(p.registrado):''} <button class="btn alt sm" data-llegada="${esc(p.id)}" type="button">Corregir fecha de llegada</button>${p.rezagoExterno?' · rezago cumplido antes de Custodia, acta '+esc(p.rezagoExterno.acta):''}</p>`:''}
   ${p.estado==='entregado'&&p.entrega?`<p class="meta">Entregado a <b>${esc(p.entrega.a)}</b> el ${fdate(p.entrega.fecha)}${p.entrega.atribucion?' · '+esc((ATRIB[p.entrega.atribucion]||{}).t||''):''} <button class="btn alt sm" data-comprobante="${esc(p.id)}" type="button">Comprobante (PDF)</button></p>`:''}
   ${(esVinipel(p)||esNN(p))&&!p.guia&&recuperable(p)?gemelosFisicos(p):''}
   ${enSubasta(p)?`<p class="meta"><b>Subasta: ${esc(SB_EST[estadoSubasta(p)])}</b>${precioBase(p)?' · precio base '+money(precioBase(p)):''}${p.tasacion?' · usado en el mercado '+esc(rango(p.tasacion.usado)):''} <button class="btn alt sm" data-ir="subastas">Ver en Subastas</button></p>`:''}
@@ -1428,7 +1430,7 @@ function renderInv(){
   $('#alerts').innerHTML=
     llegan.map(p=>`<div class="alert g"><span>Por recibir en <b>${esc(ms)}</b>: <b>${esc(p.codigo)}</b> · ${esc(p.objeto||p.descripcion)} · viene de ${esc(sedeNom(p))}</span><button class="btn sm" data-recibir="${esc(p.id)}">Recibir</button></div>`).join('')+
     matches.slice(0,10).map(m=>`<div class="alert g"><span>Posible coincidencia: reclamo de <b>${esc(m.r.cliente)}</b> con <b>${esc(m.p.codigo)}</b> (${m.s.pct}%) · ${esc(sedeNom(m.p))}, estante <b>${esc(m.p.ubicacion)}</b>: verifíquelo</span><span class="bar"><button class="btn alt sm" data-open="${esc(m.p.id)}">Ver</button><button class="btn sm" data-link="${esc(m.r.id)}|${esc(m.p.id)}">Vincular</button></span></div>`).join('')+
-    avisosRezago()+
+    avisosRezago()+avisoAntiguos()+
     (()=>{const n=S.paq.filter(p=>estadoAveria(p)==='por_revisar').length;return n?`<div class="alert"><span><b>${n}</b> paquete(s) con averías por revisar</span><button class="btn sm" data-ir="averias">Ver averías</button></div>`:''})()+
     (()=>{const n=custodia().filter(p=>p.estado==='custodia'&&!p.fueraDeCaja&&days(p.ingreso)>=90).length;return n?`<div class="alert k"><span><b>${n}</b> paquete(s) con más de 3 meses: con el acta de rezago se abren, se fotografían y pasan a Subastas</span><button class="btn red sm" data-apertura type="button">Abrir en lote</button></div>`:''})()+
     (old.length?`<div class="alert"><span><b>${old.length}</b> paquete(s) con más de 30 días en custodia</span></div>`:'')+
@@ -1446,7 +1448,7 @@ function renderInv(){
   $('#inv_bulk').innerHTML=sel.size?`<div class="alert g"><span><b>${sel.size}</b> seleccionado(s)</span><span class="bar"><button class="btn red sm" data-asub="${esc([...sel].join(','))}" type="button">Pasar ${sel.size} a subasta</button><button class="btn alt sm" id="inv_none" type="button">Quitar selección</button></span></div>`:'';
   {const n=$('#inv_none');if(n)n.onclick=()=>{INVSEL.clear();renderInv()}}
   $('#inv').innerHTML=`<thead><tr><th><input type="checkbox" id="inv_all" aria-label="Seleccionar todos" ${rows.length&&rows.filter(aSubastable).every(p=>sel.has(p.id))?'checked':''}></th><th>Foto</th><th>Código</th><th>Contenido</th><th>Sede</th><th>Estante</th><th>Días</th><th>Confirmado</th><th></th></tr></thead><tbody>`+
-    (rows.length?rows.map(p=>`<tr><td>${aSubastable(p)?`<input type="checkbox" data-invsel="${esc(p.id)}" ${sel.has(p.id)?'checked':''} aria-label="Seleccionar ${esc(p.codigo)}">`:''}</td><td>${thumb(p,true).replace('class="thumb ','class="thumb xs ')}</td><td><button class="btn alt sm" data-open="${esc(p.id)}">${esc(p.codigo)}</button></td><td>${esc(p.objeto||p.descripcion)}${pesoTxt(p)?'<br><span class="meta">'+esc(pesoTxt(p))+'</span>':''}${p.fueraDeCaja?' <span class="tag">fuera de caja · '+esc(p.condicion||'')+'</span>':''}${estadoAveria(p)&&estadoAveria(p)!=='descartado'?' <span class="tag">avería</span>':''}</td><td>${esc(sedeNom(p))}${enTransito(p)?' → '+esc(p.traslado.a):''}</td><td><b>${esc(p.ubicacion)}</b></td><td>${days(p.ingreso)}</td><td>${p.estado==='custodia'?'hace '+days(p.verificado||p.ingreso)+' d':esc(ESTADO[p.estado]||p.estado)}</td><td><span class="bar" style="flex-wrap:nowrap">${p.estado==='custodia'?`<button class="btn sm" data-check="${esc(p.id)}">Está aquí</button>`:''}${aSubastable(p)?`<button class="btn red sm" data-asub="${esc(p.id)}" type="button">A subasta</button>`:enSubasta(p)||(p.subasta||{}).estado==='por_abrir'?'<span class="tag">en subasta</span>':''}</span></td></tr>`).join(''):'<tr><td colspan="9" class="meta">Sin paquetes con ese filtro.</td></tr>')+'</tbody>';
+    (rows.length?rows.map(p=>`<tr><td>${aSubastable(p)?`<input type="checkbox" data-invsel="${esc(p.id)}" ${sel.has(p.id)?'checked':''} aria-label="Seleccionar ${esc(p.codigo)}">`:''}</td><td>${thumb(p,true).replace('class="thumb ','class="thumb xs ')}</td><td><button class="btn alt sm" data-open="${esc(p.id)}">${esc(p.codigo)}</button></td><td>${esc(p.objeto||p.descripcion)}${pesoTxt(p)?'<br><span class="meta">'+esc(pesoTxt(p))+'</span>':''}${p.fueraDeCaja?' <span class="tag">fuera de caja · '+esc(p.condicion||'')+'</span>':''}${estadoAveria(p)&&estadoAveria(p)!=='descartado'?' <span class="tag">avería</span>':''}</td><td>${esc(sedeNom(p))}${enTransito(p)?' → '+esc(p.traslado.a):''}</td><td><b>${esc(p.ubicacion)}</b></td><td>${days(p.ingreso)}</td><td>${p.estado==='custodia'?'hace '+days(p.verificado||p.ingreso)+' d':esc(ESTADO[p.estado]||p.estado)}</td><td><span class="bar" style="flex-wrap:nowrap">${p.estado==='custodia'?`<button class="btn sm" data-check="${esc(p.id)}">Está aquí</button>`:''}${aSubastable(p)?`<button class="btn red sm" data-asub="${esc(p.id)}" type="button">A subasta</button>`:enSubasta(p)||(p.subasta||{}).estado==='por_abrir'?'<span class="tag">en subasta</span>':recuperable(p)&&!p.fueraDeCaja&&p.estado!=='rezago'&&days(p.ingreso)<90?`<span class="meta" title="La ley pide 3 meses en custodia">subasta en ${90-days(p.ingreso)} d</span>`:''}</span></td></tr>`).join(''):'<tr><td colspan="9" class="meta">Sin paquetes con ese filtro.</td></tr>')+'</tbody>';
 }
 $('#f_txt').addEventListener('input',renderInv);$('#f_nn').addEventListener('change',renderInv);
 {const fs=document.createElement('select');fs.id='f_suelto';fs.setAttribute('aria-label','Con caja o fuera de caja');fs.style.flex='0 1 180px';fs.innerHTML='<option value="">Con y sin caja</option><option value="caja">Siguen en su caja</option><option value="suelto">Fuera de caja</option>';$('#f_nn').closest('label').after(fs);fs.addEventListener('change',renderInv)}$('#f_est').addEventListener('change',renderInv);
@@ -2229,17 +2231,54 @@ function avisosRezago(){
     (pronto.length?`<div class="alert k"><span>Pronto: ${pronto.map(x=>`${esc(x.r.codigo)} ${x.estado==='recuperacion'?'termina la recuperación':'termina la espera del ICBF'} en ${x.dias} día(s)`).join(' · ')}.</span></div>`:'');
 }
 
+/* ---------- inventario antiguo: fecha real de llegada y rezago cumplido por fuera de la app ---------- */
+function llegadaReal(now){const v=($('#f_llegada')||{}).value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return now.toISOString();const d=new Date(v+'T12:00:00');return d<now?d.toISOString():now.toISOString()}
+/* envíos de 3 meses o más que no tienen un lote de rezago dentro de la app */
+const antiguos=()=>custodia().filter(p=>!enTransito(p)&&days(p.ingreso)>=90&&!p.rezagoId&&!(p.rezagoExterno&&p.rezagoExterno.acta)&&!(p.fueraDeCaja&&DANO.test(p.condicion||'')));
+function abrirAntiguos(){
+  const L=antiguos();if(!L.length){toast('No hay envíos de 3 meses o más sin rezago registrado');return}
+  const sel=new Set(L.filter(p=>!openClaim(p)).map(p=>p.id));
+  $('#mbody').innerHTML=`<h2>Inventario antiguo: subastar de una vez</h2>
+  <p class="meta">Para envíos que ya cumplieron el proceso de rezago antes de usar Custodia (publicación, plazo de recuperación y ofrecimiento al ICBF). Se registra el acta y pasan a Subastas: los que siguen cerrados quedan "por abrir y fotografiar".</p>
+  <div class="row2"><label class="f">Número del acta de rezago<input id="aa_acta"></label><label class="f">Fecha del acta<input id="aa_fecha" type="date"></label></div>
+  <label class="check"><input type="checkbox" id="aa_ok"> Confirmo que estos envíos ya se publicaron, pasó el plazo para que su dueño los recupere y se ofrecieron al ICBF sin que los recibiera.</label>
+  <div style="max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px">${L.map(p=>`<label class="check" style="margin:0;border-radius:0;border:0;border-bottom:1px solid var(--line)"><input type="checkbox" data-aa="${esc(p.id)}" ${sel.has(p.id)?'checked':''}> <span><b>${esc(p.codigo)}</b> · ${esc(p.objeto||p.descripcion||'')} · ${esc(sedeNom(p))}, ${esc(p.ubicacion)} · ${days(p.ingreso)} días${openClaim(p)?' · <b>se parece a un reclamo abierto</b>':''}</span></label>`).join('')}</div>
+  <div class="bar" style="margin-top:12px"><button class="btn red" id="aa_go" type="button">Pasar a subasta</button><button class="btn alt" data-close>Cancelar</button></div>`;
+  modal.style.display='grid';
+  $('#aa_go').onclick=async e=>{const acta=$('#aa_acta').value.trim(),fecha=$('#aa_fecha').value,ids=[...document.querySelectorAll('[data-aa]:checked')].map(x=>x.dataset.aa);
+    if(!acta){toast('Escriba el número del acta de rezago');return}if(!$('#aa_ok').checked){toast('Confirme que el proceso de rezago ya se cumplió');return}if(!ids.length){toast('Elija al menos un envío');return}
+    const b=e.target;b.disabled=true;b.textContent='Pasando…';const now=new Date().toISOString();let n=0;
+    for(const id of ids){const p=S.paq.find(x=>x.id===id);if(!p)continue;const sb=p.subasta||{},sug=p.fueraDeCaja?sugerido(p):0;
+      const upd={rezagoExterno:{acta:acta.slice(0,60),fecha:fecha||'',t:now,por:S.me||''},subasta:{...sb,lote:sb.lote||loteDe(p),estado:p.fueraDeCaja?(sug?'lista':''):'por_abrir',...(sug?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): pasa a subasta')};
+      if(await write(()=>S.db.collection('paquetes').doc(id).update(upd)))n++}
+    toast(n+' envío(s) pasaron a Subastas con el acta '+acta);closeM();renderAll()};
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-antiguos]');if(t)abrirAntiguos()});
+const avisoAntiguos=()=>{const n=antiguos().length;return n?`<div class="alert k"><span><b>${n}</b> envío(s) llevan 3 meses o más y no tienen rezago registrado en Custodia. Si ya cumplieron el proceso de rezago antes, se pueden subastar de una vez.</span><button class="btn red sm" data-antiguos type="button">Subastar de una vez</button></div>`:''};
+/* corregir la fecha de llegada de un paquete ya registrado */
+function corregirLlegada(id){const p=S.paq.find(x=>x.id===id);if(!p)return;
+  $('#mbody').innerHTML=`<h2>Fecha de llegada · ${esc(p.codigo)}</h2><p class="meta">Para inventario que ya estaba en la bodega antes de usar Custodia. Los días en custodia se cuentan desde esta fecha.</p>
+  <label class="f">Llegó a la bodega el<input type="date" id="cl_f" value="${esc(String(p.ingreso||'').slice(0,10))}" max="${new Date().toISOString().slice(0,10)}"></label>
+  <label class="f">Soporte<input id="cl_m" placeholder="Ej.: planilla de ingreso a bodega del 2 de agosto"></label>
+  <div class="bar" style="margin-top:12px"><button class="btn red" id="cl_ok" type="button">Guardar</button><button class="btn alt" data-close>Cancelar</button></div>`;
+  modal.style.display='grid';
+  $('#cl_ok').onclick=async()=>{const f=$('#cl_f').value,m=$('#cl_m').value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(f)){toast('Elija la fecha');return}if(!m){toast('Escriba el soporte de la fecha');return}
+    const d=new Date(f+'T12:00:00');if(d>new Date()){toast('La fecha no puede ser futura');return}
+    if(await write(()=>S.db.collection('paquetes').doc(id).update({ingreso:d.toISOString(),registrado:p.registrado||p.ingreso,historial:histAdd(p,'Fecha de llegada corregida al '+fdate(d.toISOString())+' ('+m.slice(0,80)+')')}),'Fecha de llegada corregida')){closeM();setTimeout(()=>openDetail(id),300)}};
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-llegada]');if(t)corregirLlegada(t.dataset.llegada)});
+
 /* ---------- pasar a subasta con un clic desde el Inventario ---------- */
 const INVSEL=new Set();
 /* se puede mandar a subasta lo que sigue en custodia y no está ya en la lista de subastas */
-const aSubastable=p=>recuperable(p)&&!enTransito(p)&&!enSubasta(p)&&(p.subasta||{}).estado!=='por_abrir'&&!(p.fueraDeCaja&&DANO.test(p.condicion||''));
+const aSubastable=p=>recuperable(p)&&!enTransito(p)&&!enSubasta(p)&&(p.subasta||{}).estado!=='por_abrir'&&!(p.fueraDeCaja&&DANO.test(p.condicion||''))&&(p.estado==='rezago'||days(p.ingreso)>=90);
 const ASUB_AVISO={};
 async function pasarASubasta(ids,btn){
   const ps=ids.map(id=>S.paq.find(x=>x.id===id)).filter(p=>p&&aSubastable(p));if(!ps.length)return;
   /* un segundo clic confirma los que tienen reclamo parecido o menos de 3 meses */
-  const clave=ids.join(','),dudas=ps.filter(p=>openClaim(p)||(p.estado!=='rezago'&&days(p.ingreso)<90));
+  const clave=ids.join(','),dudas=ps.filter(p=>openClaim(p));
   if(dudas.length&&!ASUB_AVISO[clave]){ASUB_AVISO[clave]=1;setTimeout(()=>delete ASUB_AVISO[clave],8000);
-    toast(dudas.length===1?(openClaim(dudas[0])?'Ojo: '+dudas[0].codigo+' se parece a un reclamo abierto.':'Ojo: '+dudas[0].codigo+' tiene '+days(dudas[0].ingreso)+' días; la venta se habilita después del rezago.')+' Toque de nuevo para pasarlo igual.':dudas.length+' tienen reclamo parecido o menos de 3 meses. Toque de nuevo para pasarlos igual.');return}
+    toast(dudas.length===1?'Ojo: '+dudas[0].codigo+' se parece a un reclamo abierto. Toque de nuevo para pasarlo igual.':dudas.length+' se parecen a reclamos abiertos. Toque de nuevo para pasarlos igual.');return}
   if(btn){btn.disabled=true;btn.textContent='Pasando…'}
   const now=new Date().toISOString();let listos=0,porAbrir=0;
   for(const p of ps){const sb=p.subasta||{},lote=sb.lote||loteDe(p);let upd;
@@ -2270,6 +2309,7 @@ const sugerido=p=>{const r=referencia(p);return r?Math.max(1000,Math.round(r.v*(
 const precioBase=p=>+(p.subasta||{}).precioBase||sugerido(p);
 function legalSubasta(p){
   if(openClaim(p))return {ok:false,txt:'Tiene un reclamo abierto que puede ser suyo: no lo subaste.'};
+  if(p.rezagoExterno&&p.rezagoExterno.acta)return {ok:true,txt:'Rezago cumplido antes de usar Custodia: acta '+p.rezagoExterno.acta+(p.rezagoExterno.fecha?' del '+fdate(p.rezagoExterno.fecha):'')+'.'};
   const r=p.rezagoId&&S.rez.find(x=>x.id===p.rezagoId);if(!r)return {ok:false,txt:'Falta declararlo en rezago (pestaña Rezago y disposición).'};
   const ps=r.pasos||{},recOk=Date.now()>Date.parse(r.recuperacionHasta),lim=ps.icbf&&ps.icbf.limite;
   if(!recOk)return {ok:false,txt:'Lote '+(r.codigo||'')+': el dueño aún puede recuperarlo hasta el '+fdate(r.recuperacionHasta)+'.'};
@@ -2516,7 +2556,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fotoventa]
 function renderSubastas(){
   const el=$('#sb_list');if(!el)return;const a=document.activeElement;if(a&&a.tagName==='INPUT'&&el.contains(a))return;
   const fs=$('#sb_sede');if(fs){const v=fs.value;fs.innerHTML='<option value="">Todas las sedes</option>'+opcSedes(v);fs.value=v}
-  renderWebCfg();{const a=$('#sb_avisos');if(a)a.innerHTML=avisosRezago()}const todos=S.paq.filter(enSubasta),fe=$('#sb_f').value,fsd=fs?fs.value:'',cnt=k=>todos.filter(p=>estadoSubasta(p)===k).length;
+  renderWebCfg();{const a=$('#sb_avisos');if(a)a.innerHTML=avisosRezago()+avisoAntiguos()}const todos=S.paq.filter(enSubasta),fe=$('#sb_f').value,fsd=fs?fs.value:'',cnt=k=>todos.filter(p=>estadoSubasta(p)===k).length;
   const vend=todos.filter(p=>p.estado==='subastado').reduce((s,p)=>s+(+((p.subasta||{}).venta||{}).valor||0),0);
   $('#sb_stats').innerHTML=[['Por abrir',cnt('por_abrir')],['Por tasar',cnt('por_tasar')],['Precio por aprobar',cnt('tasado')],['Listos para subastar',cnt('lista')],['Vendidos',cnt('subastado')],['Valor obtenido',money(vend)]].map(([k,v])=>`<div class="stat"><span class="big">${esc(v)}</span><span class="meta">${esc(k)}</span></div>`).join('');
   const list=todos.filter(p=>(!fe||estadoSubasta(p)===fe)&&(!fsd||sedeNom(p)===fsd)).sort((a,b)=>days(b.ingreso)-days(a.ingreso));

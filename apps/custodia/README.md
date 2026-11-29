@@ -62,12 +62,17 @@ interfaz, pero sin datos.
 - **Apertura en lote de todas las sedes a la vez**: se elige una sede o todas;
   cada sede puede trabajar al mismo tiempo y la app salta lo que otra sede ya
   abrió; resumen por sede.
-- **A subasta con un clic** (Inventario): botón por fila y casillas para varios.
+- **A subasta con un clic** (Inventario): botón por fila y casillas para varios,
+  solo desde los 3 meses de ley o en rezago (antes muestra "subasta en N d").
   Un objeto ya abierto queda listo con el precio sugerido; uno cerrado queda
   en Subastas como "por abrir y fotografiar", con el botón "Abrir y
-  fotografiar" (usa el testigo y el acta guardados). Si tiene menos de 3 meses
-  o un reclamo parecido, pide un segundo clic; la venta sigue esperando el
-  rezago.
+  fotografiar" (usa el testigo y el acta guardados). Un reclamo parecido pide
+  un segundo clic.
+- **Inventario antiguo**: al registrar se puede poner la fecha real de llegada
+  a la bodega (y corregirla en la ficha, con soporte); los días cuentan desde
+  ahí. Los envíos de 3 meses o más sin rezago en la app se pueden subastar de
+  una vez registrando el acta del rezago ya cumplido por fuera
+  (`rezagoExterno`), con confirmación de publicación, plazo e ICBF.
 - La admisión exige peso y medidas y marca si va en vinipel.
 - El 3D no se carga en celulares básicos ni con ahorro de datos.
 - Portada de la galería: `portada.png`.
