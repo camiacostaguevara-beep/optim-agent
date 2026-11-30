@@ -41,7 +41,7 @@
     "articulos": 10,
     "minimoTotal": 0,
     "maxBase": 300000,
-    "descuentoPct": 5,
+    "descuentoPct": 0,
     "dias": 7,
     "factorMercado": 0.65,
     "logistica": {

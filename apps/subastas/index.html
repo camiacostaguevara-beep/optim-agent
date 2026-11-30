@@ -512,8 +512,9 @@ const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador
     /* Categoría de alto valor: otra clientela, postor con verificación adicional */
     altoValorDesde:1000000,
     /* Lotes combinados para revendedores: productos baratos sin ofertas de vendedores distintos, vendidos juntos.
-       Cada vendedor recibe su precio base menos la comisión; el descuento al revendedor sale de la comisión (nunca más que ella). */
-    combinado:{articulos:10,minimoTotal:0,maxBase:300000,descuentoPct:5,dias:7,factorMercado:0.65,
+       Cada vendedor recibe su precio base menos la comisión y la página se queda la comisión completa: el revendedor gana porque el precio base ya está por debajo del mercado.
+       Si algún día se da descuento (descuentoPct), sale de la comisión y nunca la pasa. */
+    combinado:{articulos:10,minimoTotal:0,maxBase:300000,descuentoPct:0,dias:7,factorMercado:0.65,
       /* Logística tipo colecta: una ruta recoge donde los vendedores (base + cada parada extra) y lleva todo a la bodega o punto de la ciudad;
          de ahí sale un solo paquete al revendedor, o él lo retira. Lo que ya está en bodega no paga ruta. */
       logistica:{rutaBase:10000,rutaParada:5000,empaque:1.3}}},
@@ -605,7 +606,7 @@ function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);const 
   const og=cb?`<span class="pill seal">Para revendedores · ${C.length} artículos${l.ciudad?' · '+esc(l.ciudad):''}</span>`:(part?`<span class="pill ok">Vendedor particular${l.ciudad?' · '+esc(l.ciudad):''}</span>`:'<span class="pill mute">Rezago de mensajería</span>')+(esAltoValor(l)?'<span class="pill seal">Alto valor</span>':'');
   const fotos=f.length?`<button class="grande" type="button" data-ver="${esc(l.lote)}" data-i="0" aria-label="Ampliar foto de ${esc(l.titulo)}"><img src="${esc(f[0])}" alt="${esc(l.titulo)}" loading="lazy"></button>${f.length>1?`<div class="mini">${f.map((u,i)=>`<button type="button" data-mini="${esc(l.lote)}" data-i="${i}" aria-current="${i===0}" aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`
     :`<div class="sinfoto"><div><b>${esc(l.lote)}</b>Foto en preparación</div></div>`;
-  const ficha=(cb?[['Artículos',String(C.length)],['Suman',money(C.reduce((s,c)=>s+c.precio_base,0))],['Descuento',(l.descuentoPct||0)+' %'],['Ciudad',l.ciudad],['Entrega','Un solo paquete desde nuestra bodega, o retiro allí']]:part?[['Estado',l.estado],['Categoría',l.categoria],['Marca',l.marca],['Color',l.color],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]]).filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const ficha=(cb?[['Artículos',String(C.length)],['Suman',money(C.reduce((s,c)=>s+c.precio_base,0))],...(l.descuentoPct?[['Descuento',l.descuentoPct+' %']]:[]),['Ciudad',l.ciudad],['Entrega','Un solo paquete desde nuestra bodega, o retiro allí']]:part?[['Estado',l.estado],['Categoría',l.categoria],['Marca',l.marca],['Color',l.color],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]]).filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   return `<article class="lote" id="${id}"><div class="fotos">${fotos}${vid}</div><div class="texto"><div class="fila"><span class="num">${esc(l.lote)}</span>${og}</div><h3>${esc(l.titulo)}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}${cb&&C.length?`<ol class="comp">${C.map(c=>`<li>${esc(c.titulo)} · <span class="mono">${money(c.precio_base)}</span>${c.estado?' · '+esc(c.estado.toLowerCase()):''}</li>`).join('')}</ol>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}</article>`}
 
 function render(){filtros();const q=$('#f_q').value.trim().toLowerCase(),sd=$('#f_sede').value,es=$('#f_estado').value,ord=$('#f_orden').value,og=$('#f_origen').value;
@@ -836,7 +837,7 @@ async function anular(lote){const id=idSeguro(lote),a=S.adjud[lote];
     if(cl&&cl.vendedor&&cl.pid)await marcarDecision(cl.vendedor,cl.pid,{estado:'aprobado',lote:c.lote,fecha:new Date().toISOString()}).catch(()=>{})}}
 
 /* ---------- lotes combinados para revendedores ---------- */
-const CB=()=>{const c=S.cfg.combinado||{};return {articulos:10,minimoTotal:0,maxBase:300000,descuentoPct:5,dias:7,factorMercado:0.65,...c,logistica:{rutaBase:10000,rutaParada:5000,empaque:1.3,...(c.logistica||{})}}};
+const CB=()=>{const c=S.cfg.combinado||{};return {articulos:10,minimoTotal:0,maxBase:300000,descuentoPct:0,dias:7,factorMercado:0.65,...c,logistica:{rutaBase:10000,rutaParada:5000,empaque:1.3,...(c.logistica||{})}}};
 function ofertasDe(lote){let n=0;for(const doc of Object.values(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{}))if(o&&o.lote===lote&&+o.monto>0)n++;return n}
 /* Candidatos: productos de vendedores particulares, sin ofertas, sin adjudicar y por debajo del tope; primero los que ya cerraron */
 function candidatosCombinado(){const K=CB();return todosLotes().filter(l=>l.origen==='particular'&&l.tipo!=='combinado'&&!l.enCombinado&&l.vendedor&&l.pid&&l.fotos.length&&!S.resultados[l.lote]&&!S.adjud[l.lote]&&(+l.precio_base||0)>0&&l.precio_base<=K.maxBase&&!ofertasDe(l.lote))
@@ -867,7 +868,7 @@ function renderCombinados(){const el=$('#cb_lista');if(!el||!S.admin)return;cons
    :`<p>No hay productos de vendedores particulares sin ofertas de hasta ${money(K.maxBase)}.</p>`)
   +(k?`<div class="gr ${falta||rep.length||!bod?'warn':'ok'}" style="margin-top:8px"><b>${sel.length} artículo(s) · suman ${money(k.suma)}</b><ul>
      <li>Los clientes reciben ${money(k.clientes)}: cada uno su precio base menos la comisión del ${comision()} %, igual que si se hubiera vendido solo.</li>
-     <li><label>Descuento para revendedores <input id="cb_d" type="number" min="0" max="${comision()}" step="1" value="${k.d}" style="width:64px"> %</label> (máximo ${comision()} %, porque sale de la comisión) → precio base del lote <b>${money(k.precio)}</b>.</li>
+     <li>Precio base del lote: <b>${money(k.precio)}</b>, la suma de los precios de los clientes. <label>Descuento opcional para revendedores <input id="cb_d" type="number" min="0" max="${comision()}" step="1" value="${k.d}" style="width:64px"> %</label> (normalmente 0; si se da, sale de la comisión y no puede pasar del ${comision()} %).</li>
      <li>${esc(S.cfg.nombre||'Martillo')} gana ${money(k.gana)} (${k.suma?Math.round(k.gana/k.suma*1000)/10:0} % de la suma).</li>
      <li>Logística: ${k.paradas?`una ruta con ${k.paradas} parada(s) por ${money(k.ruta)}`:'todo está en bodega, sin ruta'}${sel.length-k.paradas?` (${sel.length-k.paradas} ya en bodega)`:''}, y ${k.plan.cajas.length} caja(s) ${k.plan.cajas.map(t=>TAM_TXT[t]||t).join(', ')} de ${String(k.plan.peso_kg).replace('.',',')} kg.</li>
      <li>El revendedor paga, con seguro: ${money(k.retiro)} si lo retira en la bodega, ${money(k.urbano)} con envío en la misma ciudad o ${money(k.nacional)} a otra. Con ${sel.length} envíos sueltos eran ${money(k.antesU)} y ${money(k.antesN)}.</li>
@@ -895,7 +896,7 @@ async function crearCombinado(){const K=CB(),L=todosLotes().filter(l=>S.cb.sel.h
   let collage='';try{const a=await almacenFotos(),r=await a.upload(await collageCombinado(L)),u=r&&r.id?'/_blob/'+r.id:String((r&&r.url)||'');if(fotoOk(u))collage=u}catch(e){}
   const ciudad=L[0].ciudad||'',usados=L.filter(l=>/^usad/i.test(l.estado)).length;
   const lote={lote:id,tipo:'combinado',titulo:`Lote para revendedores: ${L.length} artículos${ciudad?' en '+ciudad:''}`,
-    descripcion:`${L.length} artículos distintos de vendedores particulares${ciudad?' de '+ciudad:''}. Suman ${money(k.suma)} en precios de referencia y el lote sale con ${k.d} % menos. Se entregan juntos en un solo paquete desde nuestra bodega, o se retiran allí; el envío se paga aparte.`,
+    descripcion:`${L.length} artículos distintos de vendedores particulares${ciudad?' de '+ciudad:''}. Suman ${money(k.suma)} en precios de referencia${k.d?` y el lote sale con ${k.d} % menos`:''}. Se entregan juntos en un solo paquete desde nuestra bodega, o se retiran allí; el envío se paga aparte.`,
     estado:usados===L.length?'Usado':usados?'Usados y nuevos':'Nuevo',categoria:'Lote combinado',ciudad,precio_base:k.precio,fotos:[collage,...L.map(l=>l.fotos[0])].filter(fotoOk).slice(0,8),
     origen:'particular',vendedor:'',pid:'',descuentoPct:k.d,logistica:{...k.plan,paradas:k.paradas},cierre:new Date(t.getTime()+(+K.dias||7)*864e5).toISOString(),importado:t.toISOString(),
     componentes:L.map(l=>({lote:l.lote,titulo:l.titulo,precio_base:l.precio_base,tamano:l.tamano||'pequeno',estado:l.estado,foto:l.fotos[0]||''}))};
