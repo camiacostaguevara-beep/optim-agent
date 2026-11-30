@@ -4,6 +4,13 @@ Página aparte, con marca propia, donde se rematan los objetos que Custodia saca
 
 Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 
+## Diseño (diciembre de 2026)
+
+- Los lotes van justo después de la portada, como cuadrícula de tarjetas (2 columnas en el celular). «Cómo comprar» y «Vender» quedan después de los lotes, junto a una franja de confianza (identidad verificada, pago protegido, envío asegurado, producto revisado).
+- La tarjeta muestra la foto cuadrada con la cuenta regresiva encima (ámbar en las últimas 24 horas, lacre en la última hora), el título, el precio base, el envío en una línea y los botones. «Ver detalles», el título o la foto abren la vista completa con la galería, la descripción, la ficha y el sobre de oferta. El enlace `#lote-<id>` sigue llevando a la tarjeta.
+- Paleta cálida en claro y oscuro, tipografía Fraunces (títulos y precios), Inter (texto) y JetBrains Mono (códigos), radios de 8 a 16 px y botones de 44 px. Se conservan los nombres de las variables `--seal`, `--seal-ink` y `--seal-soft`, que cambia el editor de diseño.
+- Basado en la investigación del asesor de subastas (Catawiki, Vinted, Back Market, Mercado Libre). Sin «oferta actual» ni número de ofertas en la tarjeta, por el sobre cerrado.
+
 ## Qué hace
 
 - Lista de lotes con la foto al lado de la descripción, el precio base y la cuenta regresiva al cierre. Un lote sin foto no se muestra al público ni se publica al importarlo.
@@ -44,6 +51,8 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
   - La propuesta se guarda en `ofertas/<comprador>.grupos`, que solo leen él y el operador.
   - Mientras el panel del operador está abierto, la página lleva a cada vendedor su parte en `decisiones/<vendedor>.propuestas` (solo su producto, su precio y lo que recibe; no quién compra) y escribe el avance para el comprador en `ganados/<comprador>.grupos`. El operador también puede avisar a cada vendedor por WhatsApp con un toque.
   - El vendedor responde en «Mis productos» dentro de `grupo.horasRespuesta` (48 horas). Para aceptar firma electrónicamente: lee el texto exacto (precio, rebaja, lo que recibe), escribe los últimos 4 dígitos de su documento y confirma. Se guarda en su `publicaciones/<uid>` el texto, la fecha, el método y una huella SHA-256 del texto, la fecha y su usuario.
+  - El texto firmado dice también si la venta se hace aunque otros vendedores no acepten y que las demás condiciones no cambian. Cuando el panel ve una respuesta, guarda una copia con la hora en que la registró en `adjudicaciones/_firmas` (solo el operador): si después cambia el documento del vendedor, se nota. «Enviarle copia» le manda al vendedor por WhatsApp el texto, la fecha y la huella, para que avise si no fue él.
+  - Los últimos 4 dígitos son un segundo dato débil, suficiente como mínimo para montos bajos según el asesor. Un código de un solo uso por SMS o WhatsApp necesita un servidor (modo sitio propio con `apiUrl`).
   - El panel «Grupos de compradores» muestra cada respuesta (con fecha y huella), los artículos con ofertas en la subasta o ya vendidos, y las cuentas. «Cerrar venta» se habilita con al menos 3 aceptados y, si es parcial, cuando todos respondieron o venció el plazo. Al cerrar, cada artículo aceptado queda vendido al comprador por el precio aceptado, cada vendedor ve «Vendido» por ese precio y recibe ese precio menos la comisión, y la logística es la de los combinados (ruta a la bodega y un solo paquete, o retiro).
   - Las condiciones para vendedores explican las propuestas en grupo y que esa aceptación es su firma electrónica.
 - **Lotes combinados para revendedores** (panel, «Lotes combinados para revendedores»).
