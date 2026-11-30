@@ -24,6 +24,19 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 - **Envío.** Si la venta es menor a `envioGratisDesde` ($300.000), lo paga el comprador aparte de su oferta: tarifa fija por tamaño y zona (misma ciudad u otra ciudad, `envioTarifas`) más un seguro del `seguroPct` % con mínimo de `seguroMin`. Desde $300.000 el envío es gratis para el comprador y lo asume el vendedor: se descuenta de lo que recibe, y él lo ve al poner su precio y en «Mis productos». Se muestra en el lote y en el total antes de sellar la oferta, y va en el mensaje al ganador y en la orden de recogida. No hay contra entrega.
 - **Límites para recoger** (`limites`): hasta 30 kg, 120 cm por lado y 200 cm sumando largo, ancho y alto. El vendedor escribe el peso y las tres medidas; la página calcula el peso cobrable (el mayor entre el real y largo × ancho × alto / 5.000) y el tamaño (sobre, pequeño, mediano o grande). Si se pasa del límite, no deja enviar.
 - **Alto valor** (`altoValorDesde`, $1.000.000): los lotes desde ese precio base llevan el distintivo «Alto valor», tienen filtro propio y botón en la portada. Solo ofertan postores que el operador habilitó con «Habilitar alto valor» (`aprobados/<id>.altoValor`), después de una verificación por videollamada y, si la oferta es alta, un soporte de fondos. La pre-revisión nunca sugiere aprobar un producto de alto valor sin inspección.
+- **Inscripción según el rol.**
+  - Para comprar: nombres y apellidos completos, cédula (CC de 6 a 10 números; también CE, PPT o pasaporte), celular colombiano y dirección de entrega obligatoria (dirección exacta, barrio, ciudad, departamento). Además, autorización para consultar antecedentes y para enviar sus datos de entrega a la transportadora, e intereses opcionales con aviso por WhatsApp.
+  - Para vender: los mismos datos de identidad y la consulta de antecedentes, sin dirección de entrega (la de recogida va en cada producto).
+  - Quien se inscribió para vender y quiere ofertar, primero completa su dirección de entrega.
+- **Antecedentes.** En el panel, «Antecedentes» abre las consultas oficiales (Policía, Procuraduría, Contraloría), copia el número y guarda el resultado en `adjudicaciones/_antecedentes`, que solo lee el operador. Sin ese resultado no aparece el botón «Aprobar»; con anotaciones pide confirmación.
+- **Entrega.** La orden de recogida lleva nombre, celular y dirección de entrega del ganador, y el mensaje al ganador confirma esa dirección.
+- **Llegar al comprador** (panel, en cada lote).
+  - La página reconoce el segmento por el título y la categoría: una boquilla de trombón es «Música».
+  - Según si el producto es nuevo o usado, ordena dónde están sus compradores: aliados (Google Maps), grupos de Facebook, Marketplace, Instagram, TikTok y referencias de precio (MercadoLibre, Reverb).
+  - Arma el mensaje de cada canal con el enlace al lote y el nombre del canal (`#lote-<id>~<canal>`), y avisa a los compradores inscritos que pidieron ese tema.
+  - La página recuerda el canal por el que llegó cada visitante (`origen` en la inscripción, `src` en la oferta), y el bloque «Llegar al comprador» del panel muestra lotes publicados, inscripciones y ofertas por canal.
+  - Lo publicado se guarda en `agente_publicaciones/difusion`.
+  - El vendedor no ve nada de esto, solo que su producto se vendió.
 - **¿Es suyo?**: el dueño de un objeto describe lo que perdió; el agente lo compara con los lotes y el operador le pide una prueba antes de entregar.
 - **Agente de custodia** (panel): revisa plazo legal, foto, precio y estado de cada lote, separa lo roto para reciclaje y redacta los mensajes de WhatsApp.
 - Inscripción del postor: nombre, documento, celular, correo y ciudad, con aceptación de condiciones y autorización de datos (Ley 1581 de 2012).

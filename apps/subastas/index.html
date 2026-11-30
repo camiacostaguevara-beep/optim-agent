@@ -278,8 +278,8 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
   <div class="wrap">
     <h2 id="como_t" class="eyebrow" style="padding-top:16px">Cómo comprar</h2>
     <ol>
-      <li><span>1</span><b>Inscríbase</b><p>Nombre, documento y un celular. Sus datos solo los ve el operador.</p></li>
-      <li><span>2</span><b>Espere la aprobación</b><p>El operador verifica su identidad y le habilita para ofertar.</p></li>
+      <li><span>1</span><b>Inscríbase como comprador</b><p>Nombre completo, cédula, celular y la dirección donde quiere recibir lo que gane. Solo los ve el operador.</p></li>
+      <li><span>2</span><b>Espere la aprobación</b><p>El operador verifica su identidad y sus antecedentes, y le habilita para ofertar.</p></li>
       <li><span>3</span><b>Ofrezca en sobre cerrado</b><p>Nadie ve su oferta. Puede subirla las veces que quiera antes del cierre.</p></li>
       <li><span>4</span><b>Pague y recoja</b><p id="paso4">Si gana, tiene 48 horas para pagar y recoger el objeto en la sede indicada.</p></li>
     </ol>
@@ -292,7 +292,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
       <p class="eyebrow">Para cualquier persona en Colombia</p>
       <h2 id="vender_t" style="margin-top:6px">Venda un producto con un video</h2>
       <ol>
-        <li><span>1</span><b>Inscríbase</b><p>Los mismos datos que para ofertar: nombre, documento, celular y ciudad.</p></li>
+        <li><span>1</span><b>Inscríbase como vendedor</b><p>Nombre completo, cédula y celular. Verificamos su identidad antes de publicar.</p></li>
         <li><span>2</span><b>Grabe un video corto o tome fotos</b><p>Un video de 15 a 60 segundos o de 1 a 5 fotos, mostrando el producto por todos los lados y sus defectos. La IA llena el anuncio con lo que ve.</p></li>
         <li><span>·</span><b>¿No tiene factura? No importa</b><p>Casi nada de segunda mano la tiene. Le damos un código: escríbalo en un papel, póngalo junto al producto y tome una foto. Esa foto solo la ve el operador y demuestra que el producto está en sus manos.</p></li>
         <li><span>3</span><b>Revise y envíe</b><p>Corrija lo que haga falta y ponga su precio base. El operador lo revisa antes de publicarlo.</p></li>
@@ -381,6 +381,11 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
         <p class="mono" id="ag_estado" style="margin:0"></p>
         <div class="res" id="ag_res"></div>
       </div>
+      <div class="bloque ancho" id="can_bloque">
+        <div class="fila"><h3 style="margin-right:auto">Llegar al comprador</h3></div>
+        <p>En cada lote, «Llegar al comprador» dice quién lo compra según lo que es y si es nuevo o usado, abre los grupos, tiendas y redes donde están esos compradores con el mensaje listo, y avisa a los compradores inscritos que pidieron eso. La venta siempre se cierra aquí. Esta tabla muestra qué canal trae inscripciones y ofertas.</p>
+        <div id="can_lista"></div>
+      </div>
       <div class="bloque ancho" id="rec_bloque">
         <div class="fila"><h3 style="margin-right:auto">Recogidas para transportadoras</h3><span id="rec_cuenta" class="pill mute"></span></div>
         <p>Cuando se adjudica un producto de un vendedor particular, la página arma sola la orden de recogida con la dirección exacta y los datos del vendedor. Si la transportadora tiene un enlace de API, la orden se le envía sola; si no, queda lista para enviarla por WhatsApp o correo con un toque.</p>
@@ -418,7 +423,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
       </div>
       <div class="bloque ancho">
         <div class="fila"><h3 style="margin-right:auto">Inscripciones</h3><span id="ins_cuenta" class="pill mute"></span></div>
-        <div class="tabla"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Contacto</th><th>Ciudad</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody id="ins_tabla"></tbody></table></div>
+        <div class="tabla"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Contacto</th><th>Entrega o ciudad</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody id="ins_tabla"></tbody></table></div>
       </div>
       <div class="bloque ancho">
         <div class="fila"><h3 style="margin-right:auto">Ofertas por lote</h3><button class="btn alt sm" id="of_csv" type="button">Descargar CSV</button></div>
@@ -596,7 +601,7 @@ function estadoPostor(){if(S.modo==='db'){if(!S.postor)return 'nuevo';const a=S.
 function cuenta(){const b=$('#cuenta'),e=estadoPostor();
   b.textContent=e==='nuevo'?'Inscribirme':e==='pendiente'?'Inscripción en revisión':e==='rechazado'?'Inscripción no aprobada':e==='codigo'?'Ingresar código':'Postor habilitado';
   b.className='cuenta'+(e==='aprobado'?' ok':'')}
-$('#cuenta').onclick=()=>{const e=estadoPostor();if(e==='nuevo')inscripcion();else if(e==='codigo')pedirCodigo();else miCuenta()};
+$('#cuenta').onclick=()=>{const e=estadoPostor();if(e==='nuevo')inscripcion(null,'comprar');else if(e==='codigo')pedirCodigo();else miCuenta()};
 
 function miCuenta(){const d=$('#dlg'),e=estadoPostor(),p=S.modo==='db'?S.postor:ls.get('martillo_postor');const ofs=Object.values(S.mias);
   const est={pendiente:['warn','En revisión','El operador está verificando sus datos. Le habilitamos pronto.'],aprobado:['ok','Habilitado','Puede ofertar en cualquier lote abierto.'],rechazado:['seal','No aprobada',(S.aprobacion&&S.aprobacion.motivo)||'Escriba al operador si cree que es un error.']}[e]||['mute','',''];
@@ -605,34 +610,59 @@ function miCuenta(){const d=$('#dlg'),e=estadoPostor(),p=S.modo==='db'?S.postor:
   <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
   d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal()}
 
-function inscripcion(siguiente){const d=$('#dlg');const prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ls.get('martillo_borrador')||{};
-  if(S.modo==='db'&&!S.puedeEscribir){d.innerHTML=`<div class="cuerpo"><h2>Inscripción</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para inscribirse y ofertar.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
-  d.innerHTML=`<form id="f_ins" novalidate><h2>Inscripción</h2><p class="sub">Solo el operador ve estos datos. Los usamos para verificar su identidad y contactarle si gana o si vende un producto.</p>
+/* Inscripción según el rol: para comprar pide la dirección de entrega; para vender, no. Las dos piden cédula y autorizar la consulta de antecedentes. */
+const DOCS={CC:/^\d{6,10}$/,CE:/^[0-9A-Za-z]{6,12}$/,PPT:/^[0-9A-Za-z]{6,15}$/,Pasaporte:/^[0-9A-Za-z]{6,15}$/};
+function inscripcion(siguiente,rol){rol=rol==='vender'?'vender':'comprar';const d=$('#dlg');const prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ls.get('martillo_borrador')||{},en=prev.entrega||{},comprar=rol==='comprar';
+  if(S.modo==='db'&&!S.puedeEscribir){d.innerHTML=`<div class="cuerpo"><h2>Inscripción</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para inscribirse.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
+  d.innerHTML=`<form id="f_ins" novalidate><h2>${comprar?'Inscripción para comprar':'Inscripción para vender'}</h2><p class="sub">${comprar?'Con estos datos verificamos su identidad y le enviamos lo que gane.':'Con estos datos verificamos su identidad y le pagamos lo que venda.'} Solo los ve el operador.</p>
   <div class="campos">
-   <label class="campo full">Nombre completo<input id="i_nombre" type="text" autocomplete="name" required value="${esc(prev.nombre||'')}"></label>
-   <label class="campo">Tipo de documento<select id="i_tipo">${['CC','CE','NIT','Pasaporte'].map(t=>`<option${prev.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
-   <label class="campo">Número<input id="i_doc" type="text" inputmode="numeric" required value="${esc(prev.documento||'')}"></label>
-   <label class="campo">Celular<input id="i_cel" type="tel" autocomplete="tel" required value="${esc(prev.celular||'')}"></label>
-   <label class="campo">Correo<input id="i_correo" type="email" autocomplete="email" value="${esc(prev.correo||'')}"></label>
-   <label class="campo full">Ciudad<input id="i_ciudad" type="text" autocomplete="address-level2" value="${esc(prev.ciudad||'')}"></label>
+   <label class="campo full">Nombres y apellidos completos<input id="i_nombre" type="text" autocomplete="name" value="${esc(prev.nombre||'')}"></label>
+   <label class="campo">Tipo de documento<select id="i_tipo">${Object.keys(DOCS).map(t=>`<option value="${t}"${(prev.tipo||'CC')===t?' selected':''}>${t==='CC'?'Cédula de ciudadanía':t==='CE'?'Cédula de extranjería':t==='PPT'?'Permiso por protección temporal':'Pasaporte'}</option>`).join('')}</select></label>
+   <label class="campo">Número de documento<input id="i_doc" type="text" inputmode="numeric" value="${esc(prev.documento||'')}"></label>
+   <label class="campo">Celular de contacto<input id="i_cel" type="tel" autocomplete="tel" value="${esc(prev.celular||'')}" placeholder="3001234567"></label>
+   <label class="campo">Correo (opcional)<input id="i_correo" type="email" autocomplete="email" value="${esc(prev.correo||'')}"></label>
   </div>
+  ${comprar?`<fieldset class="prop"><legend>Dirección de entrega (obligatoria)</legend><p class="nota" style="margin:0">Aquí le llega lo que gane. Solo la ven el operador y la transportadora que lo entrega.</p>
+   <div class="campos">
+    <label class="campo full">Dirección<input id="i_dir" type="text" maxlength="120" autocomplete="street-address" placeholder="Ej.: Calle 45 # 12-30" value="${esc(en.direccion||'')}"></label>
+    <label class="campo">Apartamento, torre, oficina<input id="i_comp" type="text" maxlength="80" value="${esc(en.complemento||'')}"></label>
+    <label class="campo">Barrio<input id="i_barrio" type="text" maxlength="60" value="${esc(en.barrio||'')}"></label>
+    <label class="campo">Ciudad o municipio<input id="i_ciudad" type="text" maxlength="60" autocomplete="address-level2" value="${esc(en.ciudad||prev.ciudad||'')}"></label>
+    <label class="campo">Departamento<select id="i_depto"><option value="">Elija uno</option>${DEPTOS.map(x=>`<option${en.departamento===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+   </div></fieldset>
+   <fieldset class="prop"><legend>¿Qué le interesa? (opcional)</legend><p class="nota" style="margin:0">Le avisamos cuando entre algo así. Marque todo lo que quiera.</p>
+    <div class="fila">${SEGMENTOS.map(g=>`<label class="check" style="flex:0 0 auto"><input type="checkbox" data-int="${g.id}"${(prev.intereses||[]).includes(g.id)?' checked':''}> <span>${esc(g.nombre)}</span></label>`).join('')}</div>
+    <label class="campo">Prefiero<select id="i_pref"><option value="ambos">Nuevo o usado</option><option value="nuevo"${prev.preferencia==='nuevo'?' selected':''}>Solo nuevo</option><option value="usado"${prev.preferencia==='usado'?' selected':''}>Solo usado</option></select></label>
+    <label class="check"><input id="i_avisos" type="checkbox"${prev.avisos?' checked':''}> <span>Quiero recibir por WhatsApp los lotes que coinciden con mis intereses. Puedo darme de baja cuando quiera.</span></label>
+   </fieldset>`:`<label class="campo full">Ciudad<input id="i_ciudad" type="text" maxlength="60" autocomplete="address-level2" value="${esc(prev.ciudad||'')}"></label>`}
   <label class="check"><input id="i_terminos" type="checkbox"> <span>Leí y acepto las condiciones de la subasta.</span></label>
-  <label class="check"><input id="i_datos" type="checkbox"> <span>Autorizo el uso de mis datos para esta subasta (Ley 1581 de 2012).</span></label>
+  <label class="check"><input id="i_antec" type="checkbox"> <span>Autorizo que el operador verifique mi identidad y consulte mis antecedentes en las fuentes públicas oficiales (Policía Nacional, Procuraduría y Contraloría).</span></label>
+  ${comprar?'<label class="check"><input id="i_entrega" type="checkbox"> <span>Autorizo enviar mi nombre, celular y dirección de entrega a la transportadora cuando gane un lote.</span></label>':''}
+  <label class="check"><input id="i_datos" type="checkbox"> <span>Autorizo el uso de mis datos para comprar y vender en esta página (Ley 1581 de 2012).</span></label>
   <p class="error" id="i_err" hidden></p>
   <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="i_ok">Enviar inscripción</button></div></form>`;
   const f=d.querySelector('form');d.querySelector('[data-cerrar]').onclick=()=>d.close();
-  f.addEventListener('input',()=>ls.set('martillo_borrador',datos()));
-  function datos(){return {nombre:$('#i_nombre').value.trim(),tipo:$('#i_tipo').value,documento:$('#i_doc').value.replace(/\s/g,''),celular:$('#i_cel').value.trim(),correo:$('#i_correo').value.trim(),ciudad:$('#i_ciudad').value.trim()}}
+  const v=id=>($(id)||{value:''}).value.trim();
+  function datos(){const x={nombre:v('#i_nombre').replace(/\s+/g,' ').slice(0,120),tipo:$('#i_tipo').value,documento:v('#i_doc').replace(/[\s.]/g,''),celular:v('#i_cel').replace(/[^\d+]/g,''),correo:v('#i_correo'),ciudad:v('#i_ciudad').slice(0,60)};
+    if(comprar){x.entrega={direccion:v('#i_dir').slice(0,120),complemento:v('#i_comp').slice(0,80),barrio:v('#i_barrio').slice(0,60),ciudad:x.ciudad,departamento:$('#i_depto').value};x.intereses=[...d.querySelectorAll('[data-int]:checked')].map(c=>c.dataset.int);x.preferencia=$('#i_pref').value;x.avisos=$('#i_avisos').checked}return x}
+  f.addEventListener('input',()=>ls.set('martillo_borrador',{...datos(),entrega:undefined}));
   f.onsubmit=async ev=>{ev.preventDefault();const x=datos(),err=$('#i_err');const falla=m=>{err.textContent=m;err.hidden=false};
-    if(x.nombre.length<5)return falla('Escriba su nombre completo.');if(!/^[0-9A-Za-z-]{5,15}$/.test(x.documento))return falla('Revise el número de documento.');if(x.celular.replace(/\D/g,'').length<10)return falla('El celular debe tener al menos 10 dígitos.');
-    if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return falla('Revise el correo.');if(!$('#i_terminos').checked||!$('#i_datos').checked)return falla('Debe aceptar las condiciones y la autorización de datos.');
-    const b=$('#i_ok');b.disabled=true;b.textContent='Enviando…';x.fecha=new Date().toISOString();
+    if(x.nombre.split(' ').filter(w=>w.length>1).length<2)return falla('Escriba sus nombres y apellidos completos.');
+    if(!(DOCS[x.tipo]||/^$/).test(x.documento))return falla(x.tipo==='CC'?'La cédula debe tener de 6 a 10 números, sin puntos.':'Revise el número de documento.');
+    if(!/^(\+?57)?3\d{9}$/.test(x.celular))return falla('Escriba un celular colombiano de 10 dígitos que empiece por 3.');
+    if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return falla('Revise el correo.');
+    if(x.ciudad.length<3)return falla('Escriba su ciudad.');
+    if(comprar){const e=x.entrega;if(!direccionOk(e.direccion))return falla('Escriba la dirección exacta de entrega, con tipo de vía y números (por ejemplo, Calle 45 # 12-30).');if(e.barrio.length<3)return falla('Escriba el barrio de entrega.');if(!e.departamento)return falla('Elija el departamento de entrega.')}
+    if(!$('#i_terminos').checked||!$('#i_antec').checked||!$('#i_datos').checked)return falla('Debe aceptar las condiciones, la consulta de antecedentes y la autorización de datos.');
+    if(comprar&&!$('#i_entrega').checked)return falla('Autorice el envío de sus datos de entrega a la transportadora.');
+    const b=$('#i_ok');b.disabled=true;b.textContent='Enviando…';const t=new Date().toISOString(),src=fuenteVisita();
+    const y={...prev,...x,roles:{...(prev.roles||{}),[rol]:true},autoriza:{...(prev.autoriza||{}),antecedentes:t,datos:t,...(comprar?{entrega:t}:{})},fecha:prev.fecha||t,actualizado:t,...(src&&!prev.origen?{origen:src}:{})};
     try{
-      if(S.modo==='db'){await S.db.doc('postores/'+S.uid).set(x);S.postor=x}
-      else{if(S.modo==='api')await api({tipo:'inscripcion',postor:x});ls.set('martillo_postor',x)}
+      if(S.modo==='db'){await S.db.doc('postores/'+S.uid).set(y);S.postor=y}
+      else{if(S.modo==='api')await api({tipo:'inscripcion',rol,postor:y});ls.set('martillo_postor',y)}
       ls.set('martillo_borrador',null);d.close();cuenta();
-      if(S.modo==='db'){toast('Inscripción enviada. Le avisamos aquí cuando quede habilitado.');if(siguiente&&siguiente.continuar)setTimeout(siguiente,200)}
-      else if((S.cfg.codigosSha256||[]).length){pedirCodigo(siguiente)}
+      if(S.modo==='db'){toast(prev.fecha?'Datos actualizados.':'Inscripción enviada. Le avisamos aquí cuando quede habilitado.');if(siguiente&&(siguiente.continuar||prev.fecha))setTimeout(siguiente,200)}
+      else if((S.cfg.codigosSha256||[]).length&&!y.codigoOk){pedirCodigo(siguiente)}
       else{toast('Inscripción guardada.');if(siguiente)siguiente()}
     }catch(e){b.disabled=false;b.textContent='Enviar inscripción';falla(e&&e.code==='invalid_argument'?'Su acceso no permite inscribirse. Pida acceso de participante al operador.':'No se pudo enviar. Revise su conexión e intente de nuevo.')}};
   if(!d.open)d.showModal();$('#i_nombre').focus()}
@@ -647,7 +677,9 @@ function pedirCodigo(siguiente){const d=$('#dlg');d.innerHTML=`<form><h2>Código
 /* ---------- oferta ---------- */
 function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!abierto(l))return toast('Este lote ya cerró.');
   const e=estadoPostor();
-  if(e==='nuevo')return inscripcion(()=>ofertar(code));
+  if(e==='nuevo')return inscripcion(()=>ofertar(code),'comprar');
+  /* Para ofertar hace falta la dirección de entrega (quien se inscribió para vender aún no la tiene) */
+  const yo=S.modo==='db'?S.postor:ls.get('martillo_postor');if(yo&&!(yo.entrega&&yo.entrega.direccion)){toast('Complete su dirección de entrega para poder ofertar.');return inscripcion(()=>ofertar(code),'comprar')}
   if(e==='codigo')return pedirCodigo(()=>ofertar(code));
   if(e==='pendiente'||e==='rechazado')return miCuenta();
   /* Alto valor: solo postores con verificación adicional (identidad por videollamada y soporte de fondos) */
@@ -675,7 +707,7 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
     if(!abierto(l))return falla('El lote cerró mientras escribía.');
     const b=$('#o_btn');b.disabled=true;b.textContent='Sellando…';
     const t=new Date().toISOString();const codigo='OF-'+(await sha([l.lote,v,t,S.uid||(ls.get('martillo_postor')||{}).documento].join('|'))).slice(0,8).toUpperCase();
-    const of={lote:l.lote,monto:v,t,codigo,historial:[...((mia&&mia.historial)||[]),...(mia?[{monto:mia.monto,t:mia.t}]:[])].slice(-20)};
+    const src=fuenteVisita()||((S.modo==='db'?S.postor:ls.get('martillo_postor'))||{}).origen||'';const of={lote:l.lote,monto:v,t,codigo,...(src?{src}:{}),historial:[...((mia&&mia.historial)||[]),...(mia?[{monto:mia.monto,t:mia.t}]:[])].slice(-20)};
     try{
       if(S.modo==='db'){const doc={lotes:{...S.mias,[l.lote]:of},actualizado:t};await S.db.doc('ofertas/'+S.uid).set(doc);S.mias=doc.lotes;recibo(l,of)}
       else if(S.modo==='api'){await api({tipo:'oferta',postor:ls.get('martillo_postor'),lote:l.lote,monto:v,t,codigo});guardarLocal(of);recibo(l,of)}
@@ -703,8 +735,11 @@ async function api(cuerpo){const u=String(S.cfg.apiUrl||'');if(!/^https:\/\//.te
 function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
   const ids=Object.keys(P).sort((a,b)=>String(P[b].fecha).localeCompare(String(P[a].fecha)));
   const pend=ids.filter(i=>!(A[i]&&A[i].estado)).length;$('#ins_cuenta').textContent=`${ids.length} inscritos · ${pend} por revisar`;
-  $('#ins_tabla').innerHTML=ids.length?ids.map(i=>{const p=P[i],a=A[i]||{};const est=a.estado==='aprobado'?'<span class="pill ok">Aprobado</span>':a.estado==='rechazado'?'<span class="pill seal">Rechazado</span>':'<span class="pill warn">Por revisar</span>';
-    return `<tr><td>${esc(p.nombre)}</td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(p.ciudad)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}</td><td><div class="fila">${a.estado!=='aprobado'?`<button class="btn sm" type="button" data-aprob="${esc(i)}">Aprobar</button>`:`<button class="btn ${a.altoValor?'alt':''} sm" type="button" data-alto="${esc(i)}">${a.altoValor?'Quitar alto valor':'Habilitar alto valor'}</button>`}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
+  $('#ins_tabla').innerHTML=ids.length?ids.map(i=>{const p=P[i],a=A[i]||{},an=(S.antecedentes||{})[i];const est=a.estado==='aprobado'?'<span class="pill ok">Aprobado</span>':a.estado==='rechazado'?'<span class="pill seal">Rechazado</span>':'<span class="pill warn">Por revisar</span>';
+    const roles=Object.keys(p.roles||{}).map(r=>r==='comprar'?'comprador':'vendedor').join(' y ')||'—',en=p.entrega&&p.entrega.direccion?direccionTexto(p.entrega):(p.ciudad||'');
+    const ant=an?`<span class="pill ${an.resultado==='sin_anotaciones'?'ok':'seal'}">${an.resultado==='sin_anotaciones'?'Antecedentes sin anotaciones':'Antecedentes con anotaciones'}</span>`:'<span class="pill mute">Antecedentes sin revisar</span>';
+    const aprobar=a.estado!=='aprobado'?(an?`<button class="btn ${an.resultado==='sin_anotaciones'?'':'alt'} sm" type="button" data-aprob="${esc(i)}"${an.resultado==='sin_anotaciones'?'':' data-dudoso="1"'}>${an.resultado==='sin_anotaciones'?'Aprobar':'Aprobar de todos modos'}</button>`:''):`<button class="btn ${a.altoValor?'alt':''} sm" type="button" data-alto="${esc(i)}">${a.altoValor?'Quitar alto valor':'Habilitar alto valor'}</button>`;
+    return `<tr><td>${esc(p.nombre)}<br><span style="color:var(--muted)">${esc(roles)}${p.origen?' · llegó por '+esc(p.origen):''}</span></td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(en)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}<br>${ant}</td><td><div class="fila"><button class="btn alt sm" type="button" data-antec="${esc(i)}">Antecedentes</button>${aprobar}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
   const porLote={};for(const [uid,doc] of Object.entries(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{})){if(!o||!o.lote)continue;(porLote[o.lote]=porLote[o.lote]||[]).push({...o,uid})}
   const L=todosLotes();const codes=[...new Set([...L.map(l=>l.lote),...Object.keys(porLote)])];
   $('#of_lista').innerHTML=codes.map(c=>{const l=L.find(x=>x.lote===c)||{lote:c,titulo:'(lote retirado)',precio_base:0,fotos:[]};const res=S.adjud[c]||S.resultados[c];const fin=cierreDe(l);
@@ -712,18 +747,20 @@ function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
     const cerrada=!!(fin&&new Date(fin)<=Date.now());
     const os=(porLote[c]||[]).filter(o=>Number.isFinite(+o.monto)&&+o.monto>0).map(o=>{const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado',tarde=!!(fin&&o.t&&new Date(o.t)>new Date(fin)),bajo=+o.monto<(+l.precio_base||0);return {...o,ok,tarde,bajo,valida:ok&&!tarde&&!bajo}}).sort((a,b)=>(b.valida-a.valida)||(b.monto-a.monto));
     const sinFoto=S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!l.fotos.length;
-    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
+    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!res?`<button class="btn sm" type="button" data-difundir="${esc(c)}">Llegar al comprador</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
     ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const avisos=[!o.ok&&'sin aprobar',o.tarde&&'después del cierre',o.bajo&&'menor que la base'].filter(Boolean);return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${avisos.map(x=>` <span class="pill warn">${x}</span>`).join('')}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(+o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):!o.valida?'<span style="color:var(--muted)">No se puede adjudicar</span>':!cerrada?`<span style="color:var(--muted)">${fin?'Se adjudica al cierre':'Fije el cierre para adjudicar'}</span>`:`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${esc(+o.monto)}">Adjudicar</button>`}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>';
-  $('#of_nota').hidden=!codes.length;renderReclamos();renderPubs();programarCifras()}
+  $('#of_nota').hidden=!codes.length;renderReclamos();renderPubs();renderCanales();programarCifras()}
 
 const ADM=async(btn,fn)=>{if(btn.dataset.ocupado)return;btn.dataset.ocupado=1;btn.disabled=true;try{await fn()}catch(e){toast('No se pudo guardar. Intente de nuevo.')}finally{delete btn.dataset.ocupado;btn.disabled=false}};
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;const t=new Date().toISOString();
-  if(b.dataset.aprob)ADM(b,()=>S.db.doc('aprobados/'+b.dataset.aprob).set({estado:'aprobado',fecha:t}));
+  if(b.dataset.aprob){if(b.dataset.dudoso&&b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Seguro? Tiene anotaciones';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Aprobar de todos modos'}},5000);return}ADM(b,()=>S.db.doc('aprobados/'+b.dataset.aprob).set({estado:'aprobado',fecha:t}))}
+  else if(b.dataset.antec)verAntecedentes(b.dataset.antec);
   else if(b.dataset.alto){const a=S.todasAprob[b.dataset.alto]||{};ADM(b,()=>S.db.doc('aprobados/'+b.dataset.alto).set({...a,altoValor:!a.altoValor,altoValorFecha:t}))}
   else if(b.dataset.rech)ADM(b,()=>S.db.doc('aprobados/'+b.dataset.rech).set({estado:'rechazado',fecha:t,motivo:'No pudimos verificar sus datos.'}));
   else if(b.dataset.adj){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Adjudicar'}},4000);return}
     ADM(b,()=>adjudicar(b.dataset.adj,b.dataset.uid,+b.dataset.monto,t))}
   else if(b.dataset.anular)ADM(b,()=>anular(b.dataset.anular));
+  else if(b.dataset.difundir)llegarAlComprador(b.dataset.difundir);
   else if(b.dataset.compartir){const l=todosLotes().find(x=>x.lote===b.dataset.compartir);if(l)compartir(l)}
   else if(b.dataset.mejorar){const l=todosLotes().find(x=>x.lote===b.dataset.mejorar);if(l)mejorarAnuncio(l,async n=>{await S.db.doc('lotes/'+idSeguro(l.lote)).update({titulo:n.titulo,descripcion:n.descripcion});toast('Anuncio del lote actualizado.')})}
   else if(b.dataset.msgvend)msgVendedor(null,null,'vendido',b.dataset.msgvend);
@@ -857,8 +894,8 @@ $('#ag_catalogo').onclick=()=>{const L=lotes().filter(abierto);if(!L.length)retu
   const t=`${S.cfg.nombre||'Martillo'}: lotes en subasta\n\n`+L.slice(0,30).map(l=>`• ${l.lote} · ${l.titulo}${l.estado?' ('+l.estado+')':''}${l.origen==='particular'?' · particular'+(l.ciudad?' en '+l.ciudad:''):''} · base ${money(l.precio_base)}`).join('\n')+(L.length>30?`\n…y ${L.length-30} lotes más`:'')+`\n\n${c?'Cierra: '+fecha(c)+'\n':''}Oferta en sobre cerrado: nadie ve su valor.${url?'\nInscríbase y oferte aquí: '+url:''}\n\nSi no quiere recibir estos mensajes, responda NO.`;
   dlgMensaje('Mensaje de catálogo',t,'')};
 function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:'',sede:''},o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||{},h=+S.cfg.plazoPagoHoras||48,ce=a.recogida&&a.recogida.cobro;
-  if(ce&&ce.paga==='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto)}. El envío es gratis. Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje con la dirección de entrega para coordinar el envío.`,telCO(p.celular));return}
-  if(ce&&ce.total&&ce.paga!=='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto+ce.total)} (oferta ${money(a.monto)} + envío ${money(ce.tarifa)} + seguro ${money(ce.seguro)}). Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje con la dirección de entrega para coordinar el envío.`,telCO(p.celular));return}
+  if(ce&&ce.paga==='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto)}. El envío es gratis. Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${lineaEntrega(p)}`,telCO(p.celular));return}
+  if(ce&&ce.total&&ce.paga!=='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto+ce.total)} (oferta ${money(a.monto)} + envío ${money(ce.tarifa)} + seguro ${money(ce.seguro)}). Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${lineaEntrega(p)}`,telCO(p.celular));return}
   dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTiene ${h} horas para pagar y recoger el objeto${l.sede?' en '+l.sede:''} con su documento de identidad.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje para coordinar el pago.`,telCO(p.celular))}
 
 /* Reclamos de dueños: el cliente solo llena su información; la comparación y los datos de los lotes los ve el operador */
@@ -909,6 +946,7 @@ function msgReclamo(uid){const r=S.reclamos[uid];if(!r)return;const a=S.agRec[ui
 
 /* ---------- navegación por enlace ---------- */
 function marcarHash(scroll=true){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
+  const ti=h.indexOf('~');if(ti>0){const canal=h.slice(ti+1).replace(/[^\w-]/g,'').slice(0,40);h=h.slice(0,ti);if(canal)ls.set('martillo_src',{canal,lote:h.replace(/^lote-/,''),t:new Date().toISOString()})}
   if(h==='panel'){if(S.admin&&scroll)$('#panel').scrollIntoView();return}
   if(!h.startsWith('lote-'))return;const el=document.getElementById(h);if(!el)return;
   document.querySelectorAll('.lote.marcado').forEach(x=>x!==el&&x.classList.remove('marcado'));el.classList.add('marcado');if(scroll)el.scrollIntoView({block:'start'})}
@@ -955,7 +993,7 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
     db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel()},err);
     db.collection('aprobados').onSnapshot(s=>{S.todasAprob={};s.docs.forEach(d=>S.todasAprob[d.id]=d.data());renderPanel()},err);
     db.collection('ofertas').onSnapshot(s=>{S.ofertasListas=true;S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel()},err);
-    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};S.transportadoras={lista:[]};s.docs.forEach(d=>{const x=d.data();if(d.id==='_transportadoras'){S.transportadoras={lista:Array.isArray(x&&x.lista)?x.lista:[],pred:+(x&&x.pred)||0};return}if(x&&x.lote)S.adjud[x.lote]=x});renderPanel();renderRecogidas()},err);
+    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};S.transportadoras={lista:[]};S.antecedentes={};s.docs.forEach(d=>{const x=d.data();if(d.id==='_transportadoras'){S.transportadoras={lista:Array.isArray(x&&x.lista)?x.lista:[],pred:+(x&&x.pred)||0};return}if(d.id==='_antecedentes'){S.antecedentes=(x&&x.postores)||{};return}if(x&&x.lote)S.adjud[x.lote]=x});renderPanel();renderRecogidas()},err);
     db.collection('reclamos').onSnapshot(s=>{S.reclamos={};s.docs.forEach(d=>S.reclamos[d.id]=d.data());renderReclamos()},err);
     db.collection('agente_reclamos').onSnapshot(s=>{S.agRec={};s.docs.forEach(d=>S.agRec[d.id]=d.data());renderReclamos()},err);
     db.collection('publicaciones').onSnapshot(s=>{S.todasPubs={};s.docs.forEach(d=>S.todasPubs[d.id]=d.data());renderPubs()},err);
@@ -966,6 +1004,79 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
   render();if(S.admin&&location.hash==='#panel')$('#panel').scrollIntoView()}
 
 /* ---------- vendedores particulares: vender con un video ---------- */
+/* ---------- llegar al comprador: a quién le sirve cada producto y dónde está ---------- */
+/* Cada segmento dice quién compra, qué buscar y con quién aliarse. La venta siempre se cierra en esta página: el vendedor solo ve que se vendió. */
+const SEGMENTOS=[
+ {id:'musica',nombre:'Música',re:/(guitarr|bajo el|piano|teclad|bater[ií]a|viol[ií]n|chelo|cello|trompet|tromb[oó]n|saxof|clarinet|flaut|boquilla|amplificador|micr[oó]fono|pedal|ukelele|acorde[oó]n|instrumento|consola de audio|tiple|charango|percusi)/,
+  comprador:'Músicos y estudiantes de música: bandas, orquestas, conservatorios, iglesias y profesores que buscan instrumentos y accesorios a buen precio.',busca:{nuevo:'instrumentos musicales',usado:'instrumentos musicales usados'},aliados:['escuelas de música','tiendas de instrumentos musicales','luthier'],tags:['musicoscolombia','instrumentosmusicales','musicaencolombia'],extra:[['Reverb (comunidad mundial de músicos, para comparar precios)','https://reverb.com/marketplace?query={q}']]},
+ {id:'moda',nombre:'Ropa y calzado',cats:['Ropa y accesorios','Calzado'],re:/(camis|chaquet|vestid|jean|pantal|zapat|tenis|bols|blus|abrigo|chaleco)/,
+  comprador:'Personas que buscan moda a buen precio y moda circular, sobre todo mujeres de 18 a 45 años, y revendedores de ropa de segunda.',busca:{nuevo:'ropa nueva marca',usado:'ropa de segunda'},aliados:['tiendas de ropa de segunda','bazar de ropa'],tags:['ropadesegunda','modacircular','ropausada'],extra:[]},
+ {id:'tecnologia',nombre:'Tecnología',cats:['Celulares y tecnología','Computadores y accesorios'],re:/(celular|iphone|samsung|xiaomi|port[aá]til|computador|tablet|ipad|consola|playstation|xbox|nintendo|aud[ií]fon|smartwatch|c[aá]mara)/,
+  comprador:'Estudiantes, trabajadores independientes y técnicos que buscan equipos que funcionen, y revendedores de tecnología.',busca:{nuevo:'tecnología nueva',usado:'celulares y computadores usados'},aliados:['servicio técnico de celulares','tiendas de computadores'],tags:['tecnologiausada','celularesusados','gamerscolombia'],extra:[]},
+ {id:'hogar',nombre:'Hogar',cats:['Electrodomésticos','Hogar y muebles'],re:/(nevera|lavadora|licuadora|microondas|estufa|horno|sof[aá]|mueble|mesa|silla|cama|colch[oó]n|olla|vajilla|l[aá]mpara)/,
+  comprador:'Familias que se mudan o amoblan, arrendadores de apartamentos y estudiantes que viven solos.',busca:{nuevo:'electrodomésticos y muebles',usado:'muebles y electrodomésticos usados'},aliados:['empresas de mudanzas','inmobiliarias'],tags:['mueblesusados','hogarcolombia'],extra:[]},
+ {id:'deportes',nombre:'Deportes y bicicletas',cats:['Deportes y bicicletas'],re:/(bicicl|bici|patineta|patines|pesas|mancuern|caminadora|guayos|bal[oó]n|raqueta|casco)/,
+  comprador:'Ciclistas, deportistas aficionados, gimnasios pequeños y padres que compran para sus hijos.',busca:{nuevo:'artículos deportivos',usado:'bicicletas usadas'},aliados:['talleres de bicicletas','clubes de ciclismo','gimnasios'],tags:['ciclismocolombia','bicicletasusadas'],extra:[]},
+ {id:'bebes',nombre:'Bebés y juguetes',cats:['Juguetes y bebés'],re:/(beb[eé]|coche|cuna|juguet|silla de carro|corral)/,
+  comprador:'Mamás y papás primerizos que buscan artículos de bebé casi sin uso.',busca:{nuevo:'artículos para bebé',usado:'artículos de bebé usados'},aliados:['grupos de mamás'],tags:['mamascolombia','bebesusado'],extra:[]},
+ {id:'herramientas',nombre:'Herramientas',cats:['Herramientas'],re:/(taladro|pulidora|sierra|herramient|compresor|soldador|llave)/,
+  comprador:'Maestros de obra, contratistas, talleres y personas que hacen arreglos en casa.',busca:{nuevo:'herramientas',usado:'herramientas usadas'},aliados:['ferreterías','talleres'],tags:['herramientascolombia'],extra:[]},
+ {id:'belleza',nombre:'Belleza y cuidado',cats:['Belleza y cuidado personal'],re:/(facial|secador|plancha de pelo|maquillaje|perfume|galv[aá]nic|depilad)/,
+  comprador:'Personas interesadas en cuidado personal y salones de belleza o spas pequeños.',busca:{nuevo:'equipos de belleza',usado:'equipos de belleza usados'},aliados:['salones de belleza','spas'],tags:['bellezacolombia'],extra:[]},
+ {id:'coleccion',nombre:'Arte y colección',cats:['Arte y colección'],re:/(reloj|joya|anillo|cuadro|pintura|escultura|moneda|billete antiguo|vinilo|antig[uü]edad|coleccion)/,
+  comprador:'Coleccionistas y compradores de alto valor que buscan piezas auténticas y verificadas.',busca:{nuevo:'artículos de colección',usado:'antigüedades y colección'},aliados:['joyerías','relojerías','casas de antigüedades'],tags:['coleccionistascolombia','relojes'],extra:[]},
+ {id:'vehiculos',nombre:'Repuestos de vehículos',cats:['Repuestos y accesorios para vehículos'],re:/(repuesto|llanta|rin|casco de moto|autoparte)/,
+  comprador:'Motociclistas, conductores y talleres mecánicos.',busca:{nuevo:'repuestos',usado:'repuestos usados'},aliados:['talleres mecánicos','tiendas de motos'],tags:['motoscolombia'],extra:[]},
+ {id:'libros',nombre:'Libros y juegos',cats:['Libros, música y juegos'],re:/(libro|novela|juego de mesa|videojuego)/,
+  comprador:'Lectores, estudiantes y familias.',busca:{nuevo:'libros y juegos',usado:'libros usados'},aliados:['librerías de segunda'],tags:['librosusados'],extra:[]}];
+const OTROS={id:'otros',nombre:'Otros',comprador:'Compradores de oportunidades en su ciudad.',busca:{nuevo:'',usado:''},aliados:[],tags:['remates','oportunidades'],extra:[]};
+/* El título manda sobre la categoría: una boquilla de trombón en «Libros, música y juegos» es música */
+function segmentoDe(l){const t=norm([l.titulo,l.descripcion].join(' '));return SEGMENTOS.find(g=>g.re&&g.re.test(t))||SEGMENTOS.find(g=>(g.cats||[]).includes(l.categoria))||OTROS}
+/* Canal de origen: los enlaces que se comparten llevan #lote-<id>~<canal>; la página recuerda de dónde llegó la persona */
+function fuenteVisita(){const x=ls.get('martillo_src');return x&&x.canal&&Date.now()-Date.parse(x.t)<30*864e5?String(x.canal).slice(0,40):''}
+function canalesPara(l){const g=segmentoDe(l),usado=!/^nuevo/.test(norm(l.estado)),ciudad=l.ciudad||'Colombia',q=g.busca[usado?'usado':'nuevo']||l.titulo,enc=encodeURIComponent,base=String(l.titulo||'').split(/[,(]/)[0].trim();
+  const C=[];const add=(id,nombre,tipo,url,para)=>C.push({id,nombre,tipo,url,para});
+  if(usado){add('fb_grupos','Grupos de Facebook de '+g.nombre.toLowerCase(),'comunidad',`https://www.facebook.com/groups/search/groups/?q=${enc(q+' '+ciudad)}`,'Publique el lote en los grupos de compraventa del tema (lea sus reglas).');
+    add('marketplace','Facebook Marketplace','marketplace',`https://www.facebook.com/marketplace/search/?query=${enc(base)}`,'Vea quién vende y busca lo mismo, y publique con el enlace a la subasta.')}
+  for(const a of g.aliados)add('aliado_'+norm(a).replace(/[^a-z]+/g,'_'),'Aliados: '+a,'aliado',`https://www.google.com/maps/search/${enc(a+' '+ciudad)}`,'Contacte negocios que tienen clientes para esto: que lo ofrezcan a sus clientes.');
+  add('instagram','Instagram','red',`https://www.instagram.com/explore/tags/${enc(g.tags[0]||'remates')}/`,'Historia o publicación con la foto, el precio base y el enlace.');
+  add('tiktok','TikTok','red',`https://www.tiktok.com/search?q=${enc(q)}`,'Video corto mostrando el producto y el cierre de la subasta.');
+  add('mercadolibre','MercadoLibre (precios de referencia)','referencia',`https://listado.mercadolibre.com.co/${enc(norm(base).replace(/\s+/g,'-'))}`,'Compare precios para confirmar que la base es atractiva.');
+  if(!usado)add('fb_grupos','Grupos de Facebook de '+g.nombre.toLowerCase(),'comunidad',`https://www.facebook.com/groups/search/groups/?q=${enc(q+' '+ciudad)}`,'Publique el lote en los grupos del tema.');
+  for(const [n,u] of g.extra)add('ext_'+C.length,n,'referencia',u.replace('{q}',enc(base)),'Referencia de precios y de compradores especializados.');
+  return {segmento:g,usado,canales:C}}
+function enlaceCanal(l,canal){const u=enlaceLote(l);return u?u+'~'+canal:''}
+function mensajeCanal(l,c){const ce=costoEnvio(l,l.precio_base,''),cie=cierreDe(l),r=cie&&restante(cie),u=enlaceCanal(l,c.id),n=S.cfg.nombre||'Martillo',g=segmentoDe(l);
+  const envio=!ce?'':ce.paga==='vendedor'?'Envío gratis.':`Envío a todo el país desde ${money(ce.min)}.`,cierre=r?`Cierra en ${r}.`:'';
+  if(c.tipo==='aliado')return `Hola. Somos ${n}, una página de subastas en sobre cerrado. Tenemos «${l.titulo}» (${(l.estado||'').toLowerCase()}) con precio base de ${money(l.precio_base)}. Puede servirle a sus clientes: ${g.comprador.toLowerCase()} ¿Le podemos enviar los lotes de ${g.nombre.toLowerCase()} que entren? ${u}`;
+  if(c.tipo==='red')return `${l.titulo} · ${l.estado||''} · base ${money(l.precio_base)}. ${envio} ${cierre} Oferte en sobre cerrado: ${u} ${(g.tags||[]).map(t=>'#'+t).join(' ')}`.replace(/\s+/g,' ').trim();
+  return `${l.titulo} (${(l.estado||'').toLowerCase()}). ${l.descripcion?String(l.descripcion).slice(0,180)+' ':''}Precio base ${money(l.precio_base)}. ${envio} ${cierre} Se vende al mejor postor en sobre cerrado en ${n}: ${u}`.replace(/\s+/g,' ').trim()}
+/* Compradores ya inscritos que buscan esto y aceptaron avisos por WhatsApp */
+function interesados(l){const g=segmentoDe(l),usado=!/^nuevo/.test(norm(l.estado));return Object.entries(S.todosPostores).filter(([uid,p])=>p&&p.avisos&&(p.intereses||[]).includes(g.id)&&(!p.preferencia||p.preferencia==='ambos'||(p.preferencia==='usado')===usado)&&uid!==l.vendedor).map(([uid,p])=>({uid,p}))}
+const difusion=()=>((S.agPubs||{}).difusion||{}).lotes||{};
+async function marcarCanal(lote,canal){const g=await S.db.doc('agente_publicaciones/difusion').get(),prev=(g.exists&&g.data()&&g.data().lotes)||{},x=prev[lote]||{};
+  await S.db.doc('agente_publicaciones/difusion').set({lotes:{...prev,[lote]:{...x,canales:{...(x.canales||{}),[canal]:new Date().toISOString()}}}})}
+function llegarAlComprador(lote){const l=todosLotes().find(x=>x.lote===lote);if(!l)return;const P=canalesPara(l),hechos=(difusion()[lote]||{}).canales||{},I=interesados(l),d=$('#dlg');
+  if(!enlaceLote(l))toast('Escriba el enlace público de la página en «Diseño de la página» para que los mensajes lleven el enlace al lote.');
+  d.innerHTML=`<div class="cuerpo"><h2>Llegar al comprador</h2><p class="sub">${esc(lote)} · ${esc(l.titulo)} · ${esc(P.usado?'usado':'nuevo')} · ${esc(P.segmento.nombre)}</p>
+  <div class="gr ok"><b>Quién lo compra</b><p class="nota" style="margin:4px 0 0">${esc(P.segmento.comprador)}</p></div>
+  ${I.length?`<div class="gr ok"><b>Compradores inscritos que buscan esto (${I.length})</b><ul>${I.map(({uid,p})=>`<li>${esc(p.nombre)} · ${esc((p.entrega&&p.entrega.ciudad)||p.ciudad||'')} <a class="btn alt sm" href="https://wa.me/${esc(telCO(p.celular))}?text=${encodeURIComponent(`Hola ${p.nombre.split(' ')[0]}. Entró a ${S.cfg.nombre||'Martillo'} algo que le puede interesar: ${l.titulo}, base ${money(l.precio_base)}. ${enlaceCanal(l,'aviso')}\nSi no quiere recibir más avisos, responda NO.`)}" target="_blank" rel="noopener">Avisar por WhatsApp</a></li>`).join('')}</ul></div>`:'<p class="nota">Todavía no hay compradores inscritos que pidan avisos de esto.</p>'}
+  <b>Dónde buscar compradores${P.usado?' (producto usado: primero comunidades y compraventa)':' (producto nuevo: primero redes y tiendas)'}</b>
+  ${P.canales.map(c=>`<div class="ia"><div class="fila"><b style="margin-right:auto">${esc(c.nombre)}</b>${hechos[c.id]?`<span class="pill ok">Publicado ${esc(fecha(hechos[c.id]))}</span>`:''}</div><p class="nota">${esc(c.para)}</p>
+    <div class="fila"><a class="btn alt sm" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir</a>${c.tipo!=='referencia'?`<button class="btn alt sm" type="button" data-copiar="${esc(c.id)}">Copiar mensaje</button><button class="btn sm" type="button" data-hecho="${esc(c.id)}">Marcar publicado</button>`:''}</div></div>`).join('')}
+  <p class="nota">Cada mensaje lleva el enlace al lote con el nombre del canal, así se ve en el panel de dónde llegan las inscripciones y ofertas. El vendedor no ve nada de esto: solo que su producto se vendió.</p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  d.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=()=>{const c=P.canales.find(x=>x.id===b.dataset.copiar);navigator.clipboard.writeText(mensajeCanal(l,c)).then(()=>toast('Mensaje copiado: péguelo en '+c.nombre+'.'),()=>toast('No se pudo copiar.'))});
+  d.querySelectorAll('[data-hecho]').forEach(b=>b.onclick=()=>{b.disabled=true;marcarCanal(lote,b.dataset.hecho).then(()=>{toast('Marcado como publicado.');setTimeout(()=>llegarAlComprador(lote),300)}).catch(()=>{b.disabled=false;toast('No se pudo guardar.')})});
+  if(!d.open)d.showModal()}
+/* Resultados por canal: inscripciones y ofertas que llegaron por cada enlace */
+function renderCanales(){const el=$('#can_lista');if(!el||!S.admin)return;const ins={},ofs={};
+  for(const p of Object.values(S.todosPostores))if(p&&p.origen)ins[p.origen]=(ins[p.origen]||0)+1;
+  for(const doc of Object.values(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{}))if(o&&o.src)ofs[o.src]=(ofs[o.src]||0)+1;
+  const pub={};for(const x of Object.values(difusion()))for(const c of Object.keys(x.canales||{}))pub[c]=(pub[c]||0)+1;
+  const ks=[...new Set([...Object.keys(ins),...Object.keys(ofs),...Object.keys(pub)])].sort((a,b)=>((ofs[b]||0)-(ofs[a]||0))||((ins[b]||0)-(ins[a]||0)));
+  el.innerHTML=ks.length?`<div class="tabla"><table><thead><tr><th>Canal</th><th>Lotes publicados</th><th>Inscripciones</th><th>Ofertas</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${esc(k)}</td><td class="n">${pub[k]||0}</td><td class="n">${ins[k]||0}</td><td class="n">${ofs[k]||0}</td></tr>`).join('')}</tbody></table></div>`:'<p class="nota">Todavía no hay publicaciones ni visitas por canal.</p>'}
 const CATEGORIAS=['Celulares y tecnología','Computadores y accesorios','Electrodomésticos','Hogar y muebles','Ropa y accesorios','Calzado','Belleza y cuidado personal','Deportes y bicicletas','Herramientas','Juguetes y bebés','Libros, música y juegos','Repuestos y accesorios para vehículos','Arte y colección','Otros'];
 /* Palabras que obligan a mirar con cuidado (el texto ya viene sin tildes); la decisión siempre es de una persona */
 const PROHIBIDO=/\b(armas?|pistolas?|revolver|escopetas?|rifles?|municion\w*|cartuchos?|balas?|navajas?|machetes?|taser|explosiv\w*|polvora|drogas?|marihuana|cannabis|cocaina|perico|medicament\w*|pastillas?|antibiotic\w*|jarabes?|aguardiente|licor\w*|whisky|vodka|tequila|ron|animal\w*|perros?|gatos?|loros?|tortugas?|cachorr\w*|mascotas?|cedulas?|pasaportes?|placas?|replica\w*|imitacion\w*|robad\w*)\b/;
@@ -1003,7 +1114,7 @@ function planBVenta(soloLectura){const n=S.cfg.nombre||'Martillo';
 
 function vender(){const sinDb=S.modo!=='db'||!S.uid,soloLectura=S.modo==='db'&&!S.puedeEscribir;
   if(sinDb||soloLectura)return planBVenta(soloLectura);
-  const e=estadoPostor();if(e==='nuevo'){const sig=()=>vender();sig.continuar=true;return inscripcion(sig)}
+  const e=estadoPostor();if(e==='nuevo'){const sig=()=>vender();sig.continuar=true;return inscripcion(sig,'vender')}
   if(e==='rechazado')return miCuenta();
   if(!S.misPubsListas)return toast('Cargando sus productos. Intente de nuevo en un momento.');
   formVenta()}
@@ -1225,18 +1336,32 @@ function tarjetaPub({uid,p,d,e,a}){const v=S.todosPostores[uid]||{},apr=(S.todas
    <p class="nota">Vendedor: ${esc(v.nombre||'sin inscripción')} · ${esc(((v.tipo||'')+' '+(v.documento||'')).trim())} · ${esc(v.celular||'')} ${apr?'<span class="pill ok">Inscripción aprobada</span>':'<span class="pill warn">Inscripción sin aprobar</span>'}${p.ia?' · anuncio llenado con IA':''}</p>
    ${e==='rechazado'&&d.motivo?`<p class="nota">Motivo del rechazo: ${esc(d.motivo)}</p>`:''}${l?`<p class="cifras">${contarOfertas(d.lote)} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin cierre'}</p>`:''}
    ${tarjetaPropiedad(p,a)}${tarjetaRecogida(p)}${ag}<div class="fila">${botones}<button class="btn alt sm" type="button" data-pubmsg="${id}" ${k}>Mensaje al vendedor</button></div></div></div></section>`}
+/* ---------- antecedentes: el operador consulta las fuentes oficiales y registra el resultado (solo él lo ve) ---------- */
+const FUENTES_ANTEC=[['Policía Nacional (antecedentes judiciales)','https://antecedentes.policia.gov.co:7005/WebJudicial/'],['Procuraduría (antecedentes disciplinarios)','https://www.procuraduria.gov.co/'],['Contraloría (responsables fiscales)','https://www.contraloria.gov.co/']];
+function verAntecedentes(uid){const p=S.todosPostores[uid]||{},an=(S.antecedentes||{})[uid],d=$('#dlg');
+  d.innerHTML=`<form novalidate><h2>Antecedentes</h2><p class="sub">${esc(p.nombre)} · ${esc(p.tipo)} ${esc(p.documento)}${p.autoriza&&p.autoriza.antecedentes?' · autorizó la consulta el '+esc(fecha(p.autoriza.antecedentes)):' · sin autorización registrada: pídala antes de consultar'}</p>
+  <div class="fila"><button class="btn alt sm" type="button" id="an_copiar">Copiar número de documento</button></div>
+  <ul style="margin:0;padding-left:18px;display:grid;gap:6px">${FUENTES_ANTEC.map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>
+  <label class="campo">Resultado<select id="an_res"><option value="sin_anotaciones"${an&&an.resultado==='sin_anotaciones'?' selected':''}>Sin anotaciones en las tres fuentes</option><option value="con_anotaciones"${an&&an.resultado==='con_anotaciones'?' selected':''}>Con anotaciones</option></select></label>
+  <label class="campo">Nota (opcional, solo la ve el operador)<input id="an_nota" type="text" maxlength="200" value="${esc(an&&an.nota||'')}"></label>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="an_ok">Guardar resultado</button></div></form>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();$('#an_copiar').onclick=()=>navigator.clipboard.writeText(String(p.documento||'')).then(()=>toast('Documento copiado.'),()=>toast('No se pudo copiar.'));
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=$('#an_ok');b.disabled=true;try{const g=await S.db.doc('adjudicaciones/_antecedentes').get(),prev=(g.exists&&g.data()&&g.data().postores)||{};
+    await S.db.doc('adjudicaciones/_antecedentes').set({postores:{...prev,[uid]:{resultado:$('#an_res').value,nota:$('#an_nota').value.trim().slice(0,200),fecha:new Date().toISOString()}}});d.close();toast('Resultado guardado.')}catch(e){b.disabled=false;toast('No se pudo guardar.')}};
+  if(!d.open)d.showModal()}
+const lineaEntrega=p=>p&&p.entrega&&p.entrega.direccion?`Se lo enviamos a: ${direccionTexto(p.entrega)}. Si cambió de dirección, respóndanos antes de pagar.`:'Responda este mensaje con la dirección de entrega para coordinar el envío.';
 /* ---------- recogidas para transportadoras ---------- */
 /* La orden vive en «adjudicaciones/<lote>» (solo el operador la lee); la lista de transportadoras en «adjudicaciones/_transportadoras» */
 function transportadora(){const T=(S.transportadoras&&S.transportadoras.lista)||[];return T[(S.transportadoras&&S.transportadoras.pred)||0]||T[0]||null}
 function direccionTexto(r){return [r.direccion,r.complemento,r.barrio?'barrio '+r.barrio:'',r.ciudad,r.departamento].filter(Boolean).join(', ')}
 async function crearRecogida(l,compradorUid,t){const pub=l.vendedor&&l.pid?((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]:null,r=pub&&pub.recogida||null,v=S.todosPostores[l.vendedor]||{},c=S.todosPostores[compradorUid]||{},tr=transportadora();
   const monto=+((S.adjud[l.lote]||{}).monto)||+(((S.todasOfertas[compradorUid]||{}).lotes||{})[l.lote]||{}).monto||0,ce=costoEnvio(l,monto,c.ciudad||'',zonaEnvio(l,c.ciudad||'')||'nacional');
-  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:c.ciudad||''},transportadora:tr?tr.nombre:'',creada:t,valor_declarado:monto,...(ce&&ce.zona?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total,paga:ce.paga}}:{})};
+  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:(c.entrega&&c.entrega.ciudad)||c.ciudad||'',...(c.entrega&&c.entrega.direccion?{direccion:direccionTexto(c.entrega),nombre:c.nombre||'',celular:c.celular||''}:{})},transportadora:tr?tr.nombre:'',creada:t,valor_declarado:monto,...(ce&&ce.zona?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total,paga:ce.paga}}:{})};
   if(r&&tr&&/^https:\/\//.test(String(tr.api||''))){try{const res=await fetch(tr.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'orden_recogida',remitente:S.cfg.nombre||'Martillo',lote:l.lote,producto:l.titulo,recogida:r,destino:orden.destino,operador:{whatsapp:S.cfg.whatsapp||''}})});
       if(res.ok){orden.estado='enviada';orden.enviada={via:'api',fecha:new Date().toISOString()}}else orden.errorApi='HTTP '+res.status}catch(e){orden.errorApi='sin conexión con la API'}}
   await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({recogida:orden});return orden}
 function textoOrden(o){const r=o.recogida||{},n=S.cfg.nombre||'Martillo';
-  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg${r.medidas_cm?' · '+r.medidas_cm.join(' × ')+' cm':''}\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\nDestino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.${o.valor_declarado?'\nValor declarado: '+money(o.valor_declarado):''}${o.cobro?(o.cobro.paga==='vendedor'?'\nEnvío: gratis para el comprador; lo asume el vendedor ('+money(o.cobro.total)+'). Sin contra entrega.':'\nEnvío cobrado al comprador: '+money(o.cobro.tarifa)+' + seguro '+money(o.cobro.seguro)+' (sin contra entrega: ya está pago).'):''}\nReferencia: ${o.lote}`}
+  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg${r.medidas_cm?' · '+r.medidas_cm.join(' × ')+' cm':''}\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\n${o.destino&&o.destino.direccion?`Entregar a: ${o.destino.nombre} · ${o.destino.celular}\nDirección de entrega: ${o.destino.direccion}`:`Destino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.`}${o.valor_declarado?'\nValor declarado: '+money(o.valor_declarado):''}${o.cobro?(o.cobro.paga==='vendedor'?'\nEnvío: gratis para el comprador; lo asume el vendedor ('+money(o.cobro.total)+'). Sin contra entrega.':'\nEnvío cobrado al comprador: '+money(o.cobro.tarifa)+' + seguro '+money(o.cobro.seguro)+' (sin contra entrega: ya está pago).'):''}\nReferencia: ${o.lote}`}
 function verOrden(lote){const a=S.adjud[lote],o=a&&a.recogida;if(!o)return;const tr=transportadora(),d=$('#dlg');
   if(o.estado==='falta_direccion'){d.innerHTML=`<div class="cuerpo"><h2>Falta la dirección de recogida</h2><p style="margin:0">El lote ${esc(lote)} se publicó sin datos de recogida. Pídalos al vendedor y regístrelos en «Recogidas para transportadoras».</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal();return}
   const t=textoOrden(o),wa=tr&&tr.whatsapp?'https://wa.me/'+telCO(tr.whatsapp)+'?text='+encodeURIComponent(t):'',mail=tr&&tr.correo?'mailto:'+encodeURIComponent(tr.correo)+'?subject='+encodeURIComponent('Recogida lote '+lote)+'&body='+encodeURIComponent(t):'';
@@ -1255,7 +1380,7 @@ function renderRecogidas(){if(!S.admin)return;const L=Object.values(S.adjud).fil
   $('#rec_lista').innerHTML=L.length?L.map(a=>{const o=a.recogida,r=o.recogida||{},e=EST_REC[o.estado]||EST_REC.por_enviar,k=esc(a.lote);
     return `<section class="grupo"><header><b>${k}</b><span>${esc(o.titulo)}${o.transportadora?' · '+esc(o.transportadora):''}</span><span class="pill ${e[0]}">${e[1]}</span></header><div class="orden">
     ${o.estado==='falta_direccion'?`<p class="nota">Este lote se publicó sin datos de recogida. Escríbalos aquí:</p><div class="campos"><label class="campo full">Dirección exacta<input data-rd="${k}" type="text" maxlength="120" placeholder="Calle 45 # 12-30, apto 503, barrio…, ciudad"></label><label class="campo">Contacto y celular<input data-rc="${k}" type="text" maxlength="100"></label><label class="campo">Horario<input data-rh="${k}" type="text" maxlength="60"></label></div><div class="fila"><button class="btn sm" type="button" data-rguardar="${k}">Guardar dirección</button></div>`
-    :`<dl><dt>Recoger en</dt><dd>${esc(direccionTexto(r))}</dd><dt>Entrega</dt><dd>${esc(r.contacto||'')} · ${esc(r.celular||'')}</dd><dt>Horario</dt><dd>${esc(r.horario||'')}</dd><dt>Paquete</dt><dd>${esc(TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'')} · ${esc(String(r.peso_kg||'').replace('.',','))} kg${r.medidas_cm?' · '+esc(r.medidas_cm.join(' × '))+' cm':''}</dd>${r.indicaciones?`<dt>Indicaciones</dt><dd>${esc(r.indicaciones)}</dd>`:''}<dt>Destino</dt><dd>${esc(o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad:'por coordinar con el comprador')}</dd>${o.cobro?`<dt>Envío</dt><dd>${o.cobro.zona==='urbano'?'Misma ciudad':'Nacional'} · ${money(o.cobro.tarifa)} + seguro ${money(o.cobro.seguro)}, ${o.cobro.paga==='vendedor'?'gratis para el comprador: lo asume el vendedor':'lo paga el comprador'}</dd>`:''}</dl>
+    :`<dl><dt>Recoger en</dt><dd>${esc(direccionTexto(r))}</dd><dt>Entrega</dt><dd>${esc(r.contacto||'')} · ${esc(r.celular||'')}</dd><dt>Horario</dt><dd>${esc(r.horario||'')}</dd><dt>Paquete</dt><dd>${esc(TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'')} · ${esc(String(r.peso_kg||'').replace('.',','))} kg${r.medidas_cm?' · '+esc(r.medidas_cm.join(' × '))+' cm':''}</dd>${r.indicaciones?`<dt>Indicaciones</dt><dd>${esc(r.indicaciones)}</dd>`:''}<dt>Entregar a</dt><dd>${o.destino&&o.destino.direccion?esc(o.destino.nombre+' · '+o.destino.celular+' · '+o.destino.direccion):esc(o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+' (sin dirección)':'por coordinar con el comprador')}</dd>${o.cobro?`<dt>Envío</dt><dd>${o.cobro.zona==='urbano'?'Misma ciudad':'Nacional'} · ${money(o.cobro.tarifa)} + seguro ${money(o.cobro.seguro)}, ${o.cobro.paga==='vendedor'?'gratis para el comprador: lo asume el vendedor':'lo paga el comprador'}</dd>`:''}</dl>
     <div class="fila"><button class="btn sm" type="button" data-rver="${k}">${o.estado==='por_enviar'?'Enviar a la transportadora':'Ver orden'}</button>${o.estado==='enviada'?`<button class="btn alt sm" type="button" data-rest="${k}|recogida">Marcar recogida</button>`:''}${o.estado==='recogida'?`<button class="btn alt sm" type="button" data-rest="${k}|entregada">Marcar entregada</button>`:''}</div>`}</div></section>`}).join(''):'<p>Todavía no hay recogidas.</p>';
   const T=(S.transportadoras&&S.transportadoras.lista)||[],pred=(S.transportadoras&&S.transportadoras.pred)||0;
   $('#tr_lista').innerHTML=T.length?T.map((x,i)=>`<div class="fila" style="border-bottom:1px solid var(--line);padding:6px 0"><b style="margin-right:auto">${esc(x.nombre)}</b><span class="nota">${esc([x.whatsapp,x.correo,x.api?'API':''].filter(Boolean).join(' · '))}</span>${i===pred?'<span class="pill ok">Predeterminada</span>':`<button class="btn alt sm" type="button" data-trpred="${i}">Usar por defecto</button>`}<button class="btn alt sm" type="button" data-trquitar="${i}">Quitar</button></div>`).join(''):'<p class="nota">Agregue al menos una transportadora para enviar las recogidas con un toque.</p>'}
