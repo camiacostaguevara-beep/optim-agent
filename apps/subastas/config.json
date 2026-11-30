@@ -39,10 +39,15 @@
   "altoValorDesde": 1000000,
   "combinado": {
     "articulos": 10,
-    "minimoTotal": 1000000,
+    "minimoTotal": 0,
     "maxBase": 300000,
     "descuentoPct": 5,
     "dias": 7,
-    "factorMercado": 0.65
+    "factorMercado": 0.65,
+    "logistica": {
+      "rutaBase": 10000,
+      "rutaParada": 5000,
+      "empaque": 1.3
+    }
   }
 }
