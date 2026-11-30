@@ -90,10 +90,11 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 - Both apps run in claude.ai through `window.claude.use('db' | 'user' | 'assets' | 'downloads' | 'sample')`.
 - Database access rules are declared when the artifact is published, not in the HTML.
 - Custodia is published at https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW and Martillo at https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z.
-- Republishing Martillo must keep its rules:
-  - Admin-only: `adjudicaciones`.
+- Republishing Martillo must keep its 20 database rules: publish it **without** `capabilities` so they carry forward. They include:
+  - Admin-only: `adjudicaciones`, plus the agent and seller-review collections.
   - Public read, admin write: `lotes`, `resultados`, `subasta`, `aprobados`.
-  - Each user's own subtree: `ganados/{self}` (read only), `postores/{self}` and `ofertas/{self}`.
+  - Each user's own subtree: `ganados/{self}` (read only), `postores/{self}`, `ofertas/{self}`, `publicaciones/{self}` and `reclamos/{self}`.
+- Martillo was also edited from another session. Before republishing, read the live version (`Artifact` read) and merge; never overwrite it with an older local copy.
 
 **How the apps connect:** two artifacts cannot share a database.
 1. Custodia → Subastas → «Publicar en la página» copies a `custodia-lotes` JSON (lots with their photos as data URLs).
@@ -104,6 +105,7 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 - **Legal hold:** auctioning requires 3 calendar months from `ingreso`, no open claim, and either a rezago lot whose whole procedure is recorded (`faltaRezago`: committee, acta, web publication, Procuraduría notice, recovery period of 3 months from publication, ICBF's 15 business days without Colombian holidays, then non-profits) or an external acta (`rezagoExterno`) with a support file and a date after the 3 months.
 - **Billing:** Custodia charges the courier 10 % of the net sale (hammer price minus the auction site's commission), capped like recovered shipments, so auctioning never pays more than returning the shipment.
 - **Photos:** every shipment and every auction lot must have a photo.
+- **Private sellers in Martillo:** no invoice is required. Ownership is proven with an invoice photo or a photo of the item next to a handwritten one-time code; that proof is visible only to the operator and is never copied into the published lot.
 - **Sealed bids:** the winner and the amount must never be in a document other bidders can read.
 - **Martillo standalone:** Martillo can also run as a static site, configured by `config.json`; the README documents its `apiUrl` payloads.
 
