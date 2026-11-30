@@ -38,6 +38,15 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
   - La página recuerda el canal por el que llegó cada visitante (`origen` en la inscripción, `src` en la oferta), y el bloque «Llegar al comprador» del panel muestra lotes publicados, inscripciones y ofertas por canal.
   - Lo publicado se guarda en `agente_publicaciones/difusion`.
   - El vendedor no ve nada de esto, solo que su producto se vendió.
+- **Lotes combinados para revendedores** (panel, «Lotes combinados para revendedores»).
+  - Candidatos: productos de vendedores particulares sin ofertas, sin adjudicar y de hasta `combinado.maxBase` ($300.000); primero los que cerraron sin ofertas. Se agrupan por ciudad, porque el envío sale más barato si todo es de la misma.
+  - «Armar automático» toma hasta `combinado.articulos` (10) productos, uno por vendedor. El lote solo se crea si suma al menos `combinado.minimoTotal` ($1.000.000) en precios base.
+  - Cada cliente recibe su precio base menos la comisión, igual que si se hubiera vendido solo. El descuento para revendedores (`combinado.descuentoPct`, 5 %) sale de la comisión y no puede pasarla: con 10 % de comisión y 5 % de descuento, la página gana 5 % de la suma.
+  - El panel muestra lo que reciben los clientes, el precio del lote, lo que gana la página, el envío de los artículos (misma ciudad u otra) y el margen posible del revendedor si el precio base es el 65 % del mercado (`combinado.factorMercado`).
+  - Al crearlo se arma una foto con los artículos numerados y su precio, y se publica un lote `CB-…` con `tipo: "combinado"`, sus `componentes` y un cierre a `combinado.dias` (7) días. Los productos quedan con `enCombinado` y salen de la página; «Separar» los devuelve si el combinado no tiene ofertas.
+  - Al adjudicarlo, cada producto queda adjudicado al ganador por su precio base, cada vendedor ve «Vendido» con lo que recibe (no ve el combinado) y sale una orden de recogida por artículo, todas a la dirección del ganador, para enviarlas juntas por WhatsApp o correo.
+  - El revendedor paga aparte el envío de cada artículo y el seguro sobre su parte de la oferta; se ve antes de sellar la oferta. No aplica el envío gratis desde $300.000 ni la categoría de alto valor.
+  - Las condiciones para vendedores dicen que un producto sin ofertas se puede vender en grupo, pagándole su precio base menos la comisión.
 - **¿Es suyo?**: el dueño de un objeto describe lo que perdió; el agente lo compara con los lotes y el operador le pide una prueba antes de entregar.
 - **Agente de custodia** (panel): revisa plazo legal, foto, precio y estado de cada lote, separa lo roto para reciclaje y redacta los mensajes de WhatsApp.
 - Inscripción del postor: nombre, documento, celular, correo y ciudad, con aceptación de condiciones y autorización de datos (Ley 1581 de 2012).

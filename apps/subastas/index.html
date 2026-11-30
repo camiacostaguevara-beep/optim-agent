@@ -237,6 +237,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
   .cartel dd{font-size:24px}
 }
 @media (max-width:440px){.pasos ol{grid-template-columns:minmax(0,1fr)}.cartel{grid-template-columns:minmax(0,1fr)}.cartel div{border-left:0;border-top:1px solid var(--line)}.cartel div:first-child{border-top:0}}
+.lote ol.comp{margin:8px 0 0;padding-left:22px;font-size:14px;line-height:1.5}
 </style>
 
 <header class="top">
@@ -337,6 +338,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
       <li id="cond_pago">Tiene 48 horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.</li>
       <li>Sus datos personales se usan solo para esta subasta, conforme a la Ley 1581 de 2012. Puede pedir que se borren escribiendo a <span class="mono" id="cond_correo">subastas@example.com</span>.</li>
       <li><b>Vendedores particulares.</b> Cualquier persona mayor de edad en Colombia puede vender un producto nuevo o usado. Una persona del operador revisa cada publicación antes de que salga en la página y puede rechazarla si no cumple estas condiciones.</li>
+      <li><b>Venta en grupo.</b> Si su producto no recibe ofertas, podemos ofrecerlo junto con otros productos en un lote para revendedores. Si se vende así, le pagamos su precio base menos la comisión, igual que si se hubiera vendido solo, y el envío lo paga el comprador.</li>
       <li id="cond_comision">Comisión: el operador cobra el 10 % del precio de venta a los vendedores particulares. Si el producto no se vende, no se cobra nada.</li>
       <li><b>Envío.</b> Si el producto se vende por menos de $300.000, el envío lo paga el comprador aparte de su oferta: una tarifa fija según el tamaño y si va a la misma ciudad o a otra, más un seguro del 2 % del valor (mínimo $650). Desde $300.000 el envío es gratis para el comprador y lo asume el vendedor, que lo ve descontado en su liquidación. Todo se ve antes de sellar la oferta. No hay contra entrega.</li>
       <li><b>Medidas.</b> Solo recogemos paquetes de hasta 30 kg, 120 cm por lado y 200 cm sumando largo, ancho y alto. El peso que cuenta es el mayor entre el real y el de su volumen (largo × ancho × alto / 5.000).</li>
@@ -385,6 +387,11 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
         <div class="fila"><h3 style="margin-right:auto">Llegar al comprador</h3></div>
         <p>En cada lote, «Llegar al comprador» dice quién lo compra según lo que es y si es nuevo o usado, abre los grupos, tiendas y redes donde están esos compradores con el mensaje listo, y avisa a los compradores inscritos que pidieron eso. La venta siempre se cierra aquí. Esta tabla muestra qué canal trae inscripciones y ofertas.</p>
         <div id="can_lista"></div>
+      </div>
+      <div class="bloque ancho" id="cb_bloque">
+        <div class="fila"><h3 style="margin-right:auto">Lotes combinados para revendedores</h3><span id="cb_cuenta" class="pill mute"></span></div>
+        <p>Junta productos baratos de vendedores distintos que no recibieron ofertas en un solo lote para revendedores. Si se vende, cada cliente recibe su precio base menos la comisión, como si se hubiera vendido solo, y ve su producto «Vendido». El descuento para el revendedor sale de la comisión de la página.</p>
+        <div id="cb_lista"></div>
       </div>
       <div class="bloque ancho" id="rec_bloque">
         <div class="fila"><h3 style="margin-right:auto">Recogidas para transportadoras</h3><span id="rec_cuenta" class="pill mute"></span></div>
@@ -503,7 +510,10 @@ const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador
     /* Límites para recoger con transportadora: peso real y cobrable (volumen/5.000), lado mayor y suma de lados */
     limites:{pesoMax:30,ladoMax:120,sumaMax:200,factorVol:5000},
     /* Categoría de alto valor: otra clientela, postor con verificación adicional */
-    altoValorDesde:1000000},
+    altoValorDesde:1000000,
+    /* Lotes combinados para revendedores: productos baratos sin ofertas de vendedores distintos, vendidos juntos.
+       Cada vendedor recibe su precio base menos la comisión; el descuento al revendedor sale de la comisión (nunca más que ella). */
+    combinado:{articulos:10,minimoTotal:1000000,maxBase:300000,descuentoPct:5,dias:7,factorMercado:0.65}},
   ejemplo:[],ejemploFlag:false,lotesDb:null,subasta:{},resultados:{},
   modo:'manual',db:null,user:null,uid:null,admin:false,puedeEscribir:true,
   postor:null,aprobacion:null,mias:{},
@@ -513,13 +523,15 @@ const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador
 
 /* Todos los lotes (panel) y los que se muestran al público: solo con foto */
 const todosLotes=()=>S.lotesDb&&S.lotesDb.length?S.lotesDb:S.ejemplo;
-const lotes=()=>todosLotes().filter(l=>l.fotos.length);
+const lotes=()=>todosLotes().filter(l=>l.fotos.length&&!l.enCombinado);
 const usandoEjemplo=()=>!(S.lotesDb&&S.lotesDb.length)&&S.ejemploFlag;
 const cierreDe=l=>l.cierre||S.subasta.cierre||S.cfg.cierre||'';
 const abierto=l=>{const c=cierreDe(l);return !S.resultados[l.lote]&&(!c||new Date(c)>Date.now())};
 const incr=()=>Math.max(0,+S.cfg.incrementoPct||0);
 function minimo(l){const prev=(S.mias[l.lote]||{}).monto||0;const base=+l.precio_base||0;if(!prev)return base;return Math.max(base,Math.ceil(prev*(1+incr()/100)/1000)*1000)}
-function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:'',fecha_ingreso:fechaOk(x.fecha_ingreso),fecha_vencimiento_legal:fechaOk(x.fecha_vencimiento_legal),peso_real_kg:Math.max(0,+x.peso_real_kg||0),tamano:['sobre','pequeno','mediano','grande'].includes(x.tamano)?x.tamano:'',origen:x.origen==='particular'?'particular':'rezago',vendedor:String(x.vendedor||'').slice(0,120),pid:String(x.pid||'').slice(0,40),ciudad:String(x.ciudad||'').slice(0,60),categoria:String(x.categoria||'').slice(0,60),video:videoOk(x.video)?String(x.video):''}}
+function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:'',fecha_ingreso:fechaOk(x.fecha_ingreso),fecha_vencimiento_legal:fechaOk(x.fecha_vencimiento_legal),peso_real_kg:Math.max(0,+x.peso_real_kg||0),tamano:['sobre','pequeno','mediano','grande'].includes(x.tamano)?x.tamano:'',origen:x.origen==='particular'?'particular':'rezago',vendedor:String(x.vendedor||'').slice(0,120),pid:String(x.pid||'').slice(0,40),ciudad:String(x.ciudad||'').slice(0,60),categoria:String(x.categoria||'').slice(0,60),video:videoOk(x.video)?String(x.video):'',
+  tipo:x.tipo==='combinado'?'combinado':'',enCombinado:String(x.enCombinado||'').slice(0,60),descuentoPct:Math.max(0,Math.min(50,+x.descuentoPct||0)),
+  componentes:(Array.isArray(x.componentes)?x.componentes:[]).slice(0,20).map(c=>c&&c.lote?{lote:String(c.lote).slice(0,60),titulo:String(c.titulo||'').slice(0,160),precio_base:Math.max(0,Math.round(+c.precio_base||0)),tamano:['sobre','pequeno','mediano','grande'].includes(c.tamano)?c.tamano:'pequeno',estado:String(c.estado||'').slice(0,40),foto:fotoOk(c.foto)?String(c.foto):''}:null).filter(Boolean)}}
 function fechaOk(v){return v&&!isNaN(new Date(v))?String(v).slice(0,30):''}
 
 /* ---------- textos de marca ---------- */
@@ -540,14 +552,20 @@ const zonaEnvio=(l,ciudad)=>{const a=norm(l&&l.ciudad).trim(),b=norm(ciudad).tri
 const gratisDesde=()=>Math.max(0,+S.cfg.envioGratisDesde||0);
 /* Quién paga: por debajo de envioGratisDesde el comprador; desde ese valor el envío es gratis para el comprador y lo asume el vendedor */
 const pagaEnvio=monto=>gratisDesde()&&(+monto||0)>=gratisDesde()?'vendedor':'comprador';
-function costoEnvio(l,monto,ciudad,zonaFija){const T=S.cfg.envioTarifas||{},tam=l&&l.tamano;if(!l||l.origen!=='particular'||!tam)return null;
+/* Lote combinado: el revendedor paga aparte el envío de cada artículo, así cada vendedor recibe completo su valor mínimo */
+function costoCombinado(l,monto,ciudad,zonaFija){const T=S.cfg.envioTarifas||{},C=l.componentes||[];if(!C.length)return null;
+  const z=zonaFija||zonaEnvio(l,ciudad),suma=C.reduce((s,c)=>s+c.precio_base,0)||1,de=(k,t)=>+((T[k]||{})[t])||0,tar=k=>C.reduce((s,c)=>s+de(k,c.tamano||'pequeno'),0);
+  const seguro=C.reduce((s,c)=>s+Math.max(+S.cfg.seguroMin||0,Math.round((+monto||suma)*c.precio_base/suma*(+S.cfg.seguroPct||0)/100)),0);
+  if(!tar('urbano')||!tar('nacional'))return null;
+  return z?{zona:z,tarifa:tar(z),seguro,total:tar(z)+seguro,paga:'comprador',combinado:C.length}:{zona:'',min:tar('urbano')+seguro,max:tar('nacional')+seguro,seguro,paga:'comprador',combinado:C.length}}
+function costoEnvio(l,monto,ciudad,zonaFija){if(l&&l.tipo==='combinado')return costoCombinado(l,monto,ciudad,zonaFija);const T=S.cfg.envioTarifas||{},tam=l&&l.tamano;if(!l||l.origen!=='particular'||!tam)return null;
   const seguro=Math.max(+S.cfg.seguroMin||0,Math.round((+monto||0)*(+S.cfg.seguroPct||0)/100)),z=zonaFija||zonaEnvio(l,ciudad),paga=pagaEnvio(monto);
   const de=k=>+((T[k]||{})[tam])||0;if(!de('urbano')||!de('nacional'))return null;
   return z?{zona:z,tarifa:de(z),seguro,total:de(z)+seguro,paga}:{zona:'',min:de('urbano')+seguro,max:de('nacional')+seguro,seguro,paga}}
-const textoEnvio=c=>!c?'':c.zona?`envío ${c.zona==='urbano'?'en la misma ciudad':'a otra ciudad'} ${money(c.tarifa)} + seguro ${money(c.seguro)}`:`envío entre ${money(c.min)} y ${money(c.max)} según su ciudad (con seguro)`;
+const textoEnvio=c=>!c?'':(c.combinado?`envío de los ${c.combinado} artículos`:'envío')+(c.zona?` ${c.zona==='urbano'?'en la misma ciudad':'a otra ciudad'} ${money(c.tarifa)} + seguro ${money(c.seguro)}`:` entre ${money(c.min)} y ${money(c.max)} según su ciudad (con seguro)`);
 /* Lo que recibe el vendedor: venta menos comisión, y menos el envío cuando lo asume él */
 const netoVendedor=(m,envio)=>neto(m)-(envio&&envio.paga==='vendedor'?(+envio.total||0):0);
-const esAltoValor=l=>(+(l&&l.precio_base)||0)>=(+S.cfg.altoValorDesde||Infinity);
+const esAltoValor=l=>!(l&&l.tipo==='combinado')&&(+(l&&l.precio_base)||0)>=(+S.cfg.altoValorDesde||Infinity);
 
 /* ---------- render de lotes ---------- */
 function filtros(){const L=lotes();const sedes=[...new Set(L.map(l=>l.sede||l.ciudad).filter(Boolean))].sort(),est=[...new Set(L.map(l=>l.estado).filter(Boolean))].sort();
@@ -566,16 +584,16 @@ function sobre(l){const mia=S.mias[l.lote],res=S.resultados[l.lote],ab=abierto(l
   else estado=`<p class="cierra">${c?`Cierra en <b class="mono">${esc(r)}</b>`:'Sin hora de cierre'}</p>`;
   const tuya=mia?`<p class="mia">Su oferta: <b>${money(mia.monto)}</b><br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(mia.codigo||'')}</span></p>`:'';
   const btn=res?'':ab?`<button class="btn" type="button" data-ofertar="${esc(l.lote)}">${mia?'Subir mi oferta':'Ofertar'}</button>`:'';
-  const ce=costoEnvio(l,l.precio_base,ciudadComprador()),env=!ce?'':ce.paga==='vendedor'?'<p class="cierra"><b>Envío gratis</b> a todo el país.</p>':`<p class="cierra">+ ${esc(textoEnvio(ce))}. Lo paga el comprador.${gratisDesde()?` Envío gratis si su oferta llega a ${money(gratisDesde())}.`:''}</p>`;
+  const ce=costoEnvio(l,l.precio_base,ciudadComprador()),env=!ce?'':ce.paga==='vendedor'?'<p class="cierra"><b>Envío gratis</b> a todo el país.</p>':`<p class="cierra">+ ${esc(textoEnvio(ce))}. Lo paga el comprador.${gratisDesde()&&!ce.combinado?` Envío gratis si su oferta llega a ${money(gratisDesde())}.`:''}</p>`;
   return `<aside class="sobre"><dl class="base" style="margin:0"><dt>Precio base</dt><dd>${money(l.precio_base)}</dd></dl>${env}${estado}${tuya}${btn}</aside>`}
 
-function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);const part=l.origen==='particular';
+function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);const part=l.origen==='particular',cb=l.tipo==='combinado',C=l.componentes||[];
   const vid=l.video?`<button class="btn alt sm vervideo" type="button" data-video="${esc(l.lote)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Ver video del producto</button>`:'';
-  const og=(part?`<span class="pill ok">Vendedor particular${l.ciudad?' · '+esc(l.ciudad):''}</span>`:'<span class="pill mute">Rezago de mensajería</span>')+(esAltoValor(l)?'<span class="pill seal">Alto valor</span>':'');
+  const og=cb?`<span class="pill seal">Para revendedores · ${C.length} artículos${l.ciudad?' · '+esc(l.ciudad):''}</span>`:(part?`<span class="pill ok">Vendedor particular${l.ciudad?' · '+esc(l.ciudad):''}</span>`:'<span class="pill mute">Rezago de mensajería</span>')+(esAltoValor(l)?'<span class="pill seal">Alto valor</span>':'');
   const fotos=f.length?`<button class="grande" type="button" data-ver="${esc(l.lote)}" data-i="0" aria-label="Ampliar foto de ${esc(l.titulo)}"><img src="${esc(f[0])}" alt="${esc(l.titulo)}" loading="lazy"></button>${f.length>1?`<div class="mini">${f.map((u,i)=>`<button type="button" data-mini="${esc(l.lote)}" data-i="${i}" aria-current="${i===0}" aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`
     :`<div class="sinfoto"><div><b>${esc(l.lote)}</b>Foto en preparación</div></div>`;
-  const ficha=(part?[['Estado',l.estado],['Categoría',l.categoria],['Marca',l.marca],['Color',l.color],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]]).filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  return `<article class="lote" id="${id}"><div class="fotos">${fotos}${vid}</div><div class="texto"><div class="fila"><span class="num">${esc(l.lote)}</span>${og}</div><h3>${esc(l.titulo)}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}</article>`}
+  const ficha=(cb?[['Artículos',String(C.length)],['Suman',money(C.reduce((s,c)=>s+c.precio_base,0))],['Descuento',(l.descuentoPct||0)+' %'],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:part?[['Estado',l.estado],['Categoría',l.categoria],['Marca',l.marca],['Color',l.color],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]]).filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  return `<article class="lote" id="${id}"><div class="fotos">${fotos}${vid}</div><div class="texto"><div class="fila"><span class="num">${esc(l.lote)}</span>${og}</div><h3>${esc(l.titulo)}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}${cb&&C.length?`<ol class="comp">${C.map(c=>`<li>${esc(c.titulo)} · <span class="mono">${money(c.precio_base)}</span>${c.estado?' · '+esc(c.estado.toLowerCase()):''}</li>`).join('')}</ol>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}</article>`}
 
 function render(){filtros();const q=$('#f_q').value.trim().toLowerCase(),sd=$('#f_sede').value,es=$('#f_estado').value,ord=$('#f_orden').value,og=$('#f_origen').value;
   const sg=$('#f_segmento').value;
@@ -700,7 +718,7 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
   <p class="error" id="o_err" hidden></p>
   <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="o_btn">Sellar oferta</button></div></form>`;
   const inp=$('#o_monto');const val=()=>+inp.value.replace(/\D/g,'');
-  const total=()=>{const v=val(),c=costoEnvio(l,v,ciudadComprador());$('#o_total').innerHTML=!c||!v?'':c.paga==='vendedor'?`Si gana, paga en total <b>${money(v)}</b>: el envío es gratis porque su oferta es de ${money(gratisDesde())} o más.`:(c.zona?`Si gana, paga en total <b>${money(v+c.total)}</b>: su oferta ${money(v)} + ${esc(textoEnvio(c))}.`:`Si gana, paga su oferta ${money(v)} + ${esc(textoEnvio(c))}.`)+(gratisDesde()&&v<gratisDesde()?` Desde ${money(gratisDesde())} el envío es gratis.`:'')};
+  const total=()=>{const v=val(),c=costoEnvio(l,v,ciudadComprador());$('#o_total').innerHTML=!c||!v?'':c.paga==='vendedor'?`Si gana, paga en total <b>${money(v)}</b>: el envío es gratis porque su oferta es de ${money(gratisDesde())} o más.`:(c.zona?`Si gana, paga en total <b>${money(v+c.total)}</b>: su oferta ${money(v)} + ${esc(textoEnvio(c))}.`:`Si gana, paga su oferta ${money(v)} + ${esc(textoEnvio(c))}.`)+(gratisDesde()&&v<gratisDesde()&&!c.combinado?` Desde ${money(gratisDesde())} el envío es gratis.`:'')};
   inp.addEventListener('input',()=>{const v=val();inp.value=v?v.toLocaleString('es-CO'):'';total()});
   d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{inp.value=(+b.dataset.v).toLocaleString('es-CO');total()});setTimeout(total,0);
   d.querySelector('[data-cerrar]').onclick=()=>d.close();
@@ -743,15 +761,15 @@ function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
     const aprobar=a.estado!=='aprobado'?(an?`<button class="btn ${an.resultado==='sin_anotaciones'?'':'alt'} sm" type="button" data-aprob="${esc(i)}"${an.resultado==='sin_anotaciones'?'':' data-dudoso="1"'}>${an.resultado==='sin_anotaciones'?'Aprobar':'Aprobar de todos modos'}</button>`:''):`<button class="btn ${a.altoValor?'alt':''} sm" type="button" data-alto="${esc(i)}">${a.altoValor?'Quitar alto valor':'Habilitar alto valor'}</button>`;
     return `<tr><td>${esc(p.nombre)}<br><span style="color:var(--muted)">${esc(roles)}${p.origen?' · llegó por '+esc(p.origen):''}</span></td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(en)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}<br>${ant}</td><td><div class="fila"><button class="btn alt sm" type="button" data-antec="${esc(i)}">Antecedentes</button>${aprobar}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
   const porLote={};for(const [uid,doc] of Object.entries(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{})){if(!o||!o.lote)continue;(porLote[o.lote]=porLote[o.lote]||[]).push({...o,uid})}
-  const L=todosLotes();const codes=[...new Set([...L.map(l=>l.lote),...Object.keys(porLote)])];
+  const L=todosLotes();const codes=[...new Set([...L.filter(l=>!l.enCombinado).map(l=>l.lote),...Object.keys(porLote)])];
   $('#of_lista').innerHTML=codes.map(c=>{const l=L.find(x=>x.lote===c)||{lote:c,titulo:'(lote retirado)',precio_base:0,fotos:[]};const res=S.adjud[c]||S.resultados[c];const fin=cierreDe(l);
     /* Una oferta solo se puede adjudicar si llegó antes del cierre, de un postor aprobado y por al menos el precio base */
     const cerrada=!!(fin&&new Date(fin)<=Date.now());
     const os=(porLote[c]||[]).filter(o=>Number.isFinite(+o.monto)&&+o.monto>0).map(o=>{const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado',tarde=!!(fin&&o.t&&new Date(o.t)>new Date(fin)),bajo=+o.monto<(+l.precio_base||0);return {...o,ok,tarde,bajo,valida:ok&&!tarde&&!bajo}}).sort((a,b)=>(b.valida-a.valida)||(b.monto-a.monto));
     const sinFoto=S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!l.fotos.length;
-    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!res?`<button class="btn sm" type="button" data-difundir="${esc(c)}">Llegar al comprador</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
+    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.tipo==='combinado'?' · combinado para revendedores':l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!res?`<button class="btn sm" type="button" data-difundir="${esc(c)}">Llegar al comprador</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
     ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const avisos=[!o.ok&&'sin aprobar',o.tarde&&'después del cierre',o.bajo&&'menor que la base'].filter(Boolean);return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${avisos.map(x=>` <span class="pill warn">${x}</span>`).join('')}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(+o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):!o.valida?'<span style="color:var(--muted)">No se puede adjudicar</span>':!cerrada?`<span style="color:var(--muted)">${fin?'Se adjudica al cierre':'Fije el cierre para adjudicar'}</span>`:`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${esc(+o.monto)}">Adjudicar</button>`}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>';
-  $('#of_nota').hidden=!codes.length;renderReclamos();renderPubs();renderCanales();programarCifras()}
+  $('#of_nota').hidden=!codes.length;renderReclamos();renderPubs();renderCanales();renderCombinados();programarCifras()}
 
 const ADM=async(btn,fn)=>{if(btn.dataset.ocupado)return;btn.dataset.ocupado=1;btn.disabled=true;try{await fn()}catch(e){toast('No se pudo guardar. Intente de nuevo.')}finally{delete btn.dataset.ocupado;btn.disabled=false}};
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;const t=new Date().toISOString();
@@ -787,6 +805,8 @@ async function adjudicar(lote,uid,monto,t){const id=idSeguro(lote);
   await S.db.doc('ganados/'+uid).set({lotes:{...prev,[id]:{lote,monto,fecha:t}}});
   await S.db.doc('resultados/'+id).set({lote,adjudicado:true,fecha:t});
   const l=todosLotes().find(x=>x.lote===lote);
+  /* Lote combinado: cada artículo queda vendido a su vendedor por su precio base y sale una orden de recogida por artículo */
+  if(l&&l.tipo==='combinado'){const ords=await adjudicarCombinado(l,uid,t,monto);setTimeout(()=>verOrdenesCombinado(l,ords),300);return}
   /* Producto de un vendedor particular: se arma sola la orden de recogida para la transportadora */
   const o=l&&l.origen==='particular'?await crearRecogida(l,uid,t).catch(()=>null):null;
   if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'vendido',lote,monto,fecha:t,...(o?{recogida:{estado:o.estado,transportadora:o.transportadora||''}}:{}),...(o&&o.cobro?{envio:{paga:o.cobro.paga,total:o.cobro.total}}:{})}).catch(()=>{});
@@ -796,7 +816,99 @@ async function anular(lote){const id=idSeguro(lote),a=S.adjud[lote];
   await S.db.doc('resultados/'+id).delete();
   if(a&&a.postor){const g=await S.db.doc('ganados/'+a.postor).get();if(g.exists){const l={...((g.data()||{}).lotes||{})};delete l[id];await S.db.doc('ganados/'+a.postor).set({lotes:l})}}
   await S.db.doc('adjudicaciones/'+id).delete();
-  const l=todosLotes().find(x=>x.lote===lote);if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'aprobado',lote,fecha:new Date().toISOString()}).catch(()=>{})}
+  const l=todosLotes().find(x=>x.lote===lote);if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'aprobado',lote,fecha:new Date().toISOString()}).catch(()=>{});
+  if(l&&l.tipo==='combinado')for(const c of l.componentes||[]){const cl=todosLotes().find(x=>x.lote===c.lote),cid=idSeguro(c.lote);
+    await S.db.doc('resultados/'+cid).delete().catch(()=>{});await S.db.doc('adjudicaciones/'+cid).delete().catch(()=>{});
+    if(cl&&cl.vendedor&&cl.pid)await marcarDecision(cl.vendedor,cl.pid,{estado:'aprobado',lote:c.lote,fecha:new Date().toISOString()}).catch(()=>{})}}
+
+/* ---------- lotes combinados para revendedores ---------- */
+const CB=()=>({articulos:10,minimoTotal:1000000,maxBase:300000,descuentoPct:5,dias:7,factorMercado:0.65,...(S.cfg.combinado||{})});
+function ofertasDe(lote){let n=0;for(const doc of Object.values(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{}))if(o&&o.lote===lote&&+o.monto>0)n++;return n}
+/* Candidatos: productos de vendedores particulares, sin ofertas, sin adjudicar y por debajo del tope; primero los que ya cerraron */
+function candidatosCombinado(){const K=CB();return todosLotes().filter(l=>l.origen==='particular'&&l.tipo!=='combinado'&&!l.enCombinado&&l.vendedor&&l.pid&&l.fotos.length&&!S.resultados[l.lote]&&!S.adjud[l.lote]&&(+l.precio_base||0)>0&&l.precio_base<=K.maxBase&&!ofertasDe(l.lote))
+  .map(l=>{const c=cierreDe(l);return {l,cerrado:!!(c&&new Date(c)<=Date.now())}}).sort((a,b)=>(b.cerrado-a.cerrado)||a.l.lote.localeCompare(b.l.lote))}
+/* Las cuentas: lo que reciben los clientes, el precio del lote, lo que gana la página, el envío y el margen posible del revendedor */
+function cuentasCombinado(L,d){const K=CB(),suma=L.reduce((s,l)=>s+l.precio_base,0),clientes=L.reduce((s,l)=>s+neto(l.precio_base),0),dd=Math.max(0,Math.min(comision(),Math.round(+d||0)));
+  const precio=Math.max(clientes,Math.ceil(suma*(1-dd/100)/1000)*1000),falso={tipo:'combinado',componentes:L.map(l=>({precio_base:l.precio_base,tamano:l.tamano||'pequeno'}))};
+  const u=costoCombinado(falso,precio,'','urbano'),n=costoCombinado(falso,precio,'','nacional'),mercado=Math.round(suma/(+K.factorMercado||0.65)/1000)*1000;
+  const m=z=>{const c=precio+(z?z.total:0);return c?Math.round((mercado*0.9-c)/c*100):0};
+  return {suma,clientes,d:dd,precio,gana:precio-clientes,urbano:u?u.total:0,nacional:n?n.total:0,mercado,margenUrbano:m(u),margenNacional:m(n)}}
+function renderCombinados(){const el=$('#cb_lista');if(!el||!S.admin)return;const K=CB(),C=candidatosCombinado(),cb=S.cb||(S.cb={ciudad:'',sel:new Set(),d:K.descuentoPct});
+  const ciudades={};C.forEach(x=>{const k=x.l.ciudad||'Sin ciudad';(ciudades[k]=ciudades[k]||[]).push(x)});
+  if(!ciudades[cb.ciudad])cb.ciudad=Object.keys(ciudades).sort((a,b)=>ciudades[b].length-ciudades[a].length)[0]||'';
+  const enCiudad=ciudades[cb.ciudad]||[];for(const id of [...cb.sel])if(!enCiudad.some(x=>x.l.lote===id))cb.sel.delete(id);
+  const sel=enCiudad.filter(x=>cb.sel.has(x.l.lote)).map(x=>x.l),vistos=new Set(),rep=sel.filter(l=>vistos.has(l.vendedor)||!vistos.add(l.vendedor));
+  const k=sel.length?cuentasCombinado(sel,cb.d):null,falta=k?Math.max(0,K.minimoTotal-k.suma):K.minimoTotal,hechos=todosLotes().filter(l=>l.tipo==='combinado');
+  $('#cb_cuenta').textContent=`${C.length} producto(s) sin ofertas · ${hechos.length} combinado(s)`;
+  const nv=new Set(enCiudad.map(x=>x.l.vendedor)).size;
+  el.innerHTML=(C.length?`<div class="fila" style="align-items:flex-end"><label class="campo" style="flex:1 1 200px">Ciudad (el envío sale más barato si todo es de la misma)<select id="cb_ciudad">${Object.keys(ciudades).sort().map(c=>`<option${c===cb.ciudad?' selected':''}>${esc(c)}</option>`).join('')}</select></label><button class="btn sm" type="button" id="cb_auto">Armar automático (${Math.min(K.articulos,nv)})</button></div>
+   <div class="tabla"><table><thead><tr><th></th><th>Producto</th><th>Vendedor</th><th>Precio base</th><th>Cliente recibe</th><th>Estado</th></tr></thead><tbody>${enCiudad.map(({l,cerrado})=>{const v=S.todosPostores[l.vendedor]||{};return `<tr><td><input type="checkbox" data-cbsel="${esc(l.lote)}"${cb.sel.has(l.lote)?' checked':''} aria-label="Incluir ${esc(l.titulo)}"></td><td>${l.fotos[0]?`<img src="${esc(l.fotos[0])}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">`:''}${esc(l.titulo)}<br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(l.lote)}</span></td><td>${esc(v.nombre||'')}</td><td class="n">${money(l.precio_base)}</td><td class="n">${money(neto(l.precio_base))}</td><td>${cerrado?'<span class="pill warn">Cerró sin ofertas</span>':'<span class="pill mute">Abierto, sin ofertas</span>'}</td></tr>`}).join('')}</tbody></table></div>`
+   :`<p>No hay productos de vendedores particulares sin ofertas de hasta ${money(K.maxBase)}.</p>`)
+  +(k?`<div class="gr ${falta||rep.length?'warn':'ok'}" style="margin-top:8px"><b>${sel.length} artículo(s) · suman ${money(k.suma)}</b><ul>
+     <li>Los clientes reciben ${money(k.clientes)}: cada uno su precio base menos la comisión del ${comision()} %, igual que si se hubiera vendido solo.</li>
+     <li><label>Descuento para revendedores <input id="cb_d" type="number" min="0" max="${comision()}" step="1" value="${k.d}" style="width:64px"> %</label> (máximo ${comision()} %, porque sale de la comisión) → precio base del lote <b>${money(k.precio)}</b>.</li>
+     <li>${esc(S.cfg.nombre||'Martillo')} gana ${money(k.gana)} (${k.suma?Math.round(k.gana/k.suma*1000)/10:0} % de la suma).</li>
+     <li>El revendedor paga aparte el envío de los ${sel.length} artículos: unos ${money(k.urbano)} en la misma ciudad o ${money(k.nacional)} a otra.</li>
+     <li>Valor de mercado estimado: ${money(k.mercado)} (el precio base es cerca del ${Math.round((+K.factorMercado||0.65)*100)} % del mercado). Si el revendedor vende todo a ese valor y gasta el 10 % en venderlo, gana cerca del ${k.margenUrbano} % en la misma ciudad y del ${k.margenNacional} % en otra.</li>
+     ${falta?`<li>Faltan ${money(falta)} para el mínimo de ${money(K.minimoTotal)} por lote.</li>`:''}${rep.length?'<li>Hay dos productos del mismo vendedor: deje uno por vendedor.</li>':''}
+   </ul><div class="fila"><button class="btn sm" type="button" id="cb_crear"${falta||rep.length||sel.length<2?' disabled':''}>Crear lote combinado</button><span class="mono" id="cb_estado"></span></div></div>`:'')
+  +(hechos.length?'<h4 style="margin:12px 0 4px">Combinados publicados</h4>'+hechos.map(l=>{const res=S.adjud[l.lote]||S.resultados[l.lote],n=ofertasDe(l.lote);return `<section class="grupo"><header><b>${esc(l.lote)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${l.componentes.length} artículos · ${n} oferta(s)</span>${res?'<span class="pill ok">Adjudicado</span>':n?'':`<button class="btn alt sm" type="button" data-cbsep="${esc(l.lote)}">Separar</button>`}</header></section>`}).join(''):'')}
+function autoCombinado(){const K=CB(),vend=new Set();S.cb.sel.clear();
+  for(const {l} of candidatosCombinado().filter(x=>(x.l.ciudad||'Sin ciudad')===S.cb.ciudad)){if(S.cb.sel.size>=K.articulos)break;if(vend.has(l.vendedor))continue;vend.add(l.vendedor);S.cb.sel.add(l.lote)}renderCombinados()}
+function cargarImagen(u){return new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=u})}
+function recortar(g,t,w){t=String(t||'');if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+/* Una sola foto con los artículos numerados y su precio, para la portada del lote */
+async function collageCombinado(L){const n=L.length,cols=n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),W=1200,cw=Math.floor(W/cols),ch=cw+84,H=ch*rows+96,p=8,s=cw-2*p;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#f6f4ef';g.fillRect(0,0,W,H);
+  g.fillStyle='#1b1b1b';g.font='700 40px system-ui,sans-serif';g.fillText(`${n} artículos · suman ${money(L.reduce((a,l)=>a+l.precio_base,0))}`,24,62);
+  for(let i=0;i<n;i++){const l=L[i],x=(i%cols)*cw,y=96+Math.floor(i/cols)*ch;
+    try{const im=await cargarImagen(l.fotos[0]),r=Math.max(s/im.width,s/im.height),w=im.width*r,h=im.height*r;g.save();g.beginPath();g.rect(x+p,y+p,s,s);g.clip();g.drawImage(im,x+p+(s-w)/2,y+p+(s-h)/2,w,h);g.restore()}catch(e){g.fillStyle='#ddd';g.fillRect(x+p,y+p,s,s)}
+    g.fillStyle='#8c1d2a';g.beginPath();g.arc(x+p+30,y+p+30,22,0,7);g.fill();g.fillStyle='#fff';g.font='700 24px system-ui,sans-serif';g.textAlign='center';g.fillText(String(i+1),x+p+30,y+p+39);g.textAlign='left';
+    g.fillStyle='#1b1b1b';g.font='500 24px system-ui,sans-serif';g.fillText(recortar(g,l.titulo,s),x+p,y+p+s+32);g.font='700 28px system-ui,sans-serif';g.fillText(money(l.precio_base),x+p,y+p+s+68)}
+  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('sin imagen')),'image/jpeg',.86))}
+async function crearCombinado(){const K=CB(),L=todosLotes().filter(l=>S.cb.sel.has(l.lote)),k=cuentasCombinado(L,S.cb.d);
+  if(L.length<2||k.suma<K.minimoTotal||new Set(L.map(l=>l.vendedor)).size<L.length)throw new Error('incompleto');
+  const st=$('#cb_estado');if(st)st.textContent='Armando la foto del lote…';
+  const t=new Date(),id='CB-'+t.toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  let collage='';try{const a=await almacenFotos(),r=await a.upload(await collageCombinado(L)),u=r&&r.id?'/_blob/'+r.id:String((r&&r.url)||'');if(fotoOk(u))collage=u}catch(e){}
+  const ciudad=L[0].ciudad||'',usados=L.filter(l=>/^usad/i.test(l.estado)).length;
+  const lote={lote:id,tipo:'combinado',titulo:`Lote para revendedores: ${L.length} artículos${ciudad?' en '+ciudad:''}`,
+    descripcion:`${L.length} artículos distintos de vendedores particulares${ciudad?' de '+ciudad:''}. Suman ${money(k.suma)} en precios de referencia y el lote sale con ${k.d} % menos. Se entregan todos al ganador; el envío de cada artículo se paga aparte.`,
+    estado:usados===L.length?'Usado':usados?'Usados y nuevos':'Nuevo',categoria:'Lote combinado',ciudad,precio_base:k.precio,fotos:[collage,...L.map(l=>l.fotos[0])].filter(fotoOk).slice(0,8),
+    origen:'particular',vendedor:'',pid:'',descuentoPct:k.d,cierre:new Date(t.getTime()+(+K.dias||7)*864e5).toISOString(),importado:t.toISOString(),
+    componentes:L.map(l=>({lote:l.lote,titulo:l.titulo,precio_base:l.precio_base,tamano:l.tamano||'pequeno',estado:l.estado,foto:l.fotos[0]||''}))};
+  await S.db.doc('lotes/'+idSeguro(id)).set(lote);
+  for(const l of L)await S.db.doc('lotes/'+idSeguro(l.lote)).update({enCombinado:id});
+  S.cb.sel.clear();toast(`Lote combinado ${id} publicado: cierra en ${+K.dias||7} días.`)}
+async function separarCombinado(id){const l=todosLotes().find(x=>x.lote===id);if(!l||S.adjud[id]||S.resultados[id]||ofertasDe(id))return;
+  for(const c of l.componentes||[])await S.db.doc('lotes/'+idSeguro(c.lote)).update({enCombinado:''}).catch(()=>{});
+  await S.db.doc('lotes/'+idSeguro(id)).delete();toast('Combinado separado: los productos vuelven a la página.')}
+async function adjudicarCombinado(l,uid,t,monto){const ords=[],suma=(l.componentes||[]).reduce((s,c)=>s+c.precio_base,0)||1;let tar=0,seg=0,zona='';
+  for(const c of l.componentes||[]){const cl=todosLotes().find(x=>x.lote===c.lote);if(!cl)continue;const cid=idSeguro(c.lote);
+    await S.db.doc('adjudicaciones/'+cid).set({lote:c.lote,postor:uid,monto:c.precio_base,fecha:t,combinado:l.lote});
+    await S.db.doc('resultados/'+cid).set({lote:c.lote,adjudicado:true,fecha:t});
+    /* El valor declarado y el seguro de cada artículo son su parte de la oferta ganadora, como se mostró al ofertar */
+    const o=await crearRecogida(cl,uid,t,{monto:Math.round((+monto||suma)*c.precio_base/suma),combinado:l.lote}).catch(()=>null);
+    if(o){ords.push(o);if(o.cobro){tar+=o.cobro.tarifa;seg+=o.cobro.seguro;zona=o.cobro.zona}}
+    /* El vendedor solo ve que su producto se vendió por su precio base; no ve el combinado */
+    if(cl.vendedor&&cl.pid)await marcarDecision(cl.vendedor,cl.pid,{estado:'vendido',lote:c.lote,monto:c.precio_base,fecha:t,...(o?{recogida:{estado:o.estado,transportadora:o.transportadora||''}}:{}),envio:{paga:'comprador',total:o&&o.cobro?o.cobro.total:0}}).catch(()=>{})}
+  await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({componentes:(l.componentes||[]).map(c=>c.lote),...(tar?{cobro:{zona,tarifa:tar,seguro:seg,total:tar+seg,paga:'comprador'}}:{})});
+  return ords}
+function verOrdenesCombinado(l,ords){const tr=transportadora(),d=$('#dlg'),ok=ords.filter(o=>o.estado!=='falta_direccion'),falta=ords.length-ok.length;
+  const t=`Recogidas del lote combinado ${l.lote} (${ok.length} artículos, todos para el mismo comprador)\n\n`+ok.map((o,i)=>`${i+1}/${ok.length} · `+textoOrden(o)).join('\n\n');
+  const wa=tr&&tr.whatsapp?'https://wa.me/'+telCO(tr.whatsapp)+'?text='+encodeURIComponent(t):'',mail=tr&&tr.correo?'mailto:'+encodeURIComponent(tr.correo)+'?subject='+encodeURIComponent('Recogidas lote '+l.lote)+'&body='+encodeURIComponent(t):'';
+  d.innerHTML=`<div class="cuerpo"><h2>${ok.length} órdenes de recogida listas</h2><p style="margin:0">Cada artículo se recoge donde su vendedor y va a la dirección del ganador.${falta?` ${falta} no tienen dirección de recogida: complétela en «Recogidas para transportadoras».`:''}${tr?'':' Agregue una transportadora para enviarlas con un toque.'}</p><pre class="copiable">${esc(t)}</pre>
+  <div class="fila">${wa?`<a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener" data-enviacb="${esc(l.lote)}">Enviar todas por WhatsApp</a>`:''}${mail?`<a class="btn alt sm" href="${esc(mail)}" data-enviacb="${esc(l.lote)}">Enviar por correo</a>`:''}<button class="btn alt sm" type="button" id="or_copiar">Copiar</button></div>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();$('#or_copiar').onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('Órdenes copiadas.'),()=>toast('No se pudo copiar: selecciónelas y cópielas.'));if(!d.open)d.showModal()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-enviacb]');if(!a||!S.admin)return;const l=todosLotes().find(x=>x.lote===a.dataset.enviacb);if(!l)return;const via=a.href.startsWith('mailto:')?'correo':'whatsapp';
+  for(const c of l.componentes||[]){const x=S.adjud[c.lote];if(!x||!x.recogida||x.recogida.estado!=='por_enviar')continue;
+    S.db.doc('adjudicaciones/'+idSeguro(c.lote)).update({recogida:{estado:'enviada',enviada:{via,fecha:new Date().toISOString()}}}).then(()=>avisarVendedor(c.lote,'enviada')).catch(()=>{})}});
+$('#cb_lista').addEventListener('change',e=>{const t=e.target;if(!S.cb)return;if(t.dataset.cbsel){t.checked?S.cb.sel.add(t.dataset.cbsel):S.cb.sel.delete(t.dataset.cbsel);renderCombinados()}else if(t.id==='cb_ciudad'){S.cb.ciudad=t.value;S.cb.sel.clear();renderCombinados()}else if(t.id==='cb_d'){S.cb.d=+t.value||0;renderCombinados()}});
+$('#cb_lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;
+  if(b.id==='cb_auto')autoCombinado();
+  else if(b.id==='cb_crear')ADM(b,crearCombinado);
+  else if(b.dataset.cbsep){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Separar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Separar'}},4000);return}ADM(b,()=>separarCombinado(b.dataset.cbsep))}});
 
 $('#cfg_guardar').onclick=e=>{const v=$('#cfg_cierre').value;if(!v)return toast('Elija fecha y hora.');const iso=new Date(v).toISOString();ADM(e.currentTarget,async()=>{await S.db.doc('subasta/estado').set({...S.subasta,cierre:iso});$('#cfg_estado').textContent='Cierre guardado: '+fecha(iso)})};
 
@@ -895,7 +1007,7 @@ $('#ag_reciclaje').onclick=async()=>{const u=S.agUltimo;if(!u)return;
 $('#ag_catalogo').onclick=()=>{const L=lotes().filter(abierto);if(!L.length)return toast('No hay lotes abiertos para anunciar.');const c=S.subasta.cierre||S.cfg.cierre;const url=/^https:\/\//.test(String(S.cfg.url||''))?S.cfg.url:'';
   const t=`${S.cfg.nombre||'Martillo'}: lotes en subasta\n\n`+L.slice(0,30).map(l=>`• ${l.lote} · ${l.titulo}${l.estado?' ('+l.estado+')':''}${l.origen==='particular'?' · particular'+(l.ciudad?' en '+l.ciudad:''):''} · base ${money(l.precio_base)}`).join('\n')+(L.length>30?`\n…y ${L.length-30} lotes más`:'')+`\n\n${c?'Cierra: '+fecha(c)+'\n':''}Oferta en sobre cerrado: nadie ve su valor.${url?'\nInscríbase y oferte aquí: '+url:''}\n\nSi no quiere recibir estos mensajes, responda NO.`;
   dlgMensaje('Mensaje de catálogo',t,'')};
-function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:'',sede:''},o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||{},h=+S.cfg.plazoPagoHoras||48,ce=a.recogida&&a.recogida.cobro;
+function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:'',sede:''},o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||{},h=+S.cfg.plazoPagoHoras||48,ce=(a.recogida&&a.recogida.cobro)||a.cobro;
   if(ce&&ce.paga==='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto)}. El envío es gratis. Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${lineaEntrega(p)}`,telCO(p.celular));return}
   if(ce&&ce.total&&ce.paga!=='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto+ce.total)} (oferta ${money(a.monto)} + envío ${money(ce.tarifa)} + seguro ${money(ce.seguro)}). Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${lineaEntrega(p)}`,telCO(p.celular));return}
   dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTiene ${h} horas para pagar y recoger el objeto${l.sede?' en '+l.sede:''} con su documento de identidad.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje para coordinar el pago.`,telCO(p.celular))}
@@ -1009,6 +1121,8 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
 /* ---------- llegar al comprador: a quién le sirve cada producto y dónde está ---------- */
 /* Cada segmento dice quién compra, qué buscar y con quién aliarse. La venta siempre se cierra en esta página: el vendedor solo ve que se vendió. */
 const SEGMENTOS=[
+ {id:'revendedores',nombre:'Lotes para revendedores',cats:['Lote combinado'],re:/(lote para revendedores|lote combinado)/,
+  comprador:'Revendedores: compraventas, tiendas de segunda, emprendedores que venden en Marketplace y en ferias, y bazares que buscan mercancía variada a buen precio.',busca:{nuevo:'lotes de mercancía para revender',usado:'lotes de segunda para revender'},aliados:['compraventas','tiendas de segunda','bazares'],tags:['revendedores','compraventa','emprendimiento','segundamano'],extra:[]},
  {id:'musica',nombre:'Música',re:/(guitarr|bajo el|piano|teclad|bater[ií]a (?:ac[uú]stica|electr[oó]nica|de m[uú]sica|musical)|viol[ií]n|chelo|cello|trompet|tromb[oó]n|saxof|clarinet|flaut|boquilla|amplificador|micr[oó]fono|pedal|ukelele|acorde[oó]n|instrumento|consola de audio|tiple|charango|percusi)/,
   comprador:'Músicos y estudiantes de música: bandas, orquestas, conservatorios, iglesias y profesores que buscan instrumentos y accesorios a buen precio.',busca:{nuevo:'instrumentos musicales',usado:'instrumentos musicales usados'},aliados:['escuelas de música','tiendas de instrumentos musicales','luthier'],tags:['musicoscolombia','instrumentosmusicales','musicaencolombia'],extra:[['Reverb (comunidad mundial de músicos, para comparar precios)','https://reverb.com/marketplace?query={q}']]},
  {id:'moda',nombre:'Ropa y calzado',cats:['Ropa y accesorios','Calzado'],re:/(camis|chaquet|vestid|jean|pantal|zapat|tenis|bols|blus|abrigo|chaleco)/,
@@ -1035,7 +1149,7 @@ const SEGMENTOS=[
   comprador:'Lectores, estudiantes y familias.',busca:{nuevo:'libros y juegos',usado:'libros usados'},aliados:['librerías de segunda'],tags:['librosusados'],extra:[]}];
 const OTROS={id:'otros',nombre:'Otros',comprador:'Compradores de oportunidades en su ciudad.',busca:{nuevo:'',usado:''},aliados:[],tags:['remates','oportunidades'],extra:[]};
 /* El título manda sobre la categoría, y la categoría sobre la descripción: una boquilla de trombón en «Libros, música y juegos» es música, y la «batería» de una consola no la vuelve un instrumento */
-function segmentoDe(l){const pr=t=>{t=norm(t||'');return t&&SEGMENTOS.find(g=>g.re&&g.re.test(t))};return pr(l.titulo)||SEGMENTOS.find(g=>(g.cats||[]).includes(l.categoria))||pr(l.descripcion)||OTROS}
+function segmentoDe(l){if(l&&l.tipo==='combinado')return SEGMENTOS[0];const pr=t=>{t=norm(t||'');return t&&SEGMENTOS.find(g=>g.re&&g.re.test(t))};return pr(l.titulo)||SEGMENTOS.find(g=>(g.cats||[]).includes(l.categoria))||pr(l.descripcion)||OTROS}
 /* Canal de origen: los enlaces que se comparten llevan #lote-<id>~<canal>; la página recuerda de dónde llegó la persona */
 function fuenteVisita(){const x=ls.get('martillo_src');return x&&x.canal&&Date.now()-Date.parse(x.t)<30*864e5?String(x.canal).slice(0,40):''}
 function canalesPara(l){const g=segmentoDe(l),usado=!/^nuevo/.test(norm(l.estado)),ciudad=l.ciudad||'Colombia',q=g.busca[usado?'usado':'nuevo']||l.titulo,enc=encodeURIComponent,base=String(l.titulo||'').split(/[,(]/)[0].trim();
@@ -1289,8 +1403,8 @@ function pintarMisPubs(){const el=$('#mis_pubs');const P=Object.values(S.misPubs
   el.innerHTML='<h3 style="font:600 16px var(--f-body)">Mis productos</h3>'+P.map(p=>{const d=dec[p.pid]||{},e=d.estado||'revision',l=d.lote&&todosLotes().find(x=>x.lote===d.lote),c=l&&cierreDe(l),r=c&&restante(c),foto=(p.cuadros||[]).find(cuadroOk);
     const est={revision:'<span class="pill warn">En revisión</span>',aprobado:'<span class="pill ok">Publicado</span>',rechazado:'<span class="pill seal">No aprobado</span>',vendido:'<span class="pill ok">Vendido</span>'}[e]||'';
     const linea=e==='aprobado'?(l?`Lote ${esc(d.lote)} · base ${money(l.precio_base)}`:'El lote no está visible en la página en este momento.'):e==='rechazado'?`Motivo: ${esc(d.motivo||'no cumple las condiciones para vendedores')}`:e==='vendido'?`Vendido por ${money(d.monto)}. Usted recibe ${money(netoVendedor(d.monto,d.envio))} (comisión del ${comision()} %${d.envio&&d.envio.paga==='vendedor'?`, menos ${money(d.envio.total)} del envío gratis`:''}). ${d.recogida?({por_enviar:'Estamos pidiendo la recogida',enviada:'Recogida solicitada'+(d.recogida.transportadora?' a '+esc(d.recogida.transportadora):''),recogida:'La transportadora ya recogió el producto',entregada:'Producto entregado al comprador',falta_direccion:'Le escribiremos para confirmar la dirección de recogida'}[d.recogida.estado]||'')+'.':''}${p.recogida&&d.recogida&&d.recogida.estado!=='entregada'?' Dirección: '+esc(direccionTexto(p.recogida)).replace(/\.?$/,'.'):''}`:`Precio base ${money(p.precio_base)} · enviado ${esc(fecha(p.fecha))}`;
-    const cif=e==='aprobado'&&l?`<p class="cifras">${+ofs[d.lote]||0} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin fecha de cierre'}</p>`:'';
-    const k=esc(p.pid),btns=[e==='aprobado'&&l?`<button class="btn alt sm" type="button" data-mcomp="${k}">Compartir</button>`:'',e==='revision'||e==='aprobado'?`<button class="btn alt sm" type="button" data-mmej="${k}">Mejorar mi anuncio</button>`:'',e==='revision'||e==='rechazado'?`<button class="btn alt sm" type="button" data-mret="${k}">Retirar</button>`:'',p.videoPorWhatsApp&&e==='revision'?`<button class="btn alt sm" type="button" data-mwa="${k}">Enviar video por WhatsApp</button>`:''].join('');
+    const cif=e==='aprobado'&&l&&l.enCombinado?'<p class="cifras">Lo estamos ofreciendo a compradores.</p>':e==='aprobado'&&l?`<p class="cifras">${+ofs[d.lote]||0} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin fecha de cierre'}</p>`:'';
+    const k=esc(p.pid),btns=[e==='aprobado'&&l&&!l.enCombinado?`<button class="btn alt sm" type="button" data-mcomp="${k}">Compartir</button>`:'',e==='revision'||e==='aprobado'?`<button class="btn alt sm" type="button" data-mmej="${k}">Mejorar mi anuncio</button>`:'',e==='revision'||e==='rechazado'?`<button class="btn alt sm" type="button" data-mret="${k}">Retirar</button>`:'',p.videoPorWhatsApp&&e==='revision'?`<button class="btn alt sm" type="button" data-mwa="${k}">Enviar video por WhatsApp</button>`:''].join('');
     return `<div class="prod">${foto?`<img src="${esc(foto)}" alt="">`:'<div class="ph"></div>'}<div><h4>${esc(p.titulo)}</h4><div class="fila" style="margin-top:4px">${est}</div><p>${linea}</p>${cif}${btns?`<div class="fila" style="margin-top:6px">${btns}</div>`:''}</div></div>`}).join('')}
 async function guardarMisPubs(m){await S.db.doc('publicaciones/'+S.uid).set({productos:m,actualizado:new Date().toISOString()});S.misPubs=m;pintarMisPubs()}
 $('#mis_pubs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const pid=b.dataset.mcomp||b.dataset.mmej||b.dataset.mret||b.dataset.mwa;const p=S.misPubs[pid];if(!p)return;
@@ -1358,19 +1472,21 @@ function verAntecedentes(uid){const p=S.todosPostores[uid]||{},an=(S.antecedente
   d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=$('#an_ok');b.disabled=true;try{const g=await S.db.doc('adjudicaciones/_antecedentes').get(),prev=(g.exists&&g.data()&&g.data().postores)||{};
     await S.db.doc('adjudicaciones/_antecedentes').set({postores:{...prev,[uid]:{resultado:$('#an_res').value,nota:$('#an_nota').value.trim().slice(0,200),fecha:new Date().toISOString()}}});d.close();toast('Resultado guardado.')}catch(e){b.disabled=false;toast('No se pudo guardar.')}};
   if(!d.open)d.showModal()}
-const lineaEntrega=p=>p&&p.entrega&&p.entrega.direccion?`Se lo enviamos a: ${direccionTexto(p.entrega)}. Si cambió de dirección, respóndanos antes de pagar.`:'Responda este mensaje con la dirección de entrega para coordinar el envío.';
+const lineaEntrega=p=>p&&p.entrega&&p.entrega.direccion?`Se lo enviamos a: ${direccionTexto(p.entrega).replace(/\.$/,'')}. Si cambió de dirección, respóndanos antes de pagar.`:'Responda este mensaje con la dirección de entrega para coordinar el envío.';
 /* ---------- recogidas para transportadoras ---------- */
 /* La orden vive en «adjudicaciones/<lote>» (solo el operador la lee); la lista de transportadoras en «adjudicaciones/_transportadoras» */
 function transportadora(){const T=(S.transportadoras&&S.transportadoras.lista)||[];return T[(S.transportadoras&&S.transportadoras.pred)||0]||T[0]||null}
 function direccionTexto(r){return [r.direccion,r.complemento,r.barrio?'barrio '+r.barrio:'',r.ciudad,r.departamento].filter(Boolean).join(', ')}
-async function crearRecogida(l,compradorUid,t){const pub=l.vendedor&&l.pid?((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]:null,r=pub&&pub.recogida||null,v=S.todosPostores[l.vendedor]||{},c=S.todosPostores[compradorUid]||{},tr=transportadora();
-  const monto=+((S.adjud[l.lote]||{}).monto)||+(((S.todasOfertas[compradorUid]||{}).lotes||{})[l.lote]||{}).monto||0,ce=costoEnvio(l,monto,c.ciudad||'',zonaEnvio(l,c.ciudad||'')||'nacional');
-  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:(c.entrega&&c.entrega.ciudad)||c.ciudad||'',...(c.entrega&&c.entrega.direccion?{direccion:direccionTexto(c.entrega),nombre:c.nombre||'',celular:c.celular||''}:{})},transportadora:tr?tr.nombre:'',creada:t,valor_declarado:monto,...(ce&&ce.zona?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total,paga:ce.paga}}:{})};
+async function crearRecogida(l,compradorUid,t,op={}){const pub=l.vendedor&&l.pid?((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]:null,r=pub&&pub.recogida||null,v=S.todosPostores[l.vendedor]||{},c=S.todosPostores[compradorUid]||{},tr=transportadora();
+  const monto=+op.monto||+((S.adjud[l.lote]||{}).monto)||+(((S.todasOfertas[compradorUid]||{}).lotes||{})[l.lote]||{}).monto||0,ce=costoEnvio(l,monto,c.ciudad||'',zonaEnvio(l,c.ciudad||'')||'nacional');
+  /* En un combinado el revendedor paga el envío de cada artículo, aunque el artículo valga más que el envío gratis */
+  if(ce&&op.combinado)ce.paga='comprador';
+  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:(c.entrega&&c.entrega.ciudad)||c.ciudad||'',...(c.entrega&&c.entrega.direccion?{direccion:direccionTexto(c.entrega),nombre:c.nombre||'',celular:c.celular||''}:{})},transportadora:tr?tr.nombre:'',creada:t,valor_declarado:monto,...(op.combinado?{combinado:op.combinado}:{}),...(ce&&ce.zona?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total,paga:ce.paga}}:{})};
   if(r&&tr&&/^https:\/\//.test(String(tr.api||''))){try{const res=await fetch(tr.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'orden_recogida',remitente:S.cfg.nombre||'Martillo',lote:l.lote,producto:l.titulo,recogida:r,destino:orden.destino,operador:{whatsapp:S.cfg.whatsapp||''}})});
       if(res.ok){orden.estado='enviada';orden.enviada={via:'api',fecha:new Date().toISOString()}}else orden.errorApi='HTTP '+res.status}catch(e){orden.errorApi='sin conexión con la API'}}
   await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({recogida:orden});return orden}
 function textoOrden(o){const r=o.recogida||{},n=S.cfg.nombre||'Martillo';
-  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg${r.medidas_cm?' · '+r.medidas_cm.join(' × ')+' cm':''}\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\n${o.destino&&o.destino.direccion?`Entregar a: ${o.destino.nombre} · ${o.destino.celular}\nDirección de entrega: ${o.destino.direccion}`:`Destino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.`}${o.valor_declarado?'\nValor declarado: '+money(o.valor_declarado):''}${o.cobro?(o.cobro.paga==='vendedor'?'\nEnvío: gratis para el comprador; lo asume el vendedor ('+money(o.cobro.total)+'). Sin contra entrega.':'\nEnvío cobrado al comprador: '+money(o.cobro.tarifa)+' + seguro '+money(o.cobro.seguro)+' (sin contra entrega: ya está pago).'):''}\nReferencia: ${o.lote}`}
+  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg${r.medidas_cm?' · '+r.medidas_cm.join(' × ')+' cm':''}\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\n${o.destino&&o.destino.direccion?`Entregar a: ${o.destino.nombre} · ${o.destino.celular}\nDirección de entrega: ${o.destino.direccion}`:`Destino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.`}${o.valor_declarado?'\nValor declarado: '+money(o.valor_declarado):''}${o.cobro?(o.cobro.paga==='vendedor'?'\nEnvío: gratis para el comprador; lo asume el vendedor ('+money(o.cobro.total)+'). Sin contra entrega.':'\nEnvío cobrado al comprador: '+money(o.cobro.tarifa)+' + seguro '+money(o.cobro.seguro)+' (sin contra entrega: ya está pago).'):''}\nReferencia: ${o.lote}${o.combinado?`\nParte del lote combinado ${o.combinado}: va al mismo comprador que los demás artículos.`:''}`}
 function verOrden(lote){const a=S.adjud[lote],o=a&&a.recogida;if(!o)return;const tr=transportadora(),d=$('#dlg');
   if(o.estado==='falta_direccion'){d.innerHTML=`<div class="cuerpo"><h2>Falta la dirección de recogida</h2><p style="margin:0">El lote ${esc(lote)} se publicó sin datos de recogida. Pídalos al vendedor y regístrelos en «Recogidas para transportadoras».</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal();return}
   const t=textoOrden(o),wa=tr&&tr.whatsapp?'https://wa.me/'+telCO(tr.whatsapp)+'?text='+encodeURIComponent(t):'',mail=tr&&tr.correo?'mailto:'+encodeURIComponent(tr.correo)+'?subject='+encodeURIComponent('Recogida lote '+lote)+'&body='+encodeURIComponent(t):'';

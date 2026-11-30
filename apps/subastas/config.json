@@ -36,5 +36,13 @@
     "sumaMax": 200,
     "factorVol": 5000
   },
-  "altoValorDesde": 1000000
+  "altoValorDesde": 1000000,
+  "combinado": {
+    "articulos": 10,
+    "minimoTotal": 1000000,
+    "maxBase": 300000,
+    "descuentoPct": 5,
+    "dias": 7,
+    "factorMercado": 0.65
+  }
 }
