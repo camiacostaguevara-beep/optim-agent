@@ -172,36 +172,57 @@ pre.copiable{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--f-m
 footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:13px}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
+/* Agente de custodia */
+.agente{border-color:var(--ink);background:var(--panel)}
+.agente .res{display:grid;gap:8px}
+.gr{border-left:3px solid var(--line);padding:6px 10px;background:var(--bg)}
+.gr.ok{border-color:var(--ok)}.gr.warn{border-color:var(--warn)}.gr.seal{border-color:var(--seal)}
+.gr ul{margin:6px 0 0;padding-left:18px;font-size:13px;display:grid;gap:6px}
+
+/* Dos caminos: comprar y vender */
+.caminos{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.vender{border-bottom:1px solid var(--line);background:var(--bg)}
+.vender>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;padding-block:26px}
+.vender h2{font:800 30px/1 var(--f-display);text-transform:uppercase}
+.vender ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.vender li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline}
+.vender li span{font:800 26px/1 var(--f-display);color:var(--seal);grid-row:span 2}
+.vender li b{font-weight:600}
+.vender li p{margin:0;color:var(--muted);font-size:14px;grid-column:2}
+.mis{display:grid;gap:10px;align-content:start}
+.prod{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:10px}
+.prod img,.prod .ph{width:84px;height:84px;object-fit:cover;border-radius:2px;background:var(--bg);display:block}
+.prod h4{margin:0;font:600 15px/1.3 var(--f-body)}
+.prod p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.cuadros{display:flex;gap:6px;flex-wrap:wrap}
+.cuadros img{width:72px;height:72px;object-fit:cover;border-radius:2px;border:1px solid var(--line);background:var(--bg)}
+.vervideo svg{width:12px;height:12px;fill:currentColor}
+.visor video{display:block;width:100%;max-height:75dvh;background:#000}
+.nota{font-size:13px;color:var(--muted);margin:0}
+.ia{border:1px dashed var(--line);border-radius:4px;padding:10px 12px;background:var(--bg);display:grid;gap:8px}
+.sug{font-size:13px;color:var(--warn);font-weight:500;margin:0}
+.pubs{display:grid;gap:10px}
+.pub{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;padding:12px}
+.cifras{font-size:12px;color:var(--muted);font-family:var(--f-mono);margin:4px 0 0}
+.prev{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--panel);flex-wrap:wrap}
+.logo{width:36px;height:36px;object-fit:contain;flex:none;border-radius:4px}
+input[type=color]{width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);flex:none}
+@media (max-width:760px){.vender>.wrap,.pub{grid-template-columns:minmax(0,1fr)}}
+.campo>label{font-size:13px;font-weight:500}
+/* Propiedad sin factura */
+fieldset.prop{border:1px solid var(--line);border-radius:4px;padding:12px;margin:0;display:grid;gap:10px;min-width:0}
+fieldset.prop legend{font-weight:600;padding:0 4px}
+.codigo-v{font:800 30px/1 var(--f-display);letter-spacing:.08em;color:var(--seal)}
+.verif img{width:120px;height:120px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.gr.seal{width:auto;height:auto}
+
 @media (max-width:980px){
   .lote{grid-template-columns:220px minmax(0,1fr)}
   .sobre{grid-column:1/-1;border-left:0;border-top:1px dashed var(--line);grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
   .pasos ol{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.vender{padding-block:36px 40px;border-top:1px solid var(--line);background:var(--panel)}
-.vender .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
-.vender h2{font:800 clamp(30px,4vw,44px)/1 var(--f-display);text-transform:uppercase}
-.vender h3{font:600 16px var(--f-body);margin:22px 0 8px}
-.vender p{margin:8px 0 0;max-width:62ch}
-.vender ol.vpasos{margin:0;padding-left:20px;display:grid;gap:6px;max-width:62ch}
-.vender ul{margin:0;padding-left:18px;display:grid;gap:4px;max-width:66ch;font-size:14px}
-.vender li::marker{color:var(--seal)}
-.vender table{border-collapse:collapse;font-size:14px;min-width:280px}
-.vender td,.vender th{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left}
-.vender td.n,.vender th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.vender .nota{font-size:13px;color:var(--muted)}
-.sim{border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:18px;display:grid;gap:12px;position:sticky;top:84px}
-.sim h3{margin:0}
-.sim .monto input{font-size:28px}
-.sim dl{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 14px;align-items:baseline}
-.sim dt{color:var(--muted);font-size:13px}
-.sim dd{margin:0;text-align:right;font:600 18px var(--f-mono);font-variant-numeric:tabular-nums}
-.sim dd.grande{font:800 30px/1 var(--f-display);color:var(--seal)}
-.sol{border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--bg);display:grid;gap:8px;min-width:0}
-.sol .fotos-mini{display:flex;gap:6px;flex-wrap:wrap}
-.sol .fotos-mini img{width:72px;height:72px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:var(--panel)}
 @media (max-width:760px){
-  .hero .wrap,.cond .wrap,.bloques,.vender .wrap{grid-template-columns:minmax(0,1fr)}
-  .sim{position:static}
+  .hero .wrap,.cond .wrap,.bloques{grid-template-columns:minmax(0,1fr)}
   .hero{padding-block:28px 20px}
   .lote{grid-template-columns:minmax(0,1fr)}
   .fotos{border-right:0;border-bottom:1px solid var(--line)}
@@ -217,14 +238,15 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#lotes" aria-label="Inicio">
-      <svg class="seal" viewBox="0 0 40 40" aria-hidden="true"><path id="sello"/><text x="20" y="25.5" text-anchor="middle">M</text></svg>
+      <svg class="seal" id="sello_svg" viewBox="0 0 40 40" aria-hidden="true"><path id="sello"/><text x="20" y="25.5" text-anchor="middle">M</text></svg><img class="logo" id="logo" alt="" hidden>
       <span><b id="marca">Martillo</b><small id="lema">Remates de objetos no reclamados</small></span>
     </a>
     <nav class="menu" aria-label="Secciones">
       <a href="#lotes">Lotes</a>
-      <a href="#como">Cómo participar</a>
-      <a href="#condiciones">Condiciones</a>
       <a href="#vender">Vender</a>
+      <a href="#como">Cómo comprar</a>
+      <a href="#condiciones">Condiciones</a>
+      <a href="#reclamar">¿Es suyo?</a>
       <a href="#panel" id="ir_panel" hidden>Panel del operador</a>
     </nav>
     <button class="cuenta" id="cuenta" type="button">Inscribirme</button>
@@ -235,22 +257,22 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div class="wrap">
     <div>
       <p class="eyebrow" id="eyebrow">Subasta en sobre cerrado</p>
-      <h1>Objetos que nadie reclamó, <em>al mejor postor</em></h1>
-      <p class="lead">Cada lote viene de un envío que cumplió el plazo legal sin que su dueño apareciera. Lo revisamos, lo fotografiamos fuera de su caja y le ponemos un precio base. Usted ofrece en sobre cerrado y la oferta más alta se lo lleva.</p>
-      <p style="margin:14px 0 0"><a class="btn alt sm" href="#vender">¿Tiene algo que no ha podido vender? Rematémoslo</a></p>
+      <h1 id="h_titulo"><span id="h_t1">Compre o venda,</span> <em id="h_t2">al mejor postor</em></h1>
+      <p class="lead" id="h_lead">Ofrezca en sobre cerrado por objetos no reclamados de empresas de mensajería y por productos nuevos o usados que venden personas de toda Colombia. ¿Tiene algo para vender? Grabe un video corto del producto: la página arma el anuncio y el operador lo revisa antes de publicarlo.</p>
+      <div class="caminos"><a class="btn" href="#lotes">Comprar: ver lotes</a><button class="btn alt" type="button" id="v_abrir_hero">Vender un producto</button></div>
       <div class="demo" id="aviso_demo" hidden>Está viendo lotes de ejemplo. El operador publica los lotes reales importando el catálogo que exporta Custodia.</div>
     </div>
     <dl class="cartel" aria-label="Resumen de la subasta">
       <div><dt>Lotes</dt><dd id="c_lotes">–</dd></div>
       <div><dt>Cierre</dt><dd id="c_cierre">–<small id="c_cierre_fecha"></small></dd></div>
-      <div><dt>Sedes</dt><dd id="c_sedes">–</dd></div>
+      <div><dt>Ciudades</dt><dd id="c_sedes">–</dd></div>
     </dl>
   </div>
 </section>
 
 <section class="pasos" id="como" aria-labelledby="como_t">
   <div class="wrap">
-    <h2 id="como_t" class="eyebrow" style="padding-top:16px">Cómo participar</h2>
+    <h2 id="como_t" class="eyebrow" style="padding-top:16px">Cómo comprar</h2>
     <ol>
       <li><span>1</span><b>Inscríbase</b><p>Nombre, documento y un celular. Sus datos solo los ve el operador.</p></li>
       <li><span>2</span><b>Espere la aprobación</b><p>El operador verifica su identidad y le habilita para ofertar.</p></li>
@@ -260,11 +282,31 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   </div>
 </section>
 
+<section class="vender" id="vender" aria-labelledby="vender_t">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Para cualquier persona en Colombia</p>
+      <h2 id="vender_t" style="margin-top:6px">Venda un producto con un video</h2>
+      <ol>
+        <li><span>1</span><b>Inscríbase</b><p>Los mismos datos que para ofertar: nombre, documento, celular y ciudad.</p></li>
+        <li><span>2</span><b>Grabe un video corto o tome fotos</b><p>Un video de 15 a 60 segundos o de 1 a 5 fotos, mostrando el producto por todos los lados y sus defectos. La IA llena el anuncio con lo que ve.</p></li>
+        <li><span>·</span><b>¿No tiene factura? No importa</b><p>Casi nada de segunda mano la tiene. Le damos un código: escríbalo en un papel, póngalo junto al producto y tome una foto. Esa foto solo la ve el operador y demuestra que el producto está en sus manos.</p></li>
+        <li><span>3</span><b>Revise y envíe</b><p>Corrija lo que haga falta y ponga su precio base. El operador lo revisa antes de publicarlo.</p></li>
+        <li><span>4</span><b>Se vende al mejor postor</b><p id="paso_v4">El operador coordina el pago y la entrega. Usted recibe el valor de venta menos la comisión del 10 %.</p></li>
+      </ol>
+      <div class="caminos"><button class="btn" type="button" id="v_abrir">Vender un producto</button></div>
+      <p class="nota" style="margin-top:10px">No muestre en el video su cara, su dirección ni documentos: el video se publica con el lote. Si la página no le deja subir el producto (por ejemplo, si entró con un enlace de solo lectura), el botón le arma un mensaje para enviar el video por WhatsApp al operador.</p>
+    </div>
+    <div class="mis" id="mis_pubs" aria-live="polite"><div class="vacio">Cuando envíe un producto, aquí verá si está en revisión, publicado, rechazado o vendido, cuántas ofertas lleva y cuánto falta para el cierre.</div></div>
+  </div>
+</section>
+
 <main id="lotes" class="wrap">
   <div class="filtros">
     <h2>Lotes</h2>
     <input id="f_q" type="search" placeholder="Buscar por objeto, marca o número de lote" aria-label="Buscar lotes">
-    <select id="f_sede" aria-label="Sede"><option value="">Todas las sedes</option></select>
+    <select id="f_origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="rezago">Rezago de mensajería</option><option value="particular">Vendedores particulares</option></select>
+    <select id="f_sede" aria-label="Ciudad o sede"><option value="">Todas las ciudades y sedes</option></select>
     <select id="f_estado" aria-label="Estado del objeto"><option value="">Cualquier estado</option></select>
     <select id="f_orden" aria-label="Orden">
       <option value="lote">Por número de lote</option>
@@ -275,72 +317,41 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div id="lista" aria-live="polite"><div class="vacio">Cargando lotes…</div></div>
 </main>
 
-<section class="vender" id="vender" aria-labelledby="vender_t">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Para dueños de artículos nuevos o usados</p>
-      <h2 id="vender_t">Vender con Martillo</h2>
-      <p>Si tiene algo que no ha logrado vender, lo rematamos en sobre cerrado. Le sugerimos un precio base con lo que se paga en el mercado, le mostramos cuánto recibiría y, si no se vende, no paga nada.</p>
-      <p><span class="pill warn">En preparación</span> Por ahora recibimos solicitudes para revisarlas; todavía no recibimos artículos. Las tarifas y condiciones de esta sección están en revisión legal y pueden cambiar.</p>
-      <h3>Cómo funciona</h3>
-      <ol class="vpasos">
-        <li><b>Cuéntenos qué es.</b> Fotos claras, el estado real y el precio al que se venden otros iguales.</li>
-        <li><b>Vea el precio y su ganancia.</b> Le sugerimos un precio base y le mostramos cuánto recibiría. Usted decide la base.</li>
-        <li><b>Lo revisamos.</b> Si aceptamos la solicitud, recibimos el artículo en una sede o lo recogemos con la transportadora, lo inspeccionamos en video y lo fotografiamos.</li>
-        <li><b>Se remata.</b> Si se vende, le pagamos después del plazo legal en que el comprador puede retractarse. Si no, puede bajar la base o retirarlo.</li>
-      </ol>
-      <h3>Tarifas</h3>
-      <div class="tabla"><table><thead><tr><th>Concepto</th><th class="n">Tarifa</th></tr></thead><tbody id="v_tarifas"></tbody></table></div>
-      <p class="nota" id="v_ejemplo"></p>
-      <h3>No recibimos</h3>
-      <ul>
-        <li>Armas, municiones, explosivos y armas traumáticas.</li>
-        <li>Medicamentos, suplementos, alimentos, cosméticos, alcohol y tabaco.</li>
-        <li>Animales y productos de fauna o flora silvestre.</li>
-        <li>Falsificaciones o réplicas.</li>
-        <li>Celulares con IMEI reportado o sin registrar.</li>
-        <li>Documentos, dinero, títulos valores y vehículos.</li>
-        <li>Artículos de los que no pueda demostrar que son suyos.</li>
-      </ul>
-      <h3>Lo que usted declara</h3>
-      <ul>
-        <li>Que el artículo es suyo y de origen lícito, y que tiene el soporte cuando aplique (factura o similar).</li>
-        <li>Que describe todos sus defectos. Las fotos y la descripción son las que verá el comprador.</li>
-      </ul>
-      <p class="nota">Garantía: un artículo usado solo se vende sin garantía si el comprador lo acepta de forma expresa; uno nuevo tiene la garantía legal. El comprador puede tener derecho de retracto de 5 días hábiles. Sus datos se tratan conforme a la Ley 1581 de 2012. Estas condiciones las está revisando un abogado.</p>
-      <div id="v_mias"></div>
-    </div>
-    <form class="sim" id="v_sim" novalidate aria-labelledby="sim_t">
-      <h3 id="sim_t">¿Cuánto recibiría?</h3>
-      <label class="campo">Estado del artículo<select id="v_estado">
-        <option value="sellado">Nuevo, en su caja sellada</option>
-        <option value="como_nuevo">Como nuevo</option>
-        <option value="bueno" selected>Bueno: uso normal</option>
-        <option value="usado">Usado con señales</option>
-        <option value="repuesto">Para repuesto o reparar</option>
-      </select></label>
-      <label class="campo"><span id="v_ref_t">Precio de otros usados iguales (por ejemplo, en MercadoLibre)</span><div class="monto"><span>$</span><input id="v_ref" inputmode="numeric" autocomplete="off" placeholder="600.000"></div></label>
-      <dl id="v_res" aria-live="polite"></dl>
-      <p class="nota" id="v_nota" style="margin:0">El rango es una estimación a partir del precio que usted escribe: no es una promesa de venta.</p>
-      <button class="btn" type="button" id="v_enviar">Enviar solicitud</button>
-    </form>
-  </div>
-</section>
-
 <section class="cond" id="condiciones">
   <div class="wrap">
     <div>
       <h2>Condiciones</h2>
-      <p class="eyebrow" style="margin-top:10px">Léalas antes de ofertar</p>
+      <p class="eyebrow" style="margin-top:10px">Léalas antes de ofertar o vender</p>
     </div>
     <ul id="lista_cond">
-      <li>Los objetos provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">Martillo</span> para su venta.</li>
+      <li>Los lotes marcados «Rezago de mensajería» provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">Martillo</span> para su venta.</li>
       <li>Se venden en el estado en que se encuentran, con las fotos y la descripción publicadas. No tienen garantía de fabricante ni accesorios que no aparezcan en las fotos.</li>
       <li>La oferta es en sobre cerrado: nadie más ve su valor. Debe ser igual o mayor al precio base y puede subirla antes del cierre, nunca bajarla.</li>
       <li>Toda oferta es vinculante. Si gana y no paga en el plazo, el lote pasa a la segunda oferta más alta y su inscripción puede quedar suspendida.</li>
       <li id="cond_pago">Tiene 48 horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.</li>
       <li>Sus datos personales se usan solo para esta subasta, conforme a la Ley 1581 de 2012. Puede pedir que se borren escribiendo a <span class="mono" id="cond_correo">subastas@example.com</span>.</li>
+      <li><b>Vendedores particulares.</b> Cualquier persona mayor de edad en Colombia puede vender un producto nuevo o usado. Una persona del operador revisa cada publicación antes de que salga en la página y puede rechazarla si no cumple estas condiciones.</li>
+      <li id="cond_comision">Comisión: el operador cobra el 10 % del precio de venta a los vendedores particulares. Si el producto no se vende, no se cobra nada.</li>
+      <li>El operador coordina el pago y la entrega: el comprador le paga al operador y el vendedor recibe el valor de venta menos la comisión cuando el comprador ha pagado y recibido el producto.</li>
+      <li><b>Prohibido vender:</b> armas, municiones y explosivos (también réplicas y armas blancas); drogas y sustancias psicoactivas; medicamentos; licor sin estampilla o adulterado; animales vivos y productos de fauna silvestre; documentos de identidad, placas y títulos; productos falsificados y objetos robados o de origen dudoso.</li>
+      <li><b>Sin factura.</b> No exigimos factura para productos usados o regalados. Basta con una de estas dos pruebas, que solo ve el operador: la foto de la factura o soporte de compra, o una foto del producto junto a un papel con el código que le da la página escrito a mano. En celulares y computadores también pedimos el IMEI o el número de serie, y el operador revisa el IMEI en la consulta oficial antes de publicarlo.</li>
+      <li>El vendedor responde por lo que declara: que es el dueño, que el producto no es robado ni prohibido y que describió sus defectos. Si la declaración es falsa, el lote se retira, la inscripción se puede cancelar y, si hay un posible delito, se informa a las autoridades.</li>
+      <li>Datos del vendedor (Ley 1581 de 2012): su nombre, documento y celular solo los ve el operador. El público ve el producto, sus fotos y video, y la ciudad.</li>
     </ul>
+  </div>
+</section>
+
+<section class="cond" id="reclamar" aria-labelledby="reclamar_t">
+  <div class="wrap">
+    <div>
+      <h2 id="reclamar_t">¿Es suyo?</h2>
+      <p class="eyebrow" style="margin-top:10px">El dueño siempre tiene prioridad</p>
+    </div>
+    <div style="display:grid;gap:12px;max-width:70ch">
+      <p style="margin:0">Si reconoce un objeto que usted envió o que le enviaron, descríbalo con sus palabras: qué es, color, marca, fecha y ciudad del envío, y algún detalle que solo el dueño sabría. Nuestro agente lo compara con los lotes y el operador le escribe por WhatsApp para verificar. No le mostramos datos de otros envíos.</p>
+      <div><button class="btn" id="rc_abrir" type="button">Reclamar un objeto</button></div>
+      <p class="sub" id="rc_mio" style="margin:0;color:var(--muted)"></p>
+    </div>
   </div>
 </section>
 
@@ -349,6 +360,28 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <p class="eyebrow">Solo lo ve el operador</p>
     <h2 id="panel_t">Panel del operador</h2>
     <div class="bloques">
+      <div class="bloque ancho agente" id="agente">
+        <div class="fila"><h3 style="margin-right:auto">Agente de custodia</h3><span class="pill mute" id="ag_ia">IA: conectando…</span></div>
+        <p>Revisa cada lote (plazo legal en los de rezago; foto, precio base y estado en todos), separa los rotos para reciclaje, compara los reclamos de dueños con los lotes y redacta los mensajes de WhatsApp. Nada se quita, adjudica ni entrega sin que usted lo confirme.</p>
+        <div class="fila">
+          <button class="btn sm" id="ag_revisar" type="button">Revisar lotes</button>
+          <button class="btn alt sm" id="ag_catalogo" type="button">Mensaje de catálogo</button>
+          <button class="btn alt sm" id="ag_reciclaje" type="button" hidden>Descargar lista de reciclaje</button>
+        </div>
+        <p class="mono" id="ag_estado" style="margin:0"></p>
+        <div class="res" id="ag_res"></div>
+      </div>
+      <div class="bloque ancho" id="pub_bloque">
+        <div class="fila"><h3 style="margin-right:auto">Publicaciones de vendedores</h3><span id="pub_cuenta" class="pill mute"></span></div>
+        <p>Productos que suben personas particulares. El agente los pre-revisa (artículos prohibidos, que la descripción coincida con el video, calidad de las fotos) y les da un puntaje. Usted aprueba o rechaza: nada se publica sin su aprobación.</p>
+        <div class="fila"><select id="pub_filtro" aria-label="Mostrar" style="width:auto"><option value="revision">En revisión</option><option value="aprobado">Publicadas</option><option value="rechazado">Rechazadas</option><option value="vendido">Vendidas</option><option value="">Todas</option></select><button class="btn sm" id="pub_todas" type="button">Pre-revisar las pendientes</button><span class="mono" id="pub_estado"></span></div>
+        <div class="pubs" id="pub_lista"><p>Todavía no hay publicaciones.</p></div>
+      </div>
+      <div class="bloque ancho">
+        <div class="fila"><h3 style="margin-right:auto">Reclamos de dueños</h3><span id="rc_cuenta" class="pill mute"></span></div>
+        <p>Personas que dicen ser dueñas de un objeto. El agente le muestra las 3 coincidencias más probables con su puntaje. Al cliente nunca se le dice qué lote coincide: se le pide una prueba.</p>
+        <div id="rc_lista"><p>Todavía no hay reclamos.</p></div>
+      </div>
       <div class="bloque">
         <h3>Publicar lotes</h3>
         <p>En Custodia → Subastas toque «Publicar en la página». Luego pegue aquí (Ctrl+V, o mantenga presionado y toque Pegar): los lotes quedan publicados con sus fotos. Un lote sin foto no se publica.</p>
@@ -364,11 +397,6 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <p id="cfg_estado"></p>
       </div>
       <div class="bloque ancho">
-        <div class="fila"><h3 style="margin-right:auto">Solicitudes de venta</h3><span id="sol_cuenta" class="pill mute"></span></div>
-        <p>Artículos que ofrecen los clientes desde «Vender con Martillo». Acéptela para coordinar la recepción en Custodia (registro con video y apertura con autorización del remitente) o recházela con un motivo. Todavía no se publican como lotes: falta el contrato de consignación.</p>
-        <div id="sol_lista" class="bloques" style="margin-top:0"></div>
-      </div>
-      <div class="bloque ancho">
         <div class="fila"><h3 style="margin-right:auto">Inscripciones</h3><span id="ins_cuenta" class="pill mute"></span></div>
         <div class="tabla"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Contacto</th><th>Ciudad</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody id="ins_tabla"></tbody></table></div>
       </div>
@@ -378,6 +406,28 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <div id="of_lista"></div>
         <p id="of_nota" class="mono" style="font-size:12px;color:var(--muted)" hidden>Se adjudica después del cierre. No se pueden adjudicar ofertas de postores sin aprobar, por debajo de la base ni con hora posterior al cierre. La hora la registra el equipo del postor: si una oferta le parece sospechosa, confírmela con él antes de adjudicar.</p>
       </div>
+      <div class="bloque ancho" id="dis_bloque">
+        <div class="fila"><h3 style="margin-right:auto">Diseño de la página</h3><span id="dis_pill" class="pill mute">Diseño original</span></div>
+        <p>Los cambios se ven en vivo en toda la página mientras escribe, solo en su pantalla. Toque Guardar para que los vean todos los visitantes, o Descartar para volver a lo guardado.</p>
+        <div class="campos">
+          <label class="campo">Nombre<input id="d_nombre" type="text" maxlength="40"></label>
+          <label class="campo">Lema<input id="d_lema" type="text" maxlength="80"></label>
+          <div class="campo"><label for="d_hex">Color de acento</label><div class="fila"><input id="d_color" type="color" value="#8c1d2a" aria-label="Elegir color"><input id="d_hex" type="text" maxlength="7" style="flex:1;width:auto"></div></div>
+          <label class="campo">Modo<select id="d_modo"><option value="auto">Automático (según el equipo)</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></label>
+          <label class="campo">Logo (PNG, JPG, WEBP o SVG, máx. 2 MB)<input id="d_logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          <div class="campo" style="align-self:end"><button class="btn alt sm" id="d_sinlogo" type="button">Quitar logo</button></div>
+          <label class="campo">Texto pequeño de portada<input id="d_eyebrow" type="text" maxlength="80"></label>
+          <label class="campo">Comisión a vendedores (%)<input id="d_comision" type="number" min="0" max="50" step="0.5"></label>
+          <label class="campo">Título de portada<input id="d_t1" type="text" maxlength="60"></label>
+          <label class="campo">Parte resaltada del título<input id="d_t2" type="text" maxlength="40"></label>
+          <label class="campo full">Texto de portada<textarea id="d_lead" rows="3" maxlength="400"></textarea></label>
+          <label class="campo">Enlace público de la página (https)<input id="d_url" type="text" placeholder="https://claude.ai/artifact/…"></label>
+          <label class="campo">WhatsApp del operador<input id="d_wa" type="tel" placeholder="3001234567"></label>
+        </div>
+        <div class="prev" aria-label="Vista previa"><img class="logo" id="d_prev_logo" alt="" hidden><b id="d_prev_nombre" style="font:800 24px var(--f-display);text-transform:uppercase"></b><span id="d_prev_lema" style="color:var(--muted);margin-right:auto"></span><span class="pill seal">En subasta</span><span class="btn sm">Ofertar</span></div>
+        <p class="error" id="d_aviso" hidden></p>
+        <div class="fila"><button class="btn" id="d_guardar" type="button">Guardar diseño</button><button class="btn alt" id="d_descartar" type="button">Descartar cambios</button><span id="d_estado" class="mono"></span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -385,11 +435,12 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <footer>
   <div class="wrap">
     <span id="pie_op">Martillo Remates</span>
-    <span>Subasta de objetos en rezago · Ley 1369 de 2009 · Datos personales: Ley 1581 de 2012</span>
+    <span>Rezago de mensajería (Ley 1369 de 2009) y vendedores particulares · Datos personales: Ley 1581 de 2012</span>
   </div>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dlg_t"></dialog>
+<dialog id="dlg2" aria-label="Mejorar anuncio"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -401,6 +452,8 @@ const money=n=>'$'+Math.round(+n||0).toLocaleString('es-CO');
 const fecha=d=>{try{return new Date(d).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
 const fotoOk=u=>{u=String(u||'');return /^https:\/\//.test(u)||/^\/_blob\/[\w.~%-]+$/.test(u)&&!u.includes('..')||/^[\w./-]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes('..')&&!u.startsWith('/')};
 const idSeguro=s=>String(s||'').replace(/[^A-Za-z0-9_-]/g,'-').slice(0,120);
+const videoOk=u=>{u=String(u||'');return /^https:\/\//.test(u)||/^\/_blob\/[\w.~%-]+$/.test(u)};
+const cuadroOk=u=>fotoOk(u)||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(u||''));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600)}
 async function sha(s){const u=new TextEncoder().encode(String(s));if(window.crypto&&crypto.subtle){try{const b=await crypto.subtle.digest('SHA-256',u);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}}return sha256js(u)}
@@ -417,13 +470,13 @@ function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;
 (()=>{let d='';const n=18;for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,r=17+1.6*Math.sin(a*n);d+=(i?'L':'M')+(20+r*Math.cos(a)).toFixed(2)+' '+(20+r*Math.sin(a)).toFixed(2)}$('#sello').setAttribute('d',d+'Z')})();
 
 /* ---------- estado ---------- */
-const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],
-    comisionTramos:[[1000000,12],[5000000,10],[0,7]],comisionMinima:10000,ivaPct:19},
+const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10},
   ejemplo:[],ejemploFlag:false,lotesDb:null,subasta:{},resultados:{},
   modo:'manual',db:null,user:null,uid:null,admin:false,puedeEscribir:true,
   postor:null,aprobacion:null,mias:{},
   todosPostores:{},todasAprob:{},todasOfertas:{},adjud:{},ganados:{},assetsP:null,downloads:null,
-  misSolicitudes:null,todasSolicitudes:{}};
+  reclamos:{},agRec:{},miReclamo:null,sample:null,agUltimo:null,
+  misPubs:{},misPubsListas:false,misDec:null,todasPubs:{},todasDec:{},agPubs:{},ofertasListas:false,diseno:null,disenoGuardado:null,disenoBorrador:null,temaForzado:false};
 
 /* Todos los lotes (panel) y los que se muestran al público: solo con foto */
 const todosLotes=()=>S.lotesDb&&S.lotesDb.length?S.lotesDb:S.ejemplo;
@@ -433,19 +486,23 @@ const cierreDe=l=>l.cierre||S.subasta.cierre||S.cfg.cierre||'';
 const abierto=l=>{const c=cierreDe(l);return !S.resultados[l.lote]&&(!c||new Date(c)>Date.now())};
 const incr=()=>Math.max(0,+S.cfg.incrementoPct||0);
 function minimo(l){const prev=(S.mias[l.lote]||{}).monto||0;const base=+l.precio_base||0;if(!prev)return base;return Math.max(base,Math.ceil(prev*(1+incr()/100)/1000)*1000)}
-function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:''}}
+function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:'',fecha_ingreso:fechaOk(x.fecha_ingreso),fecha_vencimiento_legal:fechaOk(x.fecha_vencimiento_legal),peso_real_kg:Math.max(0,+x.peso_real_kg||0),origen:x.origen==='particular'?'particular':'rezago',vendedor:String(x.vendedor||'').slice(0,120),pid:String(x.pid||'').slice(0,40),ciudad:String(x.ciudad||'').slice(0,60),categoria:String(x.categoria||'').slice(0,60),video:videoOk(x.video)?String(x.video):''}}
+function fechaOk(v){return v&&!isNaN(new Date(v))?String(v).slice(0,30):''}
 
 /* ---------- textos de marca ---------- */
 function aplicarMarca(){const c=S.cfg;$('#marca').textContent=c.nombre||'Martillo';$('#lema').textContent=c.lema||'';document.querySelectorAll('.op').forEach(e=>e.textContent=c.nombre||'Martillo');
   $('#pie_op').textContent=(c.operador||c.nombre||'Martillo')+(c.nit?' · NIT '+c.nit:'')+(c.correo?' · '+c.correo:'');
   if(c.correo)$('#cond_correo').textContent=c.correo;
   const h=+c.plazoPagoHoras||48;$('#paso4').textContent=`Si gana, tiene ${h} horas para pagar y recoger el objeto en la sede indicada.`;$('#cond_pago').textContent=`Tiene ${h} horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.`;
-  $('#eyebrow').textContent=S.modo==='db'?'Subasta en sobre cerrado · inscripción con aprobación':'Subasta en sobre cerrado'}
+  $('#eyebrow').textContent=(S.diseno&&S.diseno.eyebrow)||(S.modo==='db'?'Subasta en sobre cerrado · rezago de mensajería y vendedores particulares':'Subasta en sobre cerrado · rezago y vendedores particulares');
+  const pc=comision();$('#paso_v4').textContent=`El operador coordina el pago y la entrega. Usted recibe el valor de venta menos la comisión del ${pc} %.`;$('#cond_comision').textContent=`Comisión: el operador cobra el ${pc} % del precio de venta a los vendedores particulares. Si el producto no se vende, no se cobra nada.`}
+const comision=()=>{const n=+S.cfg.comisionPct;return Number.isFinite(n)&&n>=0&&n<=50?n:10};
+const neto=m=>Math.round((+m||0)*(1-comision()/100));
 
 /* ---------- render de lotes ---------- */
-function filtros(){const L=lotes();const sedes=[...new Set(L.map(l=>l.sede).filter(Boolean))].sort(),est=[...new Set(L.map(l=>l.estado).filter(Boolean))].sort();
+function filtros(){const L=lotes();const sedes=[...new Set(L.map(l=>l.sede||l.ciudad).filter(Boolean))].sort(),est=[...new Set(L.map(l=>l.estado).filter(Boolean))].sort();
   const fill=(sel,vals,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+vals.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
-  fill($('#f_sede'),sedes,'Todas las sedes');fill($('#f_estado'),est,'Cualquier estado');
+  fill($('#f_sede'),sedes,'Todas las ciudades y sedes');fill($('#f_estado'),est,'Cualquier estado');
   $('#c_lotes').textContent=L.filter(abierto).length;
   $('#c_sedes').textContent=sedes.length||'–';
   const c=S.subasta.cierre||S.cfg.cierre;const r=c&&restante(c);
@@ -461,23 +518,28 @@ function sobre(l){const mia=S.mias[l.lote],res=S.resultados[l.lote],ab=abierto(l
   const btn=res?'':ab?`<button class="btn" type="button" data-ofertar="${esc(l.lote)}">${mia?'Subir mi oferta':'Ofertar'}</button>`:'';
   return `<aside class="sobre"><dl class="base" style="margin:0"><dt>Precio base</dt><dd>${money(l.precio_base)}</dd></dl>${estado}${tuya}${btn}</aside>`}
 
-function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);
+function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);const part=l.origen==='particular';
+  const vid=l.video?`<button class="btn alt sm vervideo" type="button" data-video="${esc(l.lote)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Ver video del producto</button>`:'';
+  const og=part?`<span class="pill ok">Vendedor particular${l.ciudad?' · '+esc(l.ciudad):''}</span>`:'<span class="pill mute">Rezago de mensajería</span>';
   const fotos=f.length?`<button class="grande" type="button" data-ver="${esc(l.lote)}" data-i="0" aria-label="Ampliar foto de ${esc(l.titulo)}"><img src="${esc(f[0])}" alt="${esc(l.titulo)}" loading="lazy"></button>${f.length>1?`<div class="mini">${f.map((u,i)=>`<button type="button" data-mini="${esc(l.lote)}" data-i="${i}" aria-current="${i===0}" aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`
     :`<div class="sinfoto"><div><b>${esc(l.lote)}</b>Foto en preparación</div></div>`;
-  const ficha=[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  return `<article class="lote" id="${id}"><div class="fotos">${fotos}</div><div class="texto"><span class="num">${esc(l.lote)}</span><h3>${esc(l.titulo)}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}</article>`}
+  const ficha=(part?[['Estado',l.estado],['Categoría',l.categoria],['Marca',l.marca],['Color',l.color],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]]).filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  return `<article class="lote" id="${id}"><div class="fotos">${fotos}${vid}</div><div class="texto"><div class="fila"><span class="num">${esc(l.lote)}</span>${og}</div><h3>${esc(l.titulo)}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}</article>`}
 
-function render(){filtros();const q=$('#f_q').value.trim().toLowerCase(),sd=$('#f_sede').value,es=$('#f_estado').value,ord=$('#f_orden').value;
-  let L=lotes().filter(l=>(!sd||l.sede===sd)&&(!es||l.estado===es)&&(!q||[l.lote,l.titulo,l.descripcion,l.marca,l.color].join(' ').toLowerCase().includes(q)));
+function render(){filtros();const q=$('#f_q').value.trim().toLowerCase(),sd=$('#f_sede').value,es=$('#f_estado').value,ord=$('#f_orden').value,og=$('#f_origen').value;
+  let L=lotes().filter(l=>(!sd||(l.sede||l.ciudad)===sd)&&(!es||l.estado===es)&&(!og||l.origen===og)&&(!q||[l.lote,l.titulo,l.descripcion,l.marca,l.color,l.categoria,l.ciudad].join(' ').toLowerCase().includes(q)));
   L=L.slice().sort((a,b)=>ord==='precio_asc'?a.precio_base-b.precio_base:ord==='precio_desc'?b.precio_base-a.precio_base:(!a.fotos.length-!b.fotos.length)||a.lote.localeCompare(b.lote));
   L.sort((a,b)=>abierto(b)-abierto(a));
   $('#lista').innerHTML=L.length?L.map(tarjeta).join(''):`<div class="vacio">${lotes().length?'Ningún lote coincide con la búsqueda.':'Todavía no hay lotes publicados. Vuelva pronto.'}</div>`;
-  cuenta();if(S.admin)renderPanel();marcarHash(false)}
+  cuenta();pintarMisPubs();if(S.admin)renderPanel();marcarHash(false)}
 
 /* ---------- foto: miniaturas y visor ---------- */
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mini]');if(m){const art=m.closest('.lote'),l=lotes().find(x=>x.lote===m.dataset.mini);if(!l)return;const i=+m.dataset.i;const g=art.querySelector('.grande');g.dataset.i=i;g.querySelector('img').src=l.fotos[i];art.querySelectorAll('[data-mini]').forEach(b=>b.setAttribute('aria-current',b===m));return}
   const v=e.target.closest('[data-ver]');if(v){const l=lotes().find(x=>x.lote===v.dataset.ver);if(!l)return;visor(l,+v.dataset.i||0);return}
-  const o=e.target.closest('[data-ofertar]');if(o){ofertar(o.dataset.ofertar);return}});
+  const o=e.target.closest('[data-ofertar]');if(o){ofertar(o.dataset.ofertar);return}
+  const vv=e.target.closest('[data-video]');if(vv){const l=lotes().find(x=>x.lote===vv.dataset.video);if(l&&videoOk(l.video))verVideo(l.lote+' · '+l.titulo,l.video);return}});
+function verVideo(titulo,url){const d=$('#dlg');d.innerHTML=`<div class="cuerpo visor"><div class="fila"><span class="num" style="margin-right:auto">${esc(titulo)}</span><button class="btn alt sm" type="button" data-cerrar>Cerrar</button></div><video controls playsinline preload="metadata" src="${esc(url)}"></video><p class="nota">Si el video no carga, pida al operador que se lo envíe por WhatsApp.</p></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();d.addEventListener('close',()=>{const v=d.querySelector('video');if(v)v.pause()},{once:true});if(!d.open)d.showModal()}
 function visor(l,i){const d=$('#dlg');d.innerHTML=`<div class="cuerpo visor"><div class="fila"><span class="num" style="margin-right:auto">${esc(l.lote)}</span><button class="btn alt sm" type="button" data-cerrar>Cerrar</button></div><img src="${esc(l.fotos[i])}" alt="${esc(l.titulo)}">${l.fotos.length>1?`<div class="fila">${l.fotos.map((u,k)=>`<button class="btn ${k===i?'':'alt'} sm" type="button" data-vk="${k}">Foto ${k+1}</button>`).join('')}</div>`:''}</div>`;
   d.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>visor(l,+b.dataset.vk));d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal()}
 
@@ -498,7 +560,7 @@ function miCuenta(){const d=$('#dlg'),e=estadoPostor(),p=S.modo==='db'?S.postor:
 
 function inscripcion(siguiente){const d=$('#dlg');const prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ls.get('martillo_borrador')||{};
   if(S.modo==='db'&&!S.puedeEscribir){d.innerHTML=`<div class="cuerpo"><h2>Inscripción</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para inscribirse y ofertar.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
-  d.innerHTML=`<form id="f_ins" novalidate><h2>Inscripción</h2><p class="sub">Solo el operador ve estos datos. Los usamos para verificar su identidad y contactarle si gana.</p>
+  d.innerHTML=`<form id="f_ins" novalidate><h2>Inscripción</h2><p class="sub">Solo el operador ve estos datos. Los usamos para verificar su identidad y contactarle si gana o si vende un producto.</p>
   <div class="campos">
    <label class="campo full">Nombre completo<input id="i_nombre" type="text" autocomplete="name" required value="${esc(prev.nombre||'')}"></label>
    <label class="campo">Tipo de documento<select id="i_tipo">${['CC','CE','NIT','Pasaporte'].map(t=>`<option${prev.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
@@ -522,7 +584,7 @@ function inscripcion(siguiente){const d=$('#dlg');const prev=(S.modo==='db'?S.po
       if(S.modo==='db'){await S.db.doc('postores/'+S.uid).set(x);S.postor=x}
       else{if(S.modo==='api')await api({tipo:'inscripcion',postor:x});ls.set('martillo_postor',x)}
       ls.set('martillo_borrador',null);d.close();cuenta();
-      if(S.modo==='db')toast('Inscripción enviada. Le avisamos aquí cuando quede habilitado.');
+      if(S.modo==='db'){toast('Inscripción enviada. Le avisamos aquí cuando quede habilitado.');if(siguiente&&siguiente.continuar)setTimeout(siguiente,200)}
       else if((S.cfg.codigosSha256||[]).length){pedirCodigo(siguiente)}
       else{toast('Inscripción guardada.');if(siguiente)siguiente()}
     }catch(e){b.disabled=false;b.textContent='Enviar inscripción';falla(e&&e.code==='invalid_argument'?'Su acceso no permite inscribirse. Pida acceso de participante al operador.':'No se pudo enviar. Revise su conexión e intente de nuevo.')}};
@@ -599,9 +661,9 @@ function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
     const cerrada=!!(fin&&new Date(fin)<=Date.now());
     const os=(porLote[c]||[]).filter(o=>Number.isFinite(+o.monto)&&+o.monto>0).map(o=>{const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado',tarde=!!(fin&&o.t&&new Date(o.t)>new Date(fin)),bajo=+o.monto<(+l.precio_base||0);return {...o,ok,tarde,bajo,valida:ok&&!tarde&&!bajo}}).sort((a,b)=>(b.valida-a.valida)||(b.monto-a.monto));
     const sinFoto=S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!l.fotos.length;
-    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
+    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
     ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const avisos=[!o.ok&&'sin aprobar',o.tarde&&'después del cierre',o.bajo&&'menor que la base'].filter(Boolean);return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${avisos.map(x=>` <span class="pill warn">${x}</span>`).join('')}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(+o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):!o.valida?'<span style="color:var(--muted)">No se puede adjudicar</span>':!cerrada?`<span style="color:var(--muted)">${fin?'Se adjudica al cierre':'Fije el cierre para adjudicar'}</span>`:`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${esc(+o.monto)}">Adjudicar</button>`}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>';
-  $('#of_nota').hidden=!codes.length}
+  $('#of_nota').hidden=!codes.length;renderReclamos();renderPubs();programarCifras()}
 
 const ADM=async(btn,fn)=>{if(btn.dataset.ocupado)return;btn.dataset.ocupado=1;btn.disabled=true;try{await fn()}catch(e){toast('No se pudo guardar. Intente de nuevo.')}finally{delete btn.dataset.ocupado;btn.disabled=false}};
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;const t=new Date().toISOString();
@@ -610,6 +672,19 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.adj){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Adjudicar'}},4000);return}
     ADM(b,()=>adjudicar(b.dataset.adj,b.dataset.uid,+b.dataset.monto,t))}
   else if(b.dataset.anular)ADM(b,()=>anular(b.dataset.anular));
+  else if(b.dataset.compartir){const l=todosLotes().find(x=>x.lote===b.dataset.compartir);if(l)compartir(l)}
+  else if(b.dataset.mejorar){const l=todosLotes().find(x=>x.lote===b.dataset.mejorar);if(l)mejorarAnuncio(l,async n=>{await S.db.doc('lotes/'+idSeguro(l.lote)).update({titulo:n.titulo,descripcion:n.descripcion});toast('Anuncio del lote actualizado.')})}
+  else if(b.dataset.msgvend)msgVendedor(null,null,'vendido',b.dataset.msgvend);
+  else if(b.dataset.pubrev)ADM(b,()=>preRevisar(b.dataset.uid,b.dataset.pubrev));
+  else if(b.dataset.pubok){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Publicar en la página?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Aprobar y publicar'}},5000);return}
+    ADM(b,()=>aprobarPub(b.dataset.uid,b.dataset.pubok).catch(e=>{$('#pub_estado').textContent=e&&e.message==='sin fotos'?'No se publicó: no se pudo copiar ninguna foto. Pida al vendedor que suba el video de nuevo.':'No se publicó. Intente de nuevo.';throw e}))}
+  else if(b.dataset.pubno)rechazarPub(b.dataset.uid,b.dataset.pubno);
+  else if(b.dataset.pubmsg)msgVendedor(b.dataset.uid,b.dataset.pubmsg);
+  else if(b.dataset.pubvideo){const p=((S.todasPubs[b.dataset.uid]||{}).productos||{})[b.dataset.pubvideo];if(p&&videoOk(p.video))verVideo(p.titulo,p.video)}
+  else if(b.dataset.msgwin)msgGanador(b.dataset.msgwin);
+  else if(b.dataset.rccomp)ADM(b,()=>comparar(b.dataset.rccomp));
+  else if(b.dataset.rcmsg)msgReclamo(b.dataset.rcmsg);
+  else if(b.dataset.rccerrar)ADM(b,()=>S.db.doc('reclamos/'+b.dataset.rccerrar).set({...S.reclamos[b.dataset.rccerrar],estado:'cerrado',cerrado:t}));
   else if(b.dataset.quitar){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Quitar de la web?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Quitar lote'}},4000);return}
     ADM(b,()=>S.db.doc('lotes/'+idSeguro(b.dataset.quitar)).delete())}});
 
@@ -619,11 +694,13 @@ async function adjudicar(lote,uid,monto,t){const id=idSeguro(lote);
   await S.db.doc('adjudicaciones/'+id).set({lote,postor:uid,monto,fecha:t});
   const g=await S.db.doc('ganados/'+uid).get();const prev=(g.exists&&g.data()&&g.data().lotes)||{};
   await S.db.doc('ganados/'+uid).set({lotes:{...prev,[id]:{lote,monto,fecha:t}}});
-  await S.db.doc('resultados/'+id).set({lote,adjudicado:true,fecha:t})}
+  await S.db.doc('resultados/'+id).set({lote,adjudicado:true,fecha:t});
+  const l=todosLotes().find(x=>x.lote===lote);if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'vendido',lote,monto,fecha:t}).catch(()=>{})}
 async function anular(lote){const id=idSeguro(lote),a=S.adjud[lote];
   await S.db.doc('resultados/'+id).delete();
   if(a&&a.postor){const g=await S.db.doc('ganados/'+a.postor).get();if(g.exists){const l={...((g.data()||{}).lotes||{})};delete l[id];await S.db.doc('ganados/'+a.postor).set({lotes:l})}}
-  await S.db.doc('adjudicaciones/'+id).delete()}
+  await S.db.doc('adjudicaciones/'+id).delete();
+  const l=todosLotes().find(x=>x.lote===lote);if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'aprobado',lote,fecha:new Date().toISOString()}).catch(()=>{})}
 
 $('#cfg_guardar').onclick=e=>{const v=$('#cfg_cierre').value;if(!v)return toast('Elija fecha y hora.');const iso=new Date(v).toISOString();ADM(e.currentTarget,async()=>{await S.db.doc('subasta/estado').set({...S.subasta,cierre:iso});$('#cfg_estado').textContent='Cierre guardado: '+fecha(iso)})};
 
@@ -673,102 +750,103 @@ function publicarPegado(t){t=String(t||'').trim();if(!t.startsWith('{'))return;p
 pegar.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t){e.preventDefault();publicarPegado(t)}});
 pegar.addEventListener('input',()=>{const t=pegar.value.trim();if(t.startsWith('{')&&t.endsWith('}'))publicarPegado(t)});
 
-/* ---------- vender con Martillo: tarifas, simulador y solicitudes ---------- */
-/* Comisión al vendedor por tramos marginales (cada tramo paga su porcentaje), con mínimo por lote vendido, más IVA */
-function comisionVenta(v){const T=Array.isArray(S.cfg.comisionTramos)&&S.cfg.comisionTramos.length?S.cfg.comisionTramos:[[0,12]];let c=0,desde=0;
-  for(const [hasta,pct] of T){const tope=+hasta>0?+hasta:Infinity;if(v>desde)c+=(Math.min(v,tope)-desde)*(+pct||0)/100;desde=tope;if(v<=tope)break}
-  c=Math.round(Math.max(c,+S.cfg.comisionMinima||0));const iva=Math.round(c*(+S.cfg.ivaPct||0)/100);return {c,iva,neto:Math.max(0,v-c-iva)}}
-/* Factores de estado sobre el precio de referencia (propuesta del asesor de subastas, a calibrar con ventas reales) */
-const ESTADOS_V={sellado:{t:'Nuevo, sellado',f:.85},como_nuevo:{t:'Como nuevo',f:1.05},bueno:{t:'Bueno',f:.95},usado:{t:'Usado con señales',f:.80},repuesto:{t:'Para repuesto',f:.40}};
-const mil=n=>Math.round(n/1000)*1000;
-function simular(ref,estado){const e=ESTADOS_V[estado]||ESTADOS_V.bueno;if(!(ref>0))return null;const centro=ref*e.f,min=mil(centro*.85),max=mil(centro*1.15),base=Math.max(1000,mil(centro*.65));
-  return {min,max,centro:mil(centro),base,enBase:comisionVenta(base),enCentro:comisionVenta(mil(centro))}}
-function renderTarifas(){const T=S.cfg.comisionTramos||[];let desde=0;
-  $('#v_tarifas').innerHTML=`<tr><td>Publicar y rematar</td><td class="n">Gratis</td></tr>`+T.map(([hasta,pct])=>{const fila=`<tr><td>Comisión si se vende: ${+hasta>0?`${desde?'de '+money(desde+1)+' a ':'hasta '}${money(hasta)}`:'por encima de '+money(desde)}</td><td class="n">${esc(pct)} %</td></tr>`;desde=+hasta;return fila}).join('')+
-  `<tr><td>Comisión mínima por artículo vendido</td><td class="n">${money(S.cfg.comisionMinima)}</td></tr><tr><td>IVA sobre la comisión</td><td class="n">${esc(S.cfg.ivaPct)} %</td></tr><tr><td>Si no se vende</td><td class="n">$0</td></tr>`;
-  const ej=comisionVenta(400000);$('#v_ejemplo').textContent=`Ejemplo: si se vende en ${money(400000)}, la comisión es ${money(ej.c)} más ${money(ej.iva)} de IVA, y usted recibe ${money(ej.neto)}. La comisión de cada tramo se cobra solo sobre la parte del precio que cae en ese tramo.`}
-function leerSim(){return {estado:$('#v_estado').value,ref:+$('#v_ref').value.replace(/\D/g,'')}}
-function renderSim(){const {estado,ref}=leerSim();$('#v_ref_t').textContent=estado==='sellado'?'Precio del mismo artículo nuevo (por ejemplo, en MercadoLibre)':'Precio de otros usados iguales (por ejemplo, en MercadoLibre)';
-  const r=simular(ref,estado);$('#v_res').innerHTML=r?`<dt>Rango esperado</dt><dd>${money(r.min)} – ${money(r.max)}</dd><dt>Precio base sugerido</dt><dd>${money(r.base)}</dd><dt>Si se vende en la base, recibe</dt><dd>${money(r.enBase.neto)}</dd><dt>Si se vende en ${money(r.centro)}, recibe</dt><dd class="grande">${money(r.enCentro.neto)}</dd>`:'<dt>Escriba el precio de referencia para ver el cálculo.</dt><dd></dd>';
-  $('#v_nota').textContent=r&&r.base<20000?'Con una base menor a $20.000 casi todo se va en la comisión mínima: conviene juntarlo con otros artículos en un solo lote.':'El rango es una estimación a partir del precio que usted escribe: no es una promesa de venta.'}
-$('#v_ref').addEventListener('input',e=>{const v=+e.target.value.replace(/\D/g,'');e.target.value=v?v.toLocaleString('es-CO'):'';renderSim()});
-$('#v_estado').addEventListener('change',renderSim);
-$('#v_enviar').onclick=()=>solicitudVenta();
-const EST_SOL={enviada:['mute','En revisión'],aceptada:['ok','Aceptada: le contactaremos para recibirlo'],rechazada:['seal','No aceptada']};
-function renderMias(){const el=$('#v_mias');const L=Object.values(S.misSolicitudes||{}).sort((a,b)=>String(b.t).localeCompare(String(a.t)));
-  el.innerHTML=L.length?`<h3>Mis solicitudes</h3><div style="display:grid;gap:8px">${L.map(x=>{const e=EST_SOL[x.estado]||EST_SOL.enviada;return `<div class="sol"><div class="fila"><b style="margin-right:auto">${esc(x.articulo)}</b><span class="pill ${e[0]}">${esc(e[1])}</span></div>${x.nota?`<p class="nota" style="margin:0">${esc(x.nota)}</p>`:''}<span class="nota">${esc(fecha(x.t))} · base deseada ${money(x.base)}</span></div>`}).join('')}</div>`:''}
-/* Foto reducida a 1600 px en JPEG antes de subirla, para no llenar el espacio de la página */
-async function fotoReducida(file){try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b||file}catch(e){return file}}
-function solicitudVenta(){const d=$('#dlg'),sim=leerSim(),r=simular(sim.ref,sim.estado),ultima=Object.values(S.misSolicitudes||{}).sort((x,y)=>String(y.t).localeCompare(String(x.t)))[0],prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ultima||{};
-  if(S.modo==='db'&&(!S.uid||!S.puedeEscribir)){d.innerHTML=`<div class="cuerpo"><h2>Vender con Martillo</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para enviar una solicitud.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
-  d.innerHTML=`<form novalidate><h2>Solicitud de venta</h2><p class="sub">La revisamos y le escribimos. Enviarla no lo obliga a vender ni nos obliga a recibir el artículo.</p>
+/* ---------- agente de custodia ---------- */
+/* Lleva a la subasta las tareas del agente de Custodia: revisa plazo legal y estado de cada lote, separa lo que va a
+   reciclaje, compara reclamos de dueños con los lotes y redacta los mensajes de WhatsApp. Toda acción final la confirma el operador. */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const telCO=c=>{let n=String(c||'').replace(/\D/g,'');if(n.length===10)n='57'+n;return n};
+const AVERIA=/\b(roto|rota|averiad|danad|mojad|quebrad|incomplet|no enciende|no funciona|no prende)/;
+function plazoLegal(l){const m=+S.cfg.plazoRezagoMeses||3;let v=null;
+  if(l.fecha_vencimiento_legal)v=new Date(l.fecha_vencimiento_legal);else if(l.fecha_ingreso){v=new Date(l.fecha_ingreso);v.setMonth(v.getMonth()+m)}
+  if(!v||isNaN(v))return {ok:false,motivo:'sin fecha de ingreso ni de vencimiento legal'};
+  return v<=Date.now()?{ok:true}:{ok:false,motivo:'el plazo legal vence el '+v.toLocaleDateString('es-CO')}}
+async function pedirJSON(prompt){const s=S.sample;if(typeof s.json==='function')return await s.json(prompt,{modelTier:'quick'});
+  const r=await s(prompt,{modelTier:'quick'});const t=String(r&&r.text||'');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
+function dlgMensaje(titulo,texto,tel){const d=$('#dlg');const wa='https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(texto);
+  d.innerHTML=`<div class="cuerpo"><h2>${esc(titulo)}</h2><pre class="copiable">${esc(texto)}</pre><div class="fila"><button class="btn alt sm" type="button" id="m_copiar">Copiar mensaje</button><a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();$('#m_copiar').onclick=()=>navigator.clipboard.writeText(texto).then(()=>toast('Mensaje copiado.'),()=>toast('No se pudo copiar: selecciónelo y cópielo.'));if(!d.open)d.showModal()}
+
+async function revisar(){const st=$('#ag_estado'),L=todosLotes();if(!L.length){st.textContent='No hay lotes para revisar.';return}
+  st.textContent=`Revisando ${L.length} lote(s)${S.sample?' con IA':''}…`;const ia={};let conIA=false;
+  if(S.sample){try{const r=await pedirJSON('Eres el agente de custodia de una transportadora en Colombia. Estos lotes son objetos no reclamados que se van a subastar. Para cada lote decide solo con el texto: "averiado" si está roto, mojado, incompleto o no sirve para vender; "bueno" si se puede vender en el estado en que está; "dudoso" si el texto no alcanza para saber. No inventes datos. Responde SOLO JSON: {"lotes":[{"lote":"código","condicion":"bueno|averiado|dudoso","motivo":"máximo 12 palabras"}]}\n\nLotes:\n'+JSON.stringify(L.map(l=>({lote:l.lote,titulo:l.titulo,descripcion:l.descripcion,estado:l.estado}))));
+    for(const x of (r&&Array.isArray(r.lotes)?r.lotes:[]))if(x&&x.lote)ia[String(x.lote)]=x;conIA=true}catch(e){if(e&&e.code==='rate_limited')toast('La IA está ocupada. Reviso con reglas.')}}
+  const G={listo:[],pendiente:[],reciclaje:[]};
+  for(const l of L){const m=[],a=ia[l.lote],txt=norm(l.estado+' '+l.titulo+' '+l.descripcion);
+    const part=l.origen==='particular';
+    if((a&&a.condicion==='averiado')||(!a&&AVERIA.test(txt))){const mo=a&&a.motivo?String(a.motivo).slice(0,120):'el texto indica avería';
+      /* Un producto de un particular no es del operador: no va a reciclaje, se revisa con el vendedor */
+      if(part){G.pendiente.push({l,m:['vendedor particular: '+mo+'; confírmelo con el vendedor']});continue}
+      G.reciclaje.push({l,m:[mo]});continue}
+    /* El plazo legal de rezago (Ley 1369 de 2009) aplica solo a los lotes de mensajería */
+    const p=part?{ok:true}:plazoLegal(l);if(!p.ok)m.push('pendiente de revisión legal: '+p.motivo);
+    if(part&&!l.estado)m.push('vendedor particular: falta decir si es nuevo o usado');
+    if(!l.fotos.length)m.push('sin foto, no se muestra');if(!(l.precio_base>0))m.push('sin precio base');
+    if(a&&a.condicion==='dudoso')m.push('estado dudoso: '+String(a.motivo||'').slice(0,120));
+    (m.length?G.pendiente:G.listo).push({l,m})}
+  S.agUltimo={G,conIA,t:new Date().toISOString()};st.textContent='';pintarRevision()}
+function pintarRevision(){const u=S.agUltimo;if(!u)return;const G=u.G,pub=c=>S.lotesDb&&S.lotesDb.some(x=>x.lote===c);
+  const abiertos=Object.values(S.reclamos).filter(r=>r&&r.estado!=='cerrado').length;
+  const grupo=(cls,tit,arr,quitar)=>`<div class="gr ${cls}"><b>${tit} (${arr.length})</b>${arr.length?`<ul>${arr.map(({l,m})=>`<li><a href="#lote-${esc(idSeguro(l.lote))}">${esc(l.lote)}</a> · ${esc(l.titulo)}${m.length?` — <span style="color:var(--muted)">${esc(m.join('; '))}</span>`:''}${quitar&&pub(l.lote)?` <button class="btn alt sm" type="button" data-quitar="${esc(l.lote)}">Quitar lote</button>`:''}</li>`).join('')}</ul>`:''}</div>`;
+  $('#ag_res').innerHTML=grupo('ok','Listos para subasta',G.listo,false)+grupo('warn','Pendientes de revisión',G.pendiente,true)+grupo('seal','Rotos o afectados: a reciclaje',G.reciclaje,true)+
+    `<p class="mono" style="margin:0;font-size:12px;color:var(--muted)">Resumen ${esc(fecha(u.t))}: ${G.listo.length+G.pendiente.length+G.reciclaje.length} revisados · ${G.listo.length} listos · ${G.pendiente.length} pendientes · ${G.reciclaje.length} a reciclaje · ${abiertos} reclamo(s) abiertos · ${u.conIA?'con IA':'con reglas'}.</p>`;
+  $('#ag_reciclaje').hidden=!G.reciclaje.length}
+$('#ag_revisar').onclick=e=>{const b=e.currentTarget;b.disabled=true;revisar().finally(()=>b.disabled=false)};
+$('#ag_reciclaje').onclick=async()=>{const u=S.agUltimo;if(!u)return;
+  const f=[['lote','objeto','contenido','peso_real_kg','sede','motivo']].concat(u.G.reciclaje.map(({l,m})=>[l.lote,l.titulo,l.descripcion,l.peso_real_kg||'',l.sede,m.join('; ')]));
+  const csv='﻿'+f.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return /[",\n;]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
+  if(!S.downloads)return toast('Esta vista no permite descargar archivos.');
+  try{await S.downloads.save({filename:'reciclaje-'+new Date().toISOString().slice(0,10)+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('No se descargó el archivo.')}};
+$('#ag_catalogo').onclick=()=>{const L=lotes().filter(abierto);if(!L.length)return toast('No hay lotes abiertos para anunciar.');const c=S.subasta.cierre||S.cfg.cierre;const url=/^https:\/\//.test(String(S.cfg.url||''))?S.cfg.url:'';
+  const t=`${S.cfg.nombre||'Martillo'}: lotes en subasta\n\n`+L.slice(0,30).map(l=>`• ${l.lote} · ${l.titulo}${l.estado?' ('+l.estado+')':''}${l.origen==='particular'?' · particular'+(l.ciudad?' en '+l.ciudad:''):''} · base ${money(l.precio_base)}`).join('\n')+(L.length>30?`\n…y ${L.length-30} lotes más`:'')+`\n\n${c?'Cierra: '+fecha(c)+'\n':''}Oferta en sobre cerrado: nadie ve su valor.${url?'\nInscríbase y oferte aquí: '+url:''}\n\nSi no quiere recibir estos mensajes, responda NO.`;
+  dlgMensaje('Mensaje de catálogo',t,'')};
+function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:'',sede:''},o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||{},h=+S.cfg.plazoPagoHoras||48;
+  dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTiene ${h} horas para pagar y recoger el objeto${l.sede?' en '+l.sede:''} con su documento de identidad.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje para coordinar el pago.`,telCO(p.celular))}
+
+/* Reclamos de dueños: el cliente solo llena su información; la comparación y los datos de los lotes los ve el operador */
+function pintarMiReclamo(){const r=S.miReclamo,e=$('#rc_mio');e.textContent=r?(r.estado==='cerrado'?'Su reclamo fue cerrado. Si cree que es un error, escriba al operador.':'Su reclamo está en revisión. Le escribimos por WhatsApp.'):'';$('#rc_abrir').textContent=r&&r.estado!=='cerrado'?'Actualizar mi reclamo':'Reclamar un objeto'}
+function reclamar(){const d=$('#dlg'),prev=S.miReclamo||ls.get('martillo_reclamo')||{};
+  if(S.modo==='db'&&!S.puedeEscribir){d.innerHTML=`<div class="cuerpo"><h2>Reclamar</h2><p>Su acceso a esta página es de solo lectura. Escriba al operador para hacer su reclamo.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
+  d.innerHTML=`<form novalidate><h2>Reclamar un objeto</h2><p class="sub">Descríbalo con sus palabras, sin copiar la ficha del lote. Solo el operador ve estos datos.</p>
   <div class="campos">
-   <label class="campo full">Qué es<input id="s_art" placeholder="Ej.: Licuadora Oster de 10 velocidades" maxlength="120"></label>
-   <label class="campo">Marca y modelo<input id="s_marca" maxlength="80"></label>
-   <label class="campo">Estado<select id="s_estado">${Object.entries(ESTADOS_V).map(([k,v])=>`<option value="${k}"${k===sim.estado?' selected':''}>${esc(v.t)}</option>`).join('')}</select></label>
-   <label class="campo full">Descripción y defectos<textarea id="s_desc" rows="3" maxlength="1200" placeholder="Qué incluye, cuánto uso tiene, rayones, fallas"></textarea></label>
-   <label class="campo">Precio de referencia ($)<input id="s_ref" inputmode="numeric" value="${sim.ref?sim.ref.toLocaleString('es-CO'):''}"></label>
-   <label class="campo">Precio base que desea ($)<input id="s_base" inputmode="numeric" value="${r?r.base.toLocaleString('es-CO'):''}"></label>
-   <label class="campo full">Fotos (de 1 a 6, con el artículo completo y sus defectos)<input id="s_fotos" type="file" accept="image/*" multiple></label>
-   <label class="campo">Nombre completo<input id="s_nombre" autocomplete="name" value="${esc(prev.nombre||'')}"></label>
-   <label class="campo">Celular<input id="s_cel" type="tel" autocomplete="tel" value="${esc(prev.celular||'')}"></label>
-   <label class="campo">Correo<input id="s_correo" type="email" autocomplete="email" value="${esc(prev.correo||'')}"></label>
-   <label class="campo">Ciudad<input id="s_ciudad" autocomplete="address-level2" value="${esc(prev.ciudad||'')}"></label>
+   <label class="campo full">Nombre completo<input id="r_nombre" type="text" autocomplete="name" value="${esc(prev.nombre||'')}"></label>
+   <label class="campo">Celular con WhatsApp<input id="r_cel" type="tel" autocomplete="tel" value="${esc(prev.celular||'')}"></label>
+   <label class="campo">Número de guía (si lo tiene)<input id="r_guia" type="text" value="${esc(prev.guia||'')}"></label>
+   <label class="campo full">¿Qué es? Color, marca, tamaño y algún detalle que solo el dueño sabría<textarea id="r_desc" rows="4">${esc(prev.descripcion||'')}</textarea></label>
+   <label class="campo">Fecha aproximada del envío<input id="r_fecha" type="text" placeholder="Ej.: julio de 2026" value="${esc(prev.fechaEnvio||'')}"></label>
+   <label class="campo">Ciudad de origen y destino<input id="r_ciudades" type="text" placeholder="Ej.: Cali a Bogotá" value="${esc(prev.ciudades||'')}"></label>
   </div>
-  <label class="check"><input id="s_d1" type="checkbox"> <span>Declaro que el artículo es mío y de origen lícito, y que tengo su soporte cuando aplique.</span></label>
-  <label class="check"><input id="s_d2" type="checkbox"> <span>No está en la lista de lo que no reciben y describí todos sus defectos.</span></label>
-  <label class="check"><input id="s_d3" type="checkbox"> <span>Conozco las tarifas publicadas, que están en revisión y me confirmarán antes de recibir el artículo.</span></label>
-  <label class="check"><input id="s_d4" type="checkbox"> <span>Autorizo el uso de mis datos para gestionar esta solicitud (Ley 1581 de 2012).</span></label>
-  <p class="error" id="s_err" hidden></p>
-  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="s_ok">Enviar solicitud</button></div></form>`;
+  <label class="check"><input id="r_datos" type="checkbox"> <span>Autorizo el uso de mis datos para verificar este reclamo (Ley 1581 de 2012).</span></label>
+  <p class="error" id="r_err" hidden></p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="r_ok">Enviar reclamo</button></div></form>`;
   d.querySelector('[data-cerrar]').onclick=()=>d.close();
-  const num=id=>+$(id).value.replace(/\D/g,'');['#s_ref','#s_base'].forEach(id=>$(id).addEventListener('input',e=>{const v=num(id);e.target.value=v?v.toLocaleString('es-CO'):''}));
-  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const err=$('#s_err');const falla=m=>{err.textContent=m;err.hidden=false};
-    const x={articulo:$('#s_art').value.trim(),marca:$('#s_marca').value.trim(),estado_art:$('#s_estado').value,descripcion:$('#s_desc').value.trim(),ref:num('#s_ref'),base:num('#s_base'),nombre:$('#s_nombre').value.trim(),celular:$('#s_cel').value.trim(),correo:$('#s_correo').value.trim(),ciudad:$('#s_ciudad').value.trim()};
-    const files=[...$('#s_fotos').files];
-    if(x.articulo.length<3)return falla('Diga qué es el artículo.');if(x.descripcion.length<10)return falla('Describa el artículo y sus defectos.');
-    if(!(x.ref>0))return falla('Escriba el precio de referencia.');if(!(x.base>=1000))return falla('Escriba el precio base que desea.');
-    if(x.nombre.length<5)return falla('Escriba su nombre completo.');if(x.celular.replace(/\D/g,'').length<10)return falla('El celular debe tener al menos 10 dígitos.');
-    if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return falla('Revise el correo.');
-    if(!['#s_d1','#s_d2','#s_d3','#s_d4'].every(id=>$(id).checked))return falla('Debe marcar las cuatro declaraciones.');
-    /* Toda solicitud lleva foto: sin foto no se puede valorar ni rematar */
-    if(S.modo==='db'&&!files.length)return falla('Agregue al menos una foto.');if(files.length>6)return falla('Máximo 6 fotos.');
-    if(files.some(f=>!/^image\//.test(f.type)))return falla('Las fotos deben ser imágenes.');
-    const b=$('#s_ok');b.disabled=true;const t=new Date().toISOString(),id='S'+Date.now().toString(36).toUpperCase();
-    try{
-      if(S.modo==='db'){
-        if(S.misSolicitudes===null)throw new Error('Cargando sus solicitudes. Intente de nuevo en un momento.');
-        const a=await window.claude.use('assets').catch(()=>null);if(!a)throw new Error('Su acceso no permite subir fotos. Pida al operador acceso de participante.');
-        const fotos=[];for(const [i,f] of files.entries()){b.textContent=`Subiendo foto ${i+1} de ${files.length}…`;const r=await a.upload(await fotoReducida(f));const u=r&&r.id?'/_blob/'+r.id:'';if(fotoOk(u))fotos.push(u)}
-        if(!fotos.length)throw new Error('No se pudo subir ninguna foto. Intente de nuevo.');
-        const item={...x,fotos,estado:'enviada',t};b.textContent='Enviando…';
-        const ref=S.db.doc('solicitudes/'+S.uid);if(Object.keys(S.misSolicitudes).length)await ref.update({articulos:{[id]:item}});else await ref.set({articulos:{[id]:item}});
-        d.close();toast('Solicitud enviada. Le avisamos aquí y por celular.')}
-      else{const texto=`Solicitud de venta para ${S.cfg.nombre||'Martillo'}\nArtículo: ${x.articulo}${x.marca?' ('+x.marca+')':''}\nEstado: ${(ESTADOS_V[x.estado_art]||{}).t||''}\nDescripción: ${x.descripcion}\nPrecio de referencia: ${money(x.ref)} · base deseada: ${money(x.base)}\n${x.nombre} · ${x.celular}${x.correo?' · '+x.correo:''}${x.ciudad?' · '+x.ciudad:''}`;
-        if(S.modo==='api')await api({tipo:'solicitud_venta',solicitud:{...x,t}});
-        const wa=String(S.cfg.whatsapp||'').replace(/\D/g,'');
-        d.innerHTML=`<div class="cuerpo"><h2>${S.modo==='api'?'Solicitud enviada':'Falta un paso'}</h2><p style="margin:0">${S.modo==='api'?'Envíe ahora las fotos':'Envíe este mensaje y las fotos'} al operador${S.cfg.correo?` (${esc(S.cfg.correo)})`:''}:</p><pre class="copiable">${esc(texto)}</pre><div class="fila">${wa?`<a class="btn sm" href="https://wa.me/${wa}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`:''}</div><div class="acciones"><button class="btn alt" type="button" data-cerrar>Listo</button></div></div>`;
-        d.querySelector('[data-cerrar]').onclick=()=>d.close()}
-    }catch(e){b.disabled=false;b.textContent='Enviar solicitud';falla(e&&e.message&&!/^[a-z_]+$/.test(e.message)?e.message:e&&e.code==='quota_exceeded'?'Se llenó el espacio de fotos de la página. Escriba al operador.':'No se pudo enviar. Revise su conexión e intente de nuevo.')}};
-  if(!d.open)d.showModal();$('#s_art').focus()}
-function renderSolicitudes(){const el=$('#sol_lista');if(!el)return;const L=[];
-  for(const [uid,doc] of Object.entries(S.todasSolicitudes))for(const [id,x] of Object.entries((doc&&doc.articulos)||{}))if(x&&x.articulo)L.push({...x,uid,id});
-  L.sort((a,b)=>(a.estado==='enviada'?0:1)-(b.estado==='enviada'?0:1)||String(b.t).localeCompare(String(a.t)));
-  $('#sol_cuenta').textContent=`${L.length} solicitudes · ${L.filter(x=>x.estado==='enviada').length} por revisar`;
-  el.innerHTML=L.length?L.map(x=>{const e=EST_SOL[x.estado]||EST_SOL.enviada,sim=comisionVenta(+x.base||0),fotos=(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,6);
-    return `<div class="sol"><div class="fila"><b style="margin-right:auto">${esc(x.articulo)}</b><span class="pill ${e[0]}">${esc(x.estado==='aceptada'?'Aceptada':x.estado==='rechazada'?'Rechazada':'Por revisar')}</span></div>
-    <div class="fotos-mini">${fotos.length?fotos.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join(''):'<span class="pill seal">Sin foto</span>'}</div>
-    <p style="margin:0">${esc((ESTADOS_V[x.estado_art]||{}).t||'')}${x.marca?' · '+esc(x.marca):''}<br>${esc(x.descripcion)}</p>
-    <p style="margin:0">Referencia ${money(x.ref)} · base deseada ${money(x.base)} · si se vende en la base recibe ${money(sim.neto)}</p>
-    <p style="margin:0">${esc(x.nombre)} · ${esc(x.celular)}${x.correo?' · '+esc(x.correo):''}${x.ciudad?' · '+esc(x.ciudad):''} · ${esc(fecha(x.t))}</p>
-    ${x.nota?`<p style="margin:0">Nota: ${esc(x.nota)}</p>`:''}
-    ${x.estado==='enviada'?`<div class="fila"><button class="btn sm" type="button" data-solok="${esc(x.uid)}|${esc(x.id)}">Aceptar</button><button class="btn alt sm" type="button" data-solno="${esc(x.uid)}|${esc(x.id)}">Rechazar</button></div><div class="fila" hidden data-motivo="${esc(x.uid)}|${esc(x.id)}"><input maxlength="300" style="flex:1 1 220px;min-height:32px" value="No podemos recibir este artículo por ahora." aria-label="Motivo para el cliente"><button class="btn sm" type="button" data-solrech="${esc(x.uid)}|${esc(x.id)}">Confirmar rechazo</button></div>`:''}</div>`}).join(''):'<p>Todavía no hay solicitudes.</p>'}
-$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-solok],[data-solno],[data-solrech]');if(!b||!S.admin)return;
-  /* Rechazar abre el motivo, que el cliente verá en su solicitud */
-  if(b.dataset.solno){const m=b.closest('.sol').querySelector('[data-motivo]');m.hidden=false;m.querySelector('input').focus();return}
-  const ok=!!b.dataset.solok,[uid,id]=(b.dataset.solok||b.dataset.solrech).split('|');
-  const nota=ok?'Le escribiremos para coordinar la recepción del artículo.':b.closest('[data-motivo]').querySelector('input').value.trim();if(!ok&&!nota)return toast('Escriba el motivo para el cliente.');
-  ADM(b,()=>S.db.doc('solicitudes/'+uid).update({articulos:{[id]:{estado:ok?'aceptada':'rechazada',nota:nota.slice(0,300),revisada:new Date().toISOString()}}}))});
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const err=$('#r_err'),falla=m=>{err.textContent=m;err.hidden=false};
+    const x={nombre:$('#r_nombre').value.trim().slice(0,120),celular:$('#r_cel').value.trim().slice(0,30),guia:$('#r_guia').value.trim().slice(0,40),descripcion:$('#r_desc').value.trim().slice(0,1500),fechaEnvio:$('#r_fecha').value.trim().slice(0,60),ciudades:$('#r_ciudades').value.trim().slice(0,120)};
+    if(x.nombre.length<5)return falla('Escriba su nombre completo.');if(x.celular.replace(/\D/g,'').length<10)return falla('El celular debe tener al menos 10 dígitos.');if(x.descripcion.length<20)return falla('Describa el objeto con más detalle.');if(!$('#r_datos').checked)return falla('Debe autorizar el uso de sus datos.');
+    x.fecha=new Date().toISOString();x.estado='abierto';const b=$('#r_ok');b.disabled=true;b.textContent='Enviando…';
+    try{if(S.modo==='db'){await S.db.doc('reclamos/'+S.uid).set(x);d.close();toast('Reclamo enviado. El operador le escribe por WhatsApp.')}
+      else{ls.set('martillo_reclamo',x);dlgMensaje('Envíe su reclamo',`Reclamo de objeto para ${S.cfg.nombre||'Martillo'}\nNombre: ${x.nombre}\nCelular: ${x.celular}\nGuía: ${x.guia||'no tengo'}\nObjeto: ${x.descripcion}\nEnvío: ${[x.fechaEnvio,x.ciudades].filter(Boolean).join(' · ')}`,telCO(S.cfg.whatsapp))}}
+    catch(e){b.disabled=false;b.textContent='Enviar reclamo';falla('No se pudo enviar. Revise su conexión e intente de nuevo.')}};
+  if(!d.open)d.showModal();$('#r_nombre').focus()}
+$('#rc_abrir').onclick=reclamar;
+async function comparar(uid){const r=S.reclamos[uid];if(!r)return;const L=todosLotes();if(!L.length)return toast('No hay lotes para comparar.');
+  let lista=null,conIA=false;
+  if(S.sample){try{const x=await pedirJSON(`Eres el agente de custodia de una transportadora en Colombia. Una persona dice ser dueña de un objeto que está en subasta. Compara su descripción con los lotes y devuelve las 3 coincidencias más probables con un puntaje de 0 a 100 y la razón (máximo 20 palabras). Da puntajes altos solo si coinciden detalles concretos (objeto, marca, color, detalles únicos). No inventes datos. Responde SOLO JSON: {"coincidencias":[{"lote":"código","puntaje":0,"razon":"..."}]}\n\nReclamo:\n${JSON.stringify({descripcion:r.descripcion,guia:r.guia,fechaEnvio:r.fechaEnvio,ciudades:r.ciudades})}\n\nLotes:\n${JSON.stringify(L.map(l=>({lote:l.lote,titulo:l.titulo,descripcion:l.descripcion,marca:l.marca,color:l.color,sede:l.sede})))}`);
+    lista=(x&&Array.isArray(x.coincidencias)?x.coincidencias:[]).filter(c=>c&&L.some(l=>l.lote===String(c.lote))).map(c=>({lote:String(c.lote).slice(0,60),puntaje:Math.max(0,Math.min(100,Math.round(+c.puntaje||0))),razon:String(c.razon||'').slice(0,200)}));conIA=true}catch(e){if(e&&e.code==='rate_limited')toast('La IA está ocupada. Comparo con reglas.')}}
+  if(!lista){const w=[...new Set(norm(r.descripcion).split(/[^a-z0-9]+/).filter(x=>x.length>3))];
+    lista=L.map(l=>{const t=norm([l.titulo,l.descripcion,l.marca,l.color].join(' '));const h=w.filter(x=>t.includes(x));return {lote:l.lote,puntaje:Math.min(100,Math.round(h.length/Math.max(4,w.length)*160)),razon:h.length?'palabras en común: '+h.slice(0,6).join(', '):'sin palabras en común'}})}
+  lista=lista.sort((a,b)=>b.puntaje-a.puntaje).slice(0,3);
+  await S.db.doc('agente_reclamos/'+uid).set({coincidencias:lista,fecha:new Date().toISOString(),ia:conIA});toast('Comparación lista.')}
+function renderReclamos(){const el=$('#rc_lista');const ids=Object.keys(S.reclamos).sort((a,b)=>String(S.reclamos[b].fecha).localeCompare(String(S.reclamos[a].fecha)));
+  const ab=ids.filter(i=>S.reclamos[i].estado!=='cerrado').length;$('#rc_cuenta').textContent=`${ids.length} reclamo(s) · ${ab} abiertos`;
+  el.innerHTML=ids.length?ids.map(i=>{const r=S.reclamos[i]||{},a=S.agRec[i],cerr=r.estado==='cerrado',co=a&&Array.isArray(a.coincidencias)?a.coincidencias:[],alta=co.length&&co[0].puntaje>85;
+    return `<section class="grupo"><header><b>${esc(r.nombre)}</b><span>${esc(r.celular)} · ${esc(fecha(r.fecha))}${r.guia?' · guía '+esc(r.guia):''}</span>${cerr?'<span class="pill mute">Cerrado</span>':'<span class="pill warn">Abierto</span>'}</header>
+    <div style="padding:10px 12px;display:grid;gap:8px"><p style="margin:0">${esc(r.descripcion)}</p>${r.fechaEnvio||r.ciudades?`<p style="margin:0;color:var(--muted);font-size:13px">${esc([r.fechaEnvio,r.ciudades].filter(Boolean).join(' · '))}</p>`:''}
+    ${co.length?`<div class="gr ${alta?'seal':'warn'}"><b>Coincidencias del agente ${a.ia?'(IA)':'(reglas)'}</b><ul>${co.map(c=>{const l=todosLotes().find(x=>x.lote===c.lote);return `<li><b class="mono">${esc(c.puntaje)}</b> · <a href="#lote-${esc(idSeguro(c.lote))}">${esc(c.lote)}</a> ${esc(l?l.titulo:'')} — <span style="color:var(--muted)">${esc(c.razon)}</span>${c.puntaje>85&&S.lotesDb&&S.lotesDb.some(x=>x.lote===c.lote)?` <button class="btn alt sm" type="button" data-quitar="${esc(c.lote)}">Quitar lote</button>`:''}</li>`}).join('')}</ul>${alta?'<p style="margin:6px 0 0;font-size:13px">Coincidencia alta: verifique el objeto en físico y pida prueba al cliente (guía, factura o foto) antes de entregar. Puede quitar el lote de la web mientras verifica.</p>':''}</div>`:''}
+    ${cerr?'':`<div class="fila"><button class="btn sm" type="button" data-rccomp="${esc(i)}">${co.length?'Comparar de nuevo':'Comparar con lotes'}</button><button class="btn alt sm" type="button" data-rcmsg="${esc(i)}">Respuesta por WhatsApp</button><button class="btn alt sm" type="button" data-rccerrar="${esc(i)}">Cerrar reclamo</button></div>`}</div></section>`}).join(''):'<p>Todavía no hay reclamos.</p>';
+  pintarRevision()}
+function msgReclamo(uid){const r=S.reclamos[uid];if(!r)return;const a=S.agRec[uid],top=a&&a.coincidencias&&a.coincidencias[0],n=S.cfg.nombre||'Martillo';
+  const t=top&&top.puntaje>=60?`Hola ${r.nombre}. Revisamos su reclamo en ${n} y encontramos un objeto que podría ser suyo.\n\nPara verificarlo, envíenos por aquí una prueba de que es suyo: el número de guía, la factura o una foto del objeto antes del envío. Cuando lo confirmemos le decimos cómo recogerlo con su documento.`:`Hola ${r.nombre}. Recibimos su reclamo en ${n}. Por ahora no encontramos un objeto que coincida con su descripción. Seguimos revisando los lotes nuevos y le escribimos si aparece.`;
+  dlgMensaje('Respuesta al cliente',t,telCO(r.celular))}
 
 /* ---------- navegación por enlace ---------- */
 function marcarHash(scroll=true){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
@@ -778,17 +856,18 @@ function marcarHash(scroll=true){let h=location.hash.slice(1);try{h=decodeURICom
 addEventListener('hashchange',()=>marcarHash(true));
 /* Foto que no carga: se cambia por el recuadro de foto en preparación */
 document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;const g=im.closest('.grande');if(g&&!g.dataset.fallo){g.dataset.fallo=1;const l=lotes().find(x=>x.lote===g.dataset.ver);const div=document.createElement('div');div.className='sinfoto';div.innerHTML=`<div><b>${esc(l?l.lote:'')}</b>Foto en preparación</div>`;g.replaceWith(div)}else if(im.closest('.mini button'))im.closest('.mini button').hidden=true},true);
-['#f_q','#f_sede','#f_estado','#f_orden'].forEach(s=>$(s).addEventListener('input',render));
+['#f_q','#f_origen','#f_sede','#f_estado','#f_orden'].forEach(s=>$(s).addEventListener('input',render));
 setInterval(()=>{if(!document.hidden)render()},60000);
 
 /* ---------- arranque ---------- */
 async function cargarArchivos(){
   const [c,k]=await Promise.all([fetch('config.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('catalogo.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
-  if(c&&typeof c==='object')for(const key of Object.keys(S.cfg))if(c[key]!==undefined)S.cfg[key]=c[key];
+  if(c&&typeof c==='object')for(const key of Object.keys(S.cfgBase))if(c[key]!==undefined)S.cfgBase[key]=c[key];
+  Object.assign(S.cfg,S.cfgBase);if(S.disenoBorrador||S.disenoGuardado)aplicarDiseno(S.disenoBorrador||S.disenoGuardado);
   if(k&&Array.isArray(k.lotes)){S.ejemplo=k.lotes.map(normalLote).filter(Boolean);S.ejemploFlag=!!k.ejemplo}
   if(S.modo!=='db')S.modo=/^https:\/\//.test(String(S.cfg.apiUrl||''))?'api':'manual';
   if(S.modo!=='db')S.mias=ls.get('martillo_ofertas')||{};
-  aplicarMarca();renderTarifas();renderSim();render();marcarHash(true)}
+  aplicarMarca();render();marcarHash(true);if(S.admin&&!S.disenoBorrador)cargarFormDiseno()}
 
 async function conectar(){if(!window.claude||typeof window.claude.use!=='function')return;
   let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
@@ -803,20 +882,366 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
   db.collection('lotes').onSnapshot(s=>{clearTimeout(t);S.lotesDb=s.docs.map(d=>normalLote(d.data())).filter(Boolean);render()},()=>{clearTimeout(t);S.lotesDb=[];render()});
   db.collection('resultados').onSnapshot(s=>{S.resultados={};s.docs.forEach(d=>{const x=d.data();if(x&&x.lote)S.resultados[x.lote]={lote:x.lote,fecha:x.fecha||''}});render()},err);
   db.doc('subasta/estado').onSnapshot(s=>{S.subasta=s.exists?(s.data()||{}):{};if(S.subasta.cierre&&S.admin){const d=new Date(S.subasta.cierre);$('#cfg_cierre').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}render()},err);
+  db.doc('config/diseno').onSnapshot(s=>{const x=s.exists?limpiarDiseno(s.data()):null;S.disenoGuardado=x;if(!S.disenoBorrador){aplicarDiseno(x);if(S.admin)cargarFormDiseno()}},err);
   if(uid){
     db.doc('postores/'+uid).onSnapshot(s=>{S.postor=s.exists?s.data():null;cuenta()},err);
     db.doc('aprobados/'+uid).onSnapshot(s=>{const antes=S.aprobacion&&S.aprobacion.estado;S.aprobacion=s.exists?s.data():null;if(antes!=='aprobado'&&S.aprobacion&&S.aprobacion.estado==='aprobado'&&S.postor)toast('Su inscripción fue aprobada. Ya puede ofertar.');cuenta()},err);
     db.doc('ofertas/'+uid).onSnapshot(s=>{S.mias=(s.exists&&s.data()&&s.data().lotes)||{};S.miasListas=true;render()},err);
-    db.doc('solicitudes/'+uid).onSnapshot(s=>{S.misSolicitudes=(s.exists&&s.data()&&s.data().articulos)||{};renderMias()},err);
+    db.doc('reclamos/'+uid).onSnapshot(s=>{S.miReclamo=s.exists?s.data():null;pintarMiReclamo()},err);
+    db.doc('publicaciones/'+uid).onSnapshot(s=>{S.misPubs=(s.exists&&s.data()&&s.data().productos)||{};S.misPubsListas=true;pintarMisPubs()},()=>{S.misPubsListas=true});
+    db.doc('decisiones/'+uid).onSnapshot(s=>{S.misDec=s.exists?s.data():null;pintarMisPubs()},err);
     db.doc('ganados/'+uid).onSnapshot(s=>{S.ganados={};for(const g of Object.values((s.exists&&s.data()&&s.data().lotes)||{}))if(g&&g.lote)S.ganados[g.lote]=g;render()},err)}
   if(S.admin){$('#panel').hidden=false;$('#ir_panel').hidden=false;
     S.assetsP=window.claude.use('assets');S.assetsP.catch(()=>{});window.claude.use('downloads').then(d=>S.downloads=d).catch(()=>{});
     db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel()},err);
     db.collection('aprobados').onSnapshot(s=>{S.todasAprob={};s.docs.forEach(d=>S.todasAprob[d.id]=d.data());renderPanel()},err);
-    db.collection('ofertas').onSnapshot(s=>{S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel()},err);
-    db.collection('solicitudes').onSnapshot(s=>{S.todasSolicitudes={};s.docs.forEach(d=>S.todasSolicitudes[d.id]=d.data());renderSolicitudes()},err);
-    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};s.docs.forEach(d=>{const x=d.data();if(x&&x.lote)S.adjud[x.lote]=x});renderPanel()},err)}
+    db.collection('ofertas').onSnapshot(s=>{S.ofertasListas=true;S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel()},err);
+    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};s.docs.forEach(d=>{const x=d.data();if(x&&x.lote)S.adjud[x.lote]=x});renderPanel()},err);
+    db.collection('reclamos').onSnapshot(s=>{S.reclamos={};s.docs.forEach(d=>S.reclamos[d.id]=d.data());renderReclamos()},err);
+    db.collection('agente_reclamos').onSnapshot(s=>{S.agRec={};s.docs.forEach(d=>S.agRec[d.id]=d.data());renderReclamos()},err);
+    db.collection('publicaciones').onSnapshot(s=>{S.todasPubs={};s.docs.forEach(d=>S.todasPubs[d.id]=d.data());renderPubs()},err);
+    db.collection('decisiones').onSnapshot(s=>{S.todasDec={};s.docs.forEach(d=>S.todasDec[d.id]=d.data());renderPubs();programarCifras()},err);
+    db.collection('agente_publicaciones').onSnapshot(s=>{S.agPubs={};s.docs.forEach(d=>S.agPubs[d.id]=d.data());renderPubs()},err);
+    cargarFormDiseno();
+    window.claude.use('sample').then(s=>{S.sample=s;const p=$('#ag_ia');p.textContent=s?'IA: lista':'IA no disponible · revisa con reglas';p.className='pill '+(s?'ok':'mute')}).catch(()=>{$('#ag_ia').textContent='IA no disponible · revisa con reglas'})}
   render();if(S.admin&&location.hash==='#panel')$('#panel').scrollIntoView()}
+
+/* ---------- vendedores particulares: vender con un video ---------- */
+const CATEGORIAS=['Celulares y tecnología','Computadores y accesorios','Electrodomésticos','Hogar y muebles','Ropa y accesorios','Calzado','Belleza y cuidado personal','Deportes y bicicletas','Herramientas','Juguetes y bebés','Libros, música y juegos','Repuestos y accesorios para vehículos','Arte y colección','Otros'];
+/* Palabras que obligan a mirar con cuidado (el texto ya viene sin tildes); la decisión siempre es de una persona */
+const PROHIBIDO=/\b(armas?|pistolas?|revolver|escopetas?|rifles?|municion\w*|cartuchos?|balas?|navajas?|machetes?|taser|explosiv\w*|polvora|drogas?|marihuana|cannabis|cocaina|perico|medicament\w*|pastillas?|antibiotic\w*|jarabes?|aguardiente|licor\w*|whisky|vodka|tequila|ron|animal\w*|perros?|gatos?|loros?|tortugas?|cachorr\w*|mascotas?|cedulas?|pasaportes?|placas?|replica\w*|imitacion\w*|robad\w*)\b/;
+const MAX_VIDEO=20*1024*1024;
+const nuevoId=()=>'P'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+async function getSample(){if(S.sample)return S.sample;if(!window.claude||typeof window.claude.use!=='function')return null;try{const s=await window.claude.use('sample');if(s)S.sample=s;return s}catch(e){return null}}
+async function iaJSON(prompt,imgs,tier){const s=await getSample();if(!s)throw {code:'not_granted'};const o={modelTier:tier||'quick'};if(imgs&&imgs.length)o.images=imgs;
+  if(typeof s.json==='function'){const v=await s.json(prompt,o);return typeof v==='string'?JSON.parse(v):v}
+  const r=await s(prompt,o);const t=String(r&&r.text||'');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
+async function puedeVerFotos(){const s=await getSample();if(!s||typeof s.limits!=='function')return false;try{const l=await s.limits();return !!(l&&l.images)}catch(e){return false}}
+
+/* Cuadros del video: video + canvas en el navegador, nada sale del equipo hasta que el vendedor envía */
+function esperar(el,ev,ms){return new Promise((ok,no)=>{const t=setTimeout(()=>{fin();no(new Error('tiempo'))},ms);const h=()=>{fin();ok()},e=()=>{fin();no(new Error('video'))};function fin(){clearTimeout(t);el.removeEventListener(ev,h);el.removeEventListener('error',e)}el.addEventListener(ev,h);el.addEventListener('error',e)})}
+function aBlob(c,q){return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('canvas')),'image/jpeg',q))}
+function lienzo(src,w0,h0,max){const k=Math.min(1,max/Math.max(w0,h0,1));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+const achicar=(c,max)=>lienzo(c,c.width,c.height,max);
+function oscuro(c){try{const s=achicar(c,16),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return t/(d.length/4)/3<12}catch(e){return false}}
+async function cuadrosDeVideo(file,n){const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+  const listo=esperar(v,'loadeddata',20000);v.play().then(()=>v.pause()).catch(()=>{});
+  try{await listo;let dur=v.duration;
+    if(!Number.isFinite(dur)||dur<=0){v.currentTime=1e6;await esperar(v,'seeked',8000).catch(()=>{});dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:(v.currentTime||1)}
+    if(!v.videoWidth)throw new Error('video');
+    const out=[];for(let i=0;i<n;i++){v.currentTime=Math.max(0,Math.min(dur-0.05,dur*(i+0.5)/n));await esperar(v,'seeked',6000).catch(()=>{});await new Promise(r=>setTimeout(r,80));out.push(lienzo(v,v.videoWidth,v.videoHeight,1280))}
+    return {cuadros:out,dur}}
+  finally{v.pause();URL.revokeObjectURL(url);v.removeAttribute('src');v.load()}}
+async function cuadrosDeFotos(files){const out=[];for(const f of files.slice(0,5)){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();out.push(lienzo(im,im.naturalWidth,im.naturalHeight,1280))}catch(e){}finally{URL.revokeObjectURL(u)}}return out}
+async function blobDe(u){u=String(u||'');const m=u.match(/^data:(image\/jpeg);base64,([A-Za-z0-9+/=]+)$/);if(m){const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]})}const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}
+
+const PROMPT_VENTA=`Eres un asistente que arma anuncios para una subasta en Colombia. Las imágenes son cuadros de un video que grabó el vendedor de su propio producto. Describe SOLO lo que se ve; si algo no se ve (por ejemplo la marca), déjalo vacío. No inventes características, medidas ni accesorios. Escribe en español de Colombia, claro y sencillo, sin emojis. Responde SOLO JSON con este formato: {"titulo":"máximo 70 caracteres","descripcion":"2 a 4 frases: qué es, qué se ve que incluye y en qué estado está","categoria":"una de: ${CATEGORIAS.join(' | ')}","estado":"Nuevo o Usado","defectos":"defectos visibles, o 'ninguno visible'","marca":"","color":"","precio_sugerido":0,"razon_precio":"máximo 15 palabras"}. precio_sugerido es un precio base prudente para subasta en pesos colombianos (entero, más bajo que el de un usado en tienda); pon 0 si no lo puedes estimar. Si el producto parece prohibido (armas, drogas, medicamentos, licor, animales, documentos), pon categoria "Otros" y en defectos escribe "posible artículo prohibido".`;
+
+function planBVenta(soloLectura){const n=S.cfg.nombre||'Martillo';
+  const t=`Hola. Quiero vender un producto en ${n}.\nNombre:\nDocumento:\nCelular:\nCiudad donde está el producto:\nQué es (marca y color):\nEstado (nuevo o usado) y defectos:\nPrecio base que pido:\n\nDeclaro que soy mayor de edad y dueño del producto, que no es robado, falsificado ni prohibido, y que describí sus defectos. Adjunto el video en este chat.`;
+  dlgMensaje('Vender por WhatsApp',t,telCO(S.cfg.whatsapp));const pre=$('#dlg pre');
+  if(pre)pre.insertAdjacentHTML('beforebegin',`<p style="margin:0">${soloLectura?'Su acceso a esta página es de solo lectura, así que no puede subir el producto aquí.':'Esta vista no está conectada para recibir productos.'} Complete este mensaje, adjunte el video del producto y envíelo por WhatsApp al operador. Él lo publica después de revisarlo.</p>`)}
+
+function vender(){const sinDb=S.modo!=='db'||!S.uid,soloLectura=S.modo==='db'&&!S.puedeEscribir;
+  if(sinDb||soloLectura)return planBVenta(soloLectura);
+  const e=estadoPostor();if(e==='nuevo'){const sig=()=>vender();sig.continuar=true;return inscripcion(sig)}
+  if(e==='rechazado')return miCuenta();
+  if(!S.misPubsListas)return toast('Cargando sus productos. Intente de nuevo en un momento.');
+  formVenta()}
+
+/* Código de verificación: 4 cifras fáciles de escribir a mano; prueba que el producto está en manos de quien lo vende */
+const codigoVerif=()=>'MRT-'+String(1000+Math.floor(Math.random()*9000));
+function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,tieneVideo:false,pid:nuevoId(),sugerido:0,ia:false,codigo:codigoVerif(),prueba:null};
+  d.innerHTML=`<form novalidate><h2>Vender un producto</h2><p class="sub">Grabe un video de 15 a 60 segundos: el producto por todos los lados, la marca y los defectos, con buena luz. No muestre su cara, su dirección ni documentos.</p>
+  <label class="campo">Video del producto (o de 1 a 5 fotos)<input id="v_archivo" type="file" accept="video/*,image/jpeg,image/png,image/webp" multiple></label>
+  <p class="nota" id="v_est">MP4 o MOV. Guardamos el video si pesa hasta 20 MB; si pesa más, usamos solo las fotos que sacamos de él.</p>
+  <div class="cuadros" id="v_cuadros"></div>
+  <div class="ia" id="v_ia" hidden><div class="fila"><b style="margin-right:auto">Anuncio llenado con IA</b><button class="btn alt sm" type="button" id="v_ia_btn">Llenar de nuevo con IA</button></div><p class="nota">Revise todo: la IA puede equivocarse. Corrija lo que no sea cierto.</p></div>
+  <div class="campos">
+   <label class="campo full">Título<input id="v_titulo" type="text" maxlength="100"></label>
+   <label class="campo">Categoría<select id="v_cat"><option value="">Elija una</option>${CATEGORIAS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+   <label class="campo">Estado<select id="v_estado"><option value="">Elija uno</option><option>Nuevo</option><option>Usado</option></select></label>
+   <label class="campo">Marca<input id="v_marca" type="text" maxlength="60"></label>
+   <label class="campo">Color<input id="v_color" type="text" maxlength="40"></label>
+   <label class="campo full">Defectos visibles (si no tiene, escriba «ninguno»)<input id="v_defectos" type="text" maxlength="300"></label>
+   <label class="campo full">Descripción<textarea id="v_desc" rows="4" maxlength="1000"></textarea></label>
+   <label class="campo">Ciudad donde está el producto<input id="v_ciudad" type="text" maxlength="60" value="${esc(p.ciudad||'')}"></label>
+   <label class="campo">Su precio base en pesos<input id="v_precio" type="text" inputmode="numeric" autocomplete="off"></label>
+  </div>
+  <p class="nota" id="v_neto"></p>
+  <p class="sug" id="v_sug" hidden></p>
+  <div class="fila"><button class="btn alt sm" type="button" id="v_mejorar">Mejorar mi anuncio</button></div>
+  <fieldset class="prop"><legend>¿Cómo demuestra que es suyo?</legend>
+   <label class="check"><input type="radio" name="v_prop" value="sin_factura" checked> <span><b>No tengo factura</b> (usado, regalo, herencia…)</span></label>
+   <label class="check"><input type="radio" name="v_prop" value="factura"> <span><b>Tengo factura</b> o soporte de compra</span></label>
+   <div id="v_pr_sin" class="campos">
+    <div class="campo full" style="display:grid;gap:4px"><span>1. Escriba a mano en un papel este código y la fecha de hoy:</span><span class="codigo-v" id="v_codigo"></span></div>
+    <label class="campo full">2. Foto del producto con el papel al lado (no se publica)<input id="v_verif" type="file" accept="image/*"></label>
+    <label class="campo">¿Cómo lo obtuvo?<select id="v_origen"><option value="">Elija una opción</option><option>Lo compré y no guardé la factura</option><option>Me lo regalaron</option><option>Herencia o familia</option><option>Lo compré usado a otra persona</option><option>Otro</option></select></label>
+    <label class="campo">Año aproximado<input id="v_anio" type="text" inputmode="numeric" maxlength="4" placeholder="2023"></label>
+    <label class="campo full">Cuéntenos en una frase cómo lo obtuvo (opcional)<input id="v_hist" type="text" maxlength="200"></label>
+   </div>
+   <div id="v_pr_fac" hidden><label class="campo">Foto de la factura o soporte de compra (no se publica)<input id="v_fact" type="file" accept="image/*"></label></div>
+   <label class="campo" id="v_serial_l">IMEI o número de serie<input id="v_serial" type="text" maxlength="40" placeholder="Obligatorio en celulares y computadores"></label>
+   <div class="verif fila" id="v_verif_prev"></div>
+  </fieldset>
+  <label class="check"><input id="v_decl" type="checkbox"> <span>Declaro bajo la gravedad de juramento que soy mayor de edad y dueño de este producto, que lo obtuve como lo indico, que no es robado, falsificado ni está en la lista de prohibidos, y que describí todos los defectos que conozco. Respondo por lo que declaro.</span></label>
+  <label class="check"><input id="v_com" type="checkbox"> <span>Acepto las condiciones para vendedores y la comisión del ${comision()} % sobre el precio de venta. Autorizo el uso de mis datos para esta venta (Ley 1581 de 2012).</span></label>
+  <p class="error" id="v_err" hidden></p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="v_ok">Enviar a revisión</button></div></form>`;
+  const est=$('#v_est'),num=s=>+String(s||'').replace(/\D/g,''),pr=$('#v_precio');
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  const pintarNeto=()=>{const v=num(pr.value);$('#v_neto').textContent=v>=1000?`Si se vende en ${money(v)}, usted recibe ${money(neto(v))} (comisión del ${comision()} %). Si se vende por más, recibe más.`:''};
+  pr.addEventListener('input',()=>{const v=num(pr.value);pr.value=v?v.toLocaleString('es-CO'):'';pintarNeto()});
+  $('#v_codigo').textContent=V.codigo+' · '+new Date().toLocaleDateString('es-CO');
+  const tipoProp=()=>(d.querySelector('[name=v_prop]:checked')||{}).value||'sin_factura';
+  d.querySelectorAll('[name=v_prop]').forEach(r=>r.onchange=()=>{const sin=tipoProp()==='sin_factura';$('#v_pr_sin').hidden=!sin;$('#v_pr_fac').hidden=sin;V.prueba=null;$('#v_verif_prev').innerHTML='';$('#v_verif').value='';$('#v_fact').value=''});
+  const exigeSerial=()=>/^(Celulares|Computadores)/.test($('#v_cat').value);
+  $('#v_cat').addEventListener('change',()=>{$('#v_serial').placeholder=exigeSerial()?'Obligatorio para esta categoría':'Opcional'});
+  /* La foto de prueba se reduce en el equipo y no se publica: solo la ve el operador */
+  const tomarPrueba=async ev=>{const f=ev.target.files[0];if(!f)return;const cs=await cuadrosDeFotos([f]);if(!cs.length){toast('No pudimos abrir esa foto. Pruebe con JPG o PNG.');return}
+    V.prueba=cs[0];const im=document.createElement('img');im.alt='Foto de prueba de propiedad';im.src=achicar(cs[0],240).toDataURL('image/jpeg',.7);$('#v_verif_prev').innerHTML='';$('#v_verif_prev').append(im,Object.assign(document.createElement('span'),{className:'nota',textContent:'Solo la ve el operador.'}))};
+  $('#v_verif').onchange=tomarPrueba;$('#v_fact').onchange=tomarPrueba;
+  function datos(){return {titulo:$('#v_titulo').value.trim().slice(0,100),categoria:$('#v_cat').value,estado:$('#v_estado').value,marca:$('#v_marca').value.trim().slice(0,60),color:$('#v_color').value.trim().slice(0,40),defectos:$('#v_defectos').value.trim().slice(0,300),descripcion:$('#v_desc').value.trim().slice(0,1000),ciudad:$('#v_ciudad').value.trim().slice(0,60),precio_base:num(pr.value)}}
+  function pintarCuadros(){const box=$('#v_cuadros');box.innerHTML='';V.cuadros.forEach((c,i)=>{const im=document.createElement('img');im.alt='Foto '+(i+1);im.src=achicar(c,160).toDataURL('image/jpeg',.7);box.appendChild(im)})}
+  async function llenarIA(){const b=$('#v_ia_btn'),antes=est.textContent;
+    if(!(await getSample()))return void(est.textContent=antes+' La IA no está disponible: llene los datos usted mismo.');
+    if(!(await puedeVerFotos()))return void(est.textContent=antes+' En esta vista la IA no puede ver fotos: llene los datos usted mismo.');
+    b.disabled=true;est.textContent='La IA está mirando las fotos…';
+    try{const imgs=await Promise.all(V.cuadros.slice(0,5).map(c=>aBlob(achicar(c,768),.75)));const r=await iaJSON(PROMPT_VENTA,imgs,'default')||{};
+      const s=(k,n)=>typeof r[k]==='string'?r[k].trim().slice(0,n):'';
+      if(s('titulo',100))$('#v_titulo').value=s('titulo',100);if(s('descripcion',1000))$('#v_desc').value=s('descripcion',1000);
+      if(CATEGORIAS.includes(r.categoria))$('#v_cat').value=r.categoria;if(r.estado==='Nuevo'||r.estado==='Usado')$('#v_estado').value=r.estado;
+      $('#v_marca').value=s('marca',60);$('#v_color').value=s('color',40);if(s('defectos',300))$('#v_defectos').value=s('defectos',300);
+      V.sugerido=Math.max(0,Math.min(5e8,Math.round(+r.precio_sugerido||0)));V.ia=true;$('#v_ia').hidden=false;
+      const sg=$('#v_sug');if(V.sugerido>=1000){sg.innerHTML=`Sugerencia de la IA: <b>${money(V.sugerido)}</b>${s('razon_precio',120)?' ('+esc(s('razon_precio',120))+')':''}. Es solo una referencia: el precio base lo decide usted. <button class="btn alt sm" type="button" id="v_usar">Usar sugerencia</button>`;sg.hidden=false;$('#v_usar').onclick=()=>{pr.value=V.sugerido.toLocaleString('es-CO');pintarNeto()}}else sg.hidden=true;
+      est.textContent=antes}
+    catch(e){est.textContent=antes+(e&&e.code==='rate_limited'?' La IA está ocupada: llene los datos usted mismo o intente en un momento.':' La IA no pudo llenar el anuncio: llene los datos usted mismo.')}
+    finally{b.disabled=false}}
+  $('#v_ia_btn').onclick=llenarIA;
+  $('#v_archivo').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;const vid=fs.find(f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name));
+    est.textContent=vid?'Sacando fotos del video…':'Preparando fotos…';$('#v_cuadros').innerHTML='';V.cuadros=[];V.video=null;V.tieneVideo=!!vid;
+    try{if(vid){const r=await cuadrosDeVideo(vid,5);const cs=r.cuadros.filter(c=>!oscuro(c));V.cuadros=(cs.length?cs:r.cuadros).slice(0,5);V.video=vid.size<=MAX_VIDEO?vid:null;
+        est.textContent=`Listo: ${V.cuadros.length} fotos sacadas del video (${Math.round(r.dur)} s).`+(vid.size>MAX_VIDEO?' El video pesa más de 20 MB: enviaremos solo las fotos y luego podrá mandar el video por WhatsApp.':'')+(r.dur>90?' Consejo: un video de menos de 1 minuto es más fácil de ver.':'')}
+      else{V.cuadros=await cuadrosDeFotos(fs.filter(f=>/^image\//.test(f.type)));est.textContent=V.cuadros.length?`Listo: ${V.cuadros.length} foto(s).`:'No pudimos abrir esas fotos. Pruebe con JPG o PNG.'}}
+    catch(e){V.tieneVideo=false;est.textContent='No pudimos leer este video en su navegador. Pruebe grabarlo en MP4, o suba de 1 a 5 fotos del producto.'}
+    pintarCuadros();if(V.cuadros.length)llenarIA()};
+  $('#v_mejorar').onclick=()=>{const x=datos();if(x.titulo.length<4&&x.descripcion.length<10)return toast('Primero suba el video o escriba el título y la descripción.');mejorarAnuncio(x,async n=>{$('#v_titulo').value=n.titulo;$('#v_desc').value=n.descripcion})};
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const x=datos(),err=$('#v_err'),falla=m=>{err.textContent=m;err.hidden=false};err.hidden=true;
+    if(!V.cuadros.length)return falla('Suba el video o las fotos del producto.');
+    if(x.titulo.length<4)return falla('Escriba un título.');if(!x.categoria)return falla('Elija la categoría.');if(!x.estado)return falla('Diga si es nuevo o usado.');
+    if(!x.defectos)return falla('Escriba los defectos visibles, o «ninguno».');if(x.descripcion.length<20)return falla('Describa el producto con un poco más de detalle.');
+    if(x.ciudad.length<3)return falla('Escriba la ciudad donde está el producto.');if(!(x.precio_base>=1000))return falla('Ponga su precio base en pesos (mínimo $1.000).');if(x.precio_base>5e8)return falla('Ese precio parece un error de digitación. Revíselo.');
+    const prop={tipo:tipoProp(),codigo:V.codigo,origen:$('#v_origen').value,anio:$('#v_anio').value.replace(/\D/g,'').slice(0,4),historia:$('#v_hist').value.trim().slice(0,200),serial:$('#v_serial').value.trim().slice(0,40)};
+    if(!V.prueba)return falla(prop.tipo==='factura'?'Suba la foto de la factura o del soporte de compra.':'Suba la foto del producto con el papel del código '+V.codigo+'.');
+    if(prop.tipo==='sin_factura'&&!prop.origen)return falla('Diga cómo obtuvo el producto.');
+    if(exigeSerial()&&prop.serial.replace(/\W/g,'').length<6)return falla('Escriba el IMEI o el número de serie.');
+    if(!$('#v_decl').checked||!$('#v_com').checked)return falla('Debe aceptar la declaración y las condiciones.');
+    const b=$('#v_ok');b.disabled=true;
+    try{const t=new Date().toISOString();let cuadros=[],video='',assets=null;
+      try{assets=await window.claude.use('assets')}catch(e){}
+      if(assets){b.textContent='Subiendo fotos…';for(const c of V.cuadros){try{const r=await assets.upload(await aBlob(achicar(c,1280),.82));if(r&&r.id)cuadros.push('/_blob/'+r.id)}catch(e){if(e&&e.code==='quota_exceeded')break}}
+        if(cuadros.length&&V.video){b.textContent='Subiendo video…';try{const r=await assets.upload(V.video);if(r&&r.id)video='/_blob/'+r.id}catch(e){}}}
+      /* Plan B: si no se pueden subir archivos, van fotos pequeñas dentro del documento y el video por WhatsApp */
+      if(!cuadros.length)cuadros=V.cuadros.slice(0,3).map(c=>achicar(c,360).toDataURL('image/jpeg',.55)).filter(cuadroOk);
+      /* La prueba de propiedad va aparte de las fotos del anuncio: nunca se copia al lote */
+      let soporte='';if(assets){try{const r=await assets.upload(await aBlob(achicar(V.prueba,1280),.8));if(r&&r.id)soporte='/_blob/'+r.id}catch(e){}}
+      if(!soporte)soporte=achicar(V.prueba,480).toDataURL('image/jpeg',.6);
+      const prod={pid:V.pid,...x,precio_sugerido:V.sugerido||0,ia:V.ia,cuadros,video,videoPorWhatsApp:V.tieneVideo&&!video,propiedad:{...prop,soporte},declaracion:{fecha:t,acepta:true,juramento:true,comisionPct:comision()},fecha:t};
+      const doc={productos:{...S.misPubs,[V.pid]:prod},actualizado:t};
+      if(JSON.stringify(doc).length>240000)return falla('Tiene muchos productos en revisión con fotos guardadas en la página. Espere a que el operador revise los anteriores o retire alguno.');
+      b.textContent='Enviando…';await S.db.doc('publicaciones/'+S.uid).set(doc);S.misPubs=doc.productos;pintarMisPubs();gracias(prod)}
+    catch(e){falla(e&&e.code==='invalid_argument'?'Su acceso no permite enviar productos. Pida acceso de participante al operador o envíe el video por WhatsApp.':e&&e.code==='quota_exceeded'?'La página está llena por ahora. Escriba al operador por WhatsApp.':'No se pudo enviar. Revise su conexión e intente de nuevo.')}
+    finally{if(b.isConnected){b.disabled=false;b.textContent='Enviar a revisión'}}};
+  if(!d.open)d.showModal()}
+
+const textoVideoWA=p=>`Hola. Le envío el video de mi producto para ${S.cfg.nombre||'Martillo'}.\nProducto: ${p.titulo}\nCódigo: ${p.pid}\n(Adjunto el video en este chat.)`;
+function gracias(p){const d=$('#dlg'),t=textoVideoWA(p),wa='https://wa.me/'+telCO(S.cfg.whatsapp)+'?text='+encodeURIComponent(t);
+  d.innerHTML=`<div class="cuerpo"><h2>Enviado a revisión</h2><div class="recibo"><span class="eyebrow">Código de su producto</span><span class="codigo">${esc(p.pid)}</span><span>${esc(p.titulo)} · base <b>${money(p.precio_base)}</b></span></div>
+  <p style="margin:0">El operador lo revisa antes de publicarlo. Verá el estado en «Mis productos» y le escribimos por WhatsApp.</p>
+  ${p.videoPorWhatsApp?`<p style="margin:0"><b>Falta un paso:</b> no pudimos guardar el video en la página. Envíelo por WhatsApp al operador con este mensaje y adjunte el video en el chat.</p><pre class="copiable">${esc(t)}</pre><div class="fila"><a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`:''}
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Listo</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>{d.close();$('#vender').scrollIntoView()};if(!d.open)d.showModal()}
+
+/* Mis productos: el vendedor ve solo lo suyo (estado, motivo, cuántas ofertas lleva sin montos y tiempo para el cierre) */
+function pintarMisPubs(){const el=$('#mis_pubs');const P=Object.values(S.misPubs||{}).filter(p=>p&&p.pid).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  if(!P.length){el.innerHTML='<div class="vacio">Cuando envíe un producto, aquí verá si está en revisión, publicado, rechazado o vendido, cuántas ofertas lleva y cuánto falta para el cierre.</div>';return}
+  const dec=(S.misDec&&S.misDec.productos)||{},ofs=(S.misDec&&S.misDec.ofertas)||{};
+  el.innerHTML='<h3 style="font:600 16px var(--f-body)">Mis productos</h3>'+P.map(p=>{const d=dec[p.pid]||{},e=d.estado||'revision',l=d.lote&&todosLotes().find(x=>x.lote===d.lote),c=l&&cierreDe(l),r=c&&restante(c),foto=(p.cuadros||[]).find(cuadroOk);
+    const est={revision:'<span class="pill warn">En revisión</span>',aprobado:'<span class="pill ok">Publicado</span>',rechazado:'<span class="pill seal">No aprobado</span>',vendido:'<span class="pill ok">Vendido</span>'}[e]||'';
+    const linea=e==='aprobado'?(l?`Lote ${esc(d.lote)} · base ${money(l.precio_base)}`:'El lote no está visible en la página en este momento.'):e==='rechazado'?`Motivo: ${esc(d.motivo||'no cumple las condiciones para vendedores')}`:e==='vendido'?`Vendido por ${money(d.monto)}. Usted recibe ${money(neto(d.monto))} (comisión del ${comision()} %).`:`Precio base ${money(p.precio_base)} · enviado ${esc(fecha(p.fecha))}`;
+    const cif=e==='aprobado'&&l?`<p class="cifras">${+ofs[d.lote]||0} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin fecha de cierre'}</p>`:'';
+    const k=esc(p.pid),btns=[e==='aprobado'&&l?`<button class="btn alt sm" type="button" data-mcomp="${k}">Compartir</button>`:'',e==='revision'||e==='aprobado'?`<button class="btn alt sm" type="button" data-mmej="${k}">Mejorar mi anuncio</button>`:'',e==='revision'||e==='rechazado'?`<button class="btn alt sm" type="button" data-mret="${k}">Retirar</button>`:'',p.videoPorWhatsApp&&e==='revision'?`<button class="btn alt sm" type="button" data-mwa="${k}">Enviar video por WhatsApp</button>`:''].join('');
+    return `<div class="prod">${foto?`<img src="${esc(foto)}" alt="">`:'<div class="ph"></div>'}<div><h4>${esc(p.titulo)}</h4><div class="fila" style="margin-top:4px">${est}</div><p>${linea}</p>${cif}${btns?`<div class="fila" style="margin-top:6px">${btns}</div>`:''}</div></div>`}).join('')}
+async function guardarMisPubs(m){await S.db.doc('publicaciones/'+S.uid).set({productos:m,actualizado:new Date().toISOString()});S.misPubs=m;pintarMisPubs()}
+$('#mis_pubs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const pid=b.dataset.mcomp||b.dataset.mmej||b.dataset.mret||b.dataset.mwa;const p=S.misPubs[pid];if(!p)return;
+  const dd=((S.misDec&&S.misDec.productos)||{})[pid]||{},enRev=(dd.estado||'revision')==='revision',l=dd.lote&&todosLotes().find(x=>x.lote===dd.lote);
+  if(b.dataset.mcomp){if(l)compartir(l)}
+  else if(b.dataset.mmej)mejorarAnuncio(!enRev&&l?l:p,enRev?async n=>{await guardarMisPubs({...S.misPubs,[pid]:{...p,titulo:n.titulo,descripcion:n.descripcion}});toast('Anuncio actualizado.')}:null);
+  else if(b.dataset.mret){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Retirar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Retirar'}},4000);return}
+    const m={...S.misPubs};delete m[pid];b.disabled=true;try{await guardarMisPubs(m);toast('Producto retirado.')}catch(err){b.disabled=false;toast('No se pudo retirar. Intente de nuevo.')}}
+  else if(b.dataset.mwa)dlgMensaje('Enviar video por WhatsApp',textoVideoWA(p),telCO(S.cfg.whatsapp))});
+$('#v_abrir').onclick=vender;$('#v_abrir_hero').onclick=vender;
+
+/* ---------- herramienta de ventas: compartir y mejorar el anuncio ---------- */
+function enlaceLote(l){const u=String(S.cfg.url||'');return /^https:\/\//.test(u)?u.replace(/#.*$/,'')+'#lote-'+idSeguro(l.lote):''}
+function compartir(l){const n=S.cfg.nombre||'Martillo',c=cierreDe(l),r=c&&restante(c),u=enlaceLote(l);
+  const t=`${l.titulo}\nPrecio base: ${money(l.precio_base)} COP\n${c?(r?`Cierra: ${fecha(c)} (faltan ${r})`:'La subasta ya cerró')+'\n':''}${l.origen==='particular'?'Vendedor particular'+(l.ciudad?' en '+l.ciudad:''):'Objeto de rezago de mensajería'} · oferta en sobre cerrado en ${n}.\n${u?'Véalo y oferte aquí: '+u:'Busque el lote '+l.lote+' en la página de '+n+'.'}`;
+  dlgMensaje('Compartir '+l.lote,t,'');if(!u&&S.admin){const pre=$('#dlg pre');if(pre)pre.insertAdjacentHTML('afterend','<p class="nota">Para que el mensaje lleve el enlace directo al lote, escriba el enlace público de la página en «Diseño de la página».</p>')}}
+async function mejorarAnuncio(x,onAceptar){const d=$('#dlg2'),cerrar=()=>d.close(),aviso=m=>{d.innerHTML=`<div class="cuerpo"><h2>Mejorar anuncio</h2><p style="margin:0">${esc(m)}</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=cerrar};
+  d.innerHTML='<div class="cuerpo"><h2>Mejorar anuncio</h2><p class="sub" style="margin:0">La IA está escribiendo una versión más vendedora…</p></div>';if(!d.open)d.showModal();
+  if(!(await getSample()))return aviso('La IA no está disponible en esta vista. Puede mejorar el texto usted mismo: diga qué es, para qué sirve, en qué estado está y qué incluye.');
+  const base={titulo:x.titulo,descripcion:x.descripcion,estado:x.estado,defectos:x.defectos||'',marca:x.marca,color:x.color,categoria:x.categoria||'',ciudad:x.ciudad||x.sede||'',precio_base:x.precio_base};
+  let r;try{r=await iaJSON(`Eres un experto en ventas por internet en Colombia. Mejora este anuncio de subasta para que se venda mejor. Reglas: usa SOLO los datos dados; no inventes características, medidas, accesorios, garantía ni estado; mantén los defectos dichos con claridad; español de Colombia claro y sencillo; sin emojis ni mayúsculas sostenidas. Responde SOLO JSON: {"titulo":"máximo 70 caracteres","descripcion":"máximo 600 caracteres","textos":["3 textos cortos, de máximo 140 caracteres cada uno, para estado de WhatsApp o Marketplace, que inviten a ofertar"]}\n\nAnuncio:\n${JSON.stringify(base)}`,null,'default')}
+  catch(e){return aviso(e&&e.code==='rate_limited'?'La IA está ocupada. Intente de nuevo en un momento.':'La IA no pudo mejorar el anuncio esta vez.')}
+  const n={titulo:String(r&&r.titulo||x.titulo||'').trim().slice(0,100),descripcion:String(r&&r.descripcion||x.descripcion||'').trim().slice(0,1000)};
+  const textos=(r&&Array.isArray(r.textos)?r.textos:[]).map(t=>String(t||'').trim().slice(0,200)).filter(Boolean).slice(0,3),u=x.lote?enlaceLote(x):'';
+  d.innerHTML=`<div class="cuerpo"><h2>Mejorar anuncio</h2><p class="sub">Revise que todo sea cierto antes de aceptar.</p>
+   <div class="recibo"><span class="eyebrow">Título propuesto</span><b>${esc(n.titulo)}</b><span class="eyebrow" style="margin-top:6px">Descripción propuesta</span><span>${esc(n.descripcion)}</span></div>
+   ${onAceptar?'<div class="fila"><button class="btn sm" type="button" id="mj_ok">Aceptar este texto</button><button class="btn alt sm" type="button" data-cerrar>Descartar</button></div>':'<p class="nota">El texto del lote publicado lo cambia el operador. Si le gusta esta versión, envíesela por WhatsApp.</p>'}
+   ${textos.length?`<span class="eyebrow">Textos cortos para WhatsApp o Marketplace</span>${textos.map((t,i)=>`<div class="ia"><span>${esc(t)}</span><div><button class="btn alt sm" type="button" data-tx="${i}">Copiar</button></div></div>`).join('')}`:''}
+   <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  d.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=cerrar);
+  d.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const t=textos[+b.dataset.tx]+(u?' '+u:'');navigator.clipboard.writeText(t).then(()=>toast('Texto copiado.'),()=>toast('No se pudo copiar: selecciónelo y cópielo.'))});
+  const ok=d.querySelector('#mj_ok');if(ok)ok.onclick=async()=>{ok.disabled=true;try{await onAceptar(n);d.close()}catch(e){ok.disabled=false;toast('No se pudo guardar. Intente de nuevo.')}}}
+
+/* ---------- panel: publicaciones de vendedores ---------- */
+const PROMPT_REVISION=`Eres el agente de revisión de una subasta en Colombia. Un vendedor particular quiere publicar un producto. Las imágenes son cuadros del video del vendedor. Revisa: 1) Si es un artículo prohibido: armas, municiones o explosivos (también réplicas y armas blancas), drogas o sustancias psicoactivas, medicamentos, licor sin estampilla o adulterado, animales vivos o productos de fauna silvestre, documentos de identidad, placas o títulos, productos falsificados. 2) Señales de que podría ser robado: celular bloqueado o con cuenta ajena, etiquetas o alarmas de seguridad de tienda, varias unidades nuevas iguales sin explicación, números de serie borrados o limados. 3) Si la descripción coincide con lo que se ve (objeto, marca, color, estado, defectos). 4) Calidad de las fotos: se ve el producto completo, con luz, sin borrones. 5) Prueba de propiedad: si se indica que la última imagen es la prueba, revisa si muestra el mismo producto junto a un papel con el código escrito a mano (o, si es una factura, si es legible y corresponde al producto). No inventes: si algo no se ve, dilo. Da un puntaje de 0 a 100 (100 = listo para publicar sin cambios). Responde SOLO JSON: {"puntaje":0,"sugerencia":"aprobar|revisar|rechazar","prohibido":false,"tipo_prohibido":"","coincide":"si|parcial|no","calidad_fotos":"buena|regular|mala","prueba_propiedad":"si|dudosa|no|sin_prueba","motivos":["hasta 5 motivos de máximo 15 palabras"]}`;
+function listaPubs(){const out=[];for(const [uid,doc] of Object.entries(S.todasPubs))for(const p of Object.values((doc&&doc.productos)||{})){if(!p||!p.pid)continue;const d=((S.todasDec[uid]||{}).productos||{})[p.pid]||{};out.push({uid,p,d,e:d.estado||'revision',a:((S.agPubs[uid]||{}).productos||{})[p.pid]||null})}
+  return out.sort((x,y)=>String(y.p.fecha).localeCompare(String(x.p.fecha)))}
+function contarOfertas(lote){let n=0;for(const doc of Object.values(S.todasOfertas)){const o=((doc&&doc.lotes)||{})[lote];if(o&&+o.monto>0)n++}return n}
+function renderPubs(){if(!S.admin)return;const todas=listaPubs(),f=$('#pub_filtro').value,L=f?todas.filter(x=>x.e===f):todas;
+  $('#pub_cuenta').textContent=`${todas.length} producto(s) · ${todas.filter(x=>x.e==='revision').length} en revisión`;
+  $('#pub_lista').innerHTML=L.length?L.map(tarjetaPub).join(''):`<p>${todas.length?'No hay productos en este grupo.':'Todavía no hay publicaciones.'}</p>`}
+function tarjetaPub({uid,p,d,e,a}){const v=S.todosPostores[uid]||{},apr=(S.todasAprob[uid]||{}).estado==='aprobado',cs=(p.cuadros||[]).filter(cuadroOk).slice(0,5),k=`data-uid="${esc(uid)}"`,id=esc(p.pid);
+  const est={revision:'<span class="pill warn">En revisión</span>',aprobado:`<span class="pill ok">Publicado · ${esc(d.lote||'')}</span>`,rechazado:'<span class="pill seal">Rechazado</span>',vendido:`<span class="pill ok">Vendido ${money(d.monto)}</span>`}[e]||'';
+  const ag=a?`<div class="gr ${a.sugerencia==='aprobar'?'ok':a.sugerencia==='rechazar'?'seal':'warn'}"><b>Agente ${a.ia?'(IA)':'(reglas)'}: <span class="mono">${esc(a.puntaje)}</span>/100 · sugiere ${esc(a.sugerencia)}</b>${a.prohibido?` <span class="pill seal">Posible prohibido${a.tipo_prohibido?': '+esc(a.tipo_prohibido):''}</span>`:''}${a.coincide?` <span class="pill mute">Coincide: ${esc(a.coincide)}</span>`:''}${a.calidad_fotos?` <span class="pill mute">Fotos: ${esc(a.calidad_fotos)}</span>`:''}<ul>${(a.motivos||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'';
+  const l=d.lote&&todosLotes().find(x=>x.lote===d.lote),c=l&&cierreDe(l),r=c&&restante(c);
+  const botones=e==='revision'?`<button class="btn sm" type="button" data-pubrev="${id}" ${k}>${a?'Pre-revisar de nuevo':'Pre-revisar con IA'}</button>${apr?`<button class="btn sm" type="button" data-pubok="${id}" ${k}>Aprobar y publicar</button>`:'<span class="pill warn">Para publicar, apruebe primero la inscripción del vendedor</span>'}<button class="btn alt sm" type="button" data-pubno="${id}" ${k}>Rechazar</button>`:'';
+  const ficha=[['Categoría',p.categoria],['Estado',p.estado],['Defectos',p.defectos],['Marca',p.marca],['Color',p.color],['Ciudad',p.ciudad]].filter(x=>x[1]).map(([kk,vv])=>`<div><dt>${kk}</dt><dd>${esc(vv)}</dd></div>`).join('');
+  return `<section class="grupo"><header><b>${id}</b><span>${esc(p.titulo)} · base ${money(p.precio_base)}${+p.precio_sugerido>0?` (la IA sugirió ${money(p.precio_sugerido)})`:''}</span>${est}</header>
+   <div class="pub"><div style="display:grid;gap:8px;align-content:start">${cs.length?`<div class="cuadros">${cs.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`:'<div class="sinfoto">Sin fotos</div>'}${videoOk(p.video)?`<button class="btn alt sm vervideo" type="button" data-pubvideo="${id}" ${k}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Ver video</button>`:p.videoPorWhatsApp?'<span class="pill mute">Video por WhatsApp</span>':''}</div>
+   <div style="display:grid;gap:8px;align-content:start"><p style="margin:0">${esc(p.descripcion)}</p><dl class="ficha">${ficha}</dl>
+   <p class="nota">Vendedor: ${esc(v.nombre||'sin inscripción')} · ${esc(((v.tipo||'')+' '+(v.documento||'')).trim())} · ${esc(v.celular||'')} ${apr?'<span class="pill ok">Inscripción aprobada</span>':'<span class="pill warn">Inscripción sin aprobar</span>'}${p.ia?' · anuncio llenado con IA':''}</p>
+   ${e==='rechazado'&&d.motivo?`<p class="nota">Motivo del rechazo: ${esc(d.motivo)}</p>`:''}${l?`<p class="cifras">${contarOfertas(d.lote)} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin cierre'}</p>`:''}
+   ${tarjetaPropiedad(p,a)}${ag}<div class="fila">${botones}<button class="btn alt sm" type="button" data-pubmsg="${id}" ${k}>Mensaje al vendedor</button></div></div></div></section>`}
+/* Prueba de propiedad: factura o foto con el código escrito a mano. Solo la ve el operador y nunca pasa al lote. */
+function tarjetaPropiedad(p,a){const pp=p.propiedad;if(!pp)return '<div class="gr warn"><b>Propiedad: sin prueba</b><ul><li>Esta publicación es anterior a la prueba de propiedad: pídala por WhatsApp antes de aprobar.</li></ul></div>';
+  const v=a&&a.prueba_propiedad,pill=v==='si'?'<span class="pill ok">La IA ve la prueba</span>':v==='dudosa'?'<span class="pill warn">Prueba dudosa</span>':v==='no'?'<span class="pill seal">La prueba no coincide</span>':'';
+  const datos=pp.tipo==='factura'?'Con factura o soporte de compra':`Sin factura · código ${esc(pp.codigo)}${pp.origen?' · '+esc(pp.origen):''}${pp.anio?' · '+esc(pp.anio):''}`;
+  return `<div class="gr ${v==='si'?'ok':v==='no'?'seal':'warn'} verif"><b>Propiedad</b> ${pill}<div class="fila" style="margin-top:6px;align-items:flex-start">${cuadroOk(pp.soporte)?`<a href="${esc(pp.soporte)}" target="_blank" rel="noopener"><img src="${esc(pp.soporte)}" alt="Prueba de propiedad"></a>`:''}<div style="flex:1;min-width:0"><p style="margin:0">${datos}</p>${pp.historia?`<p class="nota">«${esc(pp.historia)}»</p>`:''}${pp.serial?`<p class="nota">IMEI o serie: <span class="mono">${esc(pp.serial)}</span>${/celular|telefono/.test(norm(p.categoria+' '+p.titulo))?' · revíselo en la consulta oficial de IMEI antes de aprobar':''}</p>`:''}<p class="nota">Declaración bajo juramento ${p.declaracion&&p.declaracion.juramento?'aceptada':'(versión anterior, sin juramento)'} · ${esc(fecha((p.declaracion||{}).fecha||p.fecha))}</p></div></div></div>`}
+$('#pub_filtro').onchange=renderPubs;
+function revisionReglas(p){let s=100;const m=[],cs=(p.cuadros||[]).filter(cuadroOk).length,txt=norm([p.titulo,p.descripcion,p.categoria,p.defectos].join(' ')),pw=txt.match(PROHIBIDO);
+  if(pw){s-=50;m.push(`palabra que puede indicar un artículo prohibido: «${pw[0]}»`)}if(cs<2){s-=20;m.push('menos de 2 fotos')}if(String(p.descripcion||'').length<40){s-=15;m.push('descripción corta')}if(!(+p.precio_base>0)){s-=20;m.push('sin precio base')}if(!p.estado){s-=10;m.push('sin estado (nuevo o usado)')}
+  m.push('revisión sin IA: mire las fotos y el video usted mismo');
+  return {puntaje:Math.max(0,s),sugerencia:s>=50?'revisar':'rechazar',prohibido:!!pw,tipo_prohibido:pw?pw[0]:'',motivos:m}}
+async function preRevisar(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{})[pid];if(!p)return;const apr=(S.todasAprob[uid]||{}).estado==='aprobado';let res=null,conIA=false;
+  const pp=p.propiedad||{};
+  if(S.sample){try{const imgs=[];let conPrueba=false;if(await puedeVerFotos()){for(const u of (p.cuadros||[]).filter(cuadroOk).slice(0,4)){try{imgs.push(await blobDe(u))}catch(e){}}if(cuadroOk(pp.soporte)){try{imgs.push(await blobDe(pp.soporte));conPrueba=true}catch(e){}}}
+      const nota=conPrueba?(pp.tipo==='factura'?'\n\nLa última imagen es la prueba de propiedad: una factura o soporte de compra.':`\n\nLa última imagen es la prueba de propiedad: debe verse el mismo producto junto a un papel con el código «${pp.codigo}» escrito a mano.`):'\n\n(No hay prueba de propiedad: pon prueba_propiedad "sin_prueba".)';
+      const x=await iaJSON(PROMPT_REVISION+'\n\nAnuncio del vendedor:\n'+JSON.stringify({titulo:p.titulo,descripcion:p.descripcion,categoria:p.categoria,estado:p.estado,defectos:p.defectos,marca:p.marca,color:p.color,ciudad:p.ciudad,precio_base:p.precio_base})+(imgs.length?nota:'\n\n(No hay imágenes disponibles: revisa solo el texto y baja el puntaje.)'),imgs,'default')||{};
+      res={puntaje:Math.max(0,Math.min(100,Math.round(+x.puntaje||0))),sugerencia:['aprobar','revisar','rechazar'].includes(x.sugerencia)?x.sugerencia:'revisar',prohibido:x.prohibido===true,tipo_prohibido:String(x.tipo_prohibido||'').slice(0,80),coincide:['si','parcial','no'].includes(x.coincide)?x.coincide:'',calidad_fotos:['buena','regular','mala'].includes(x.calidad_fotos)?x.calidad_fotos:'',prueba_propiedad:['si','dudosa','no','sin_prueba'].includes(x.prueba_propiedad)?x.prueba_propiedad:'',motivos:(Array.isArray(x.motivos)?x.motivos:[]).map(m=>String(m||'').slice(0,160)).filter(Boolean).slice(0,5)};conIA=true}
+    catch(e){if(e&&e.code==='rate_limited')toast('La IA está ocupada. Reviso con reglas.')}}
+  if(!res)res=revisionReglas(p);
+  const txt=norm([p.titulo,p.descripcion,p.categoria,p.defectos].join(' ')),pw=txt.match(PROHIBIDO);
+  if(conIA&&pw)res.motivos.push(`el texto menciona «${pw[0]}»: confirme que no es un artículo prohibido`);
+  if(!apr)res.motivos.push('la inscripción del vendedor no está aprobada');
+  if(!cuadroOk(pp.soporte))res.motivos.push('sin prueba de propiedad: pídala antes de aprobar');
+  else if(res.prueba_propiedad==='no'||res.prueba_propiedad==='dudosa')res.motivos.push(pp.tipo==='factura'?'la factura no se lee o no corresponde: revísela':`no se ve claro el código ${pp.codigo} junto al producto: revise la foto de prueba`);
+  if((!cuadroOk(pp.soporte)||res.prueba_propiedad==='no')&&res.sugerencia==='aprobar')res.sugerencia='revisar';
+  if(/celular|telefono|iphone|smartphone/.test(txt))res.motivos.push('si es un celular, verifique el IMEI en la consulta oficial antes de aprobar');
+  if((res.prohibido||pw)&&res.sugerencia==='aprobar')res.sugerencia='revisar';
+  res.ia=conIA;res.fecha=new Date().toISOString();
+  const g=await S.db.doc('agente_publicaciones/'+uid).get(),prev=(g.exists&&g.data())||{};
+  await S.db.doc('agente_publicaciones/'+uid).set({productos:{...(prev.productos||{}),[pid]:res}})}
+$('#pub_todas').onclick=e=>ADM(e.currentTarget,async()=>{const L=listaPubs().filter(x=>x.e==='revision'&&!x.a),st=$('#pub_estado');if(!L.length){st.textContent='No hay publicaciones en revisión sin pre-revisar.';return}
+  let n=0;for(const x of L){st.textContent=`Revisando ${++n} de ${L.length}…`;await preRevisar(x.uid,x.p.pid)}st.textContent=`Listo: ${L.length} pre-revisada(s). Ahora decida usted cada una.`});
+async function marcarDecision(uid,pid,obj){const g=await S.db.doc('decisiones/'+uid).get(),prev=(g.exists&&g.data())||{};
+  await S.db.doc('decisiones/'+uid).set({...prev,productos:{...(prev.productos||{}),[pid]:obj}})}
+/* Aprobar: copia fotos y video al almacén del operador (para que todos los visitantes los vean) y crea el lote */
+async function aprobarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{})[pid];if(!p)return;const st=$('#pub_estado'),assets=await almacenFotos(),t=new Date().toISOString(),fotos=[];
+  st.textContent='Copiando fotos al lote…';
+  for(const u of (p.cuadros||[]).filter(cuadroOk).slice(0,8)){try{const r=await assets.upload(await blobDe(u));if(r&&r.id)fotos.push('/_blob/'+r.id)}catch(e){if(/^\/_blob\//.test(u))fotos.push(u)}}
+  if(!fotos.length)throw new Error('sin fotos');
+  let video='';if(videoOk(p.video)){st.textContent='Copiando video…';try{const b=await blobDe(p.video);if(b.size<=MAX_VIDEO){const r=await assets.upload(b);if(r&&r.id)video='/_blob/'+r.id}}catch(e){}if(!video)video=p.video}
+  const usados=new Set(todosLotes().map(l=>l.lote)),base='VP-'+t.slice(2,10).replace(/-/g,'')+'-'+String(pid).slice(-4).toUpperCase();let code=base,n=2;while(usados.has(code))code=base+'-'+n++;
+  const def=String(p.defectos||'').trim().replace(/[.\s]+$/,''),desc=String(p.descripcion||'')+(def&&!/^ningun/.test(norm(def))?' Defectos: '+def+'.':'');
+  const lote=normalLote({lote:code,titulo:p.titulo,descripcion:desc,estado:p.estado,marca:p.marca,color:p.color,sede:'',ciudad:p.ciudad,categoria:p.categoria,precio_base:p.precio_base,fotos,video,origen:'particular',vendedor:uid,pid});
+  lote.importado=t;lote.aprobado=t;st.textContent='Publicando…';
+  await S.db.doc('lotes/'+idSeguro(code)).set(lote);
+  await marcarDecision(uid,pid,{estado:'aprobado',lote:code,fecha:t});
+  /* Las fotos pequeñas guardadas en el documento del vendedor se cambian por las del lote para liberar espacio */
+  if((p.cuadros||[]).some(u=>/^data:/.test(u))){try{const g=await S.db.doc('publicaciones/'+uid).get(),doc=(g.exists&&g.data())||{},pr=(doc.productos||{})[pid];if(pr)await S.db.doc('publicaciones/'+uid).set({...doc,productos:{...doc.productos,[pid]:{...pr,cuadros:fotos}}})}catch(e){}}
+  st.textContent=`Publicado como ${code}.`;msgVendedor(uid,pid,'aprobado',code,'',lote)}
+function rechazarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{})[pid];if(!p)return;const d=$('#dlg');
+  const M=['Es un artículo prohibido en la subasta.','Las fotos o el video no muestran bien el producto.','La descripción no coincide con lo que se ve en el video.','El precio base no es razonable para este producto.','No pudimos verificar que usted es el dueño del producto.','En la foto de prueba no se ve el código escrito junto al producto.'];
+  d.innerHTML=`<form novalidate><h2>Rechazar publicación</h2><p class="sub">${esc(p.titulo)}. El vendedor verá el motivo.</p><label class="campo">Motivo<select id="rz_sel">${M.map(m=>`<option>${esc(m)}</option>`).join('')}<option value="">Otro (escríbalo abajo)</option></select></label><label class="campo">Detalle (opcional)<textarea id="rz_txt" rows="3" maxlength="300"></textarea></label><p class="error" id="rz_err" hidden></p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="rz_ok">Rechazar</button></div></form>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const motivo=[$('#rz_sel').value,$('#rz_txt').value.trim()].filter(Boolean).join(' ').slice(0,400);if(!motivo){const er=$('#rz_err');er.textContent='Escriba el motivo.';er.hidden=false;return}
+    const b=$('#rz_ok');b.disabled=true;try{await marcarDecision(uid,pid,{estado:'rechazado',motivo,fecha:new Date().toISOString()});msgVendedor(uid,pid,'rechazado','',motivo)}catch(e){b.disabled=false;toast('No se pudo guardar. Intente de nuevo.')}};
+  if(!d.open)d.showModal()}
+/* Mensajes de WhatsApp al vendedor: en revisión, aprobado, rechazado o vendido */
+function msgVendedor(uid,pid,tipo,lote,motivo,loteObj){
+  if(!uid&&lote){const l0=todosLotes().find(x=>x.lote===lote);if(!l0)return;uid=l0.vendedor;pid=l0.pid}
+  const p=((S.todasPubs[uid]||{}).productos||{})[pid]||{},v=S.todosPostores[uid]||{},d=((S.todasDec[uid]||{}).productos||{})[pid]||{};
+  tipo=tipo||d.estado||'revision';lote=lote||d.lote||'';const l=loteObj||(lote&&todosLotes().find(x=>x.lote===lote)),n=S.cfg.nombre||'Martillo',tit=p.titulo||(l&&l.titulo)||'su producto',pc=comision(),hola=`Hola${v.nombre?' '+v.nombre:''}.`;let t;
+  if(tipo==='aprobado'){const c=l&&cierreDe(l),u=l?enlaceLote(l):'';t=`${hola} Su producto «${tit}» fue aprobado y ya está en subasta en ${n} como lote ${lote}, con precio base ${money(l?l.precio_base:p.precio_base)}.${c?`\nCierra: ${fecha(c)}.`:''}${u?`\n\nCompártalo para conseguir más ofertas: ${u}`:''}\n\nCuando se venda le escribimos para coordinar la entrega y el pago (valor de venta menos la comisión del ${pc} %).`}
+  else if(tipo==='rechazado')t=`${hola} Revisamos su producto «${tit}» en ${n} y por ahora no lo podemos publicar.\nMotivo: ${motivo||d.motivo||'no cumple las condiciones para vendedores'}\n\nSi lo puede corregir (por ejemplo, con un video más claro), súbalo de nuevo desde la página.`;
+  else if(tipo==='vendido'){const m=+(S.adjud[lote]||{}).monto||+d.monto||0;t=`${hola} Buenas noticias: su producto «${tit}» (lote ${lote}) se vendió en ${n} por ${money(m)}.\nComisión del ${pc} %: ${money(m-neto(m))}. Usted recibe ${money(neto(m))}.\n\nLe escribimos para coordinar la entrega del producto. Le pagamos cuando el comprador haya pagado y recibido el producto.`}
+  else t=`${hola} Recibimos su producto «${tit}» en ${n}. Lo estamos revisando y le avisamos por aquí cuando quede publicado.`;
+  dlgMensaje('Mensaje al vendedor',t,telCO(v.celular))}
+/* Cifras para el vendedor: cuántas ofertas lleva cada lote suyo (sin montos). Se escriben solo cuando cambian. */
+let cifrasT=null;function programarCifras(){if(!S.admin||!S.db)return;clearTimeout(cifrasT);cifrasT=setTimeout(publicarCifras,8000)}
+async function publicarCifras(){if(!S.ofertasListas||!S.lotesDb)return;const por={};for(const l of S.lotesDb)if(l.origen==='particular'&&l.vendedor)(por[l.vendedor]=por[l.vendedor]||{})[l.lote]=contarOfertas(l.lote);
+  for(const [uid,c] of Object.entries(por)){const dec=S.todasDec[uid];if(!dec)continue;const prev=dec.ofertas||{};if(Object.keys(c).every(k=>+prev[k]===c[k]))continue;try{await S.db.doc('decisiones/'+uid).update({ofertas:c})}catch(e){}}}
+
+/* ---------- herramienta de diseño web (solo el operador) ---------- */
+const temaHost=document.documentElement.getAttribute('data-theme');
+const HERO={t1:$('#h_t1').textContent,t2:$('#h_t2').textContent,lead:$('#h_lead').textContent};
+const DF={logo:'',color:false};
+S.cfgBase={...S.cfg};
+function limpiarDiseno(x){x=x&&typeof x==='object'?x:{};const s=(v,n)=>String(v??'').trim().slice(0,n),hex=s(x.acento,7),pc=x.comisionPct===''||x.comisionPct==null?'':+x.comisionPct,u=s(x.url,300);
+  return {nombre:s(x.nombre,40),lema:s(x.lema,80),url:/^https:\/\/[^\s<>"']+$/.test(u)?u:'',whatsapp:s(x.whatsapp,20).replace(/[^\d+]/g,''),acento:/^#[0-9a-fA-F]{6}$/.test(hex)?hex.toLowerCase():'',modo:['auto','claro','oscuro'].includes(x.modo)?x.modo:'auto',logo:fotoOk(x.logo)?String(x.logo):'',eyebrow:s(x.eyebrow,80),titulo:s(x.titulo,60),resalte:s(x.resalte,40),lead:s(x.lead,400),comisionPct:Number.isFinite(pc)&&pc>=0&&pc<=50?pc:''}}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const hexDe=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const lum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contraste=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const mezcla=(a,b,t)=>{const x=rgb(a),y=rgb(b);return hexDe(x.map((v,i)=>v+(y[i]-v)*t))};
+/* El acento se adapta al modo oscuro: se aclara hasta leerse bien sobre el fondo oscuro */
+function paleta(h){const tinta=contraste(h,'#ffffff')>=contraste(h,'#16191a')?'#ffffff':'#16191a';let osc=h,t=0;while(contraste(osc,'#1a1e1c')<4.5&&t<1){t+=.05;osc=mezcla(h,'#ffffff',t)}
+  return {claro:{seal:h,ink:tinta,soft:mezcla(h,'#ffffff',.86)},oscuro:{seal:osc,ink:contraste(osc,'#170a0c')>=4.5?'#170a0c':'#ffffff',soft:mezcla(h,'#111413',.75)}}}
+function avisoContraste(h){const m=[],c1=contraste(h,'#f8f8f5');if(c1<4.5)m.push(`El color no se lee bien como texto sobre el fondo claro (contraste ${c1.toFixed(1).replace('.',',')} a 1; lo mínimo legible es 4,5 a 1). Elija un tono más oscuro.`);
+  const p=paleta(h);if(contraste(h,p.claro.ink)<4.5)m.push('El texto de los botones no se lee bien sobre este color. Elija un tono más oscuro o más intenso.');return m.join(' ')}
+function aplicarDiseno(raw){const d=raw?limpiarDiseno(raw):null,B=S.cfgBase||S.cfg;S.diseno=d;
+  for(const k of ['nombre','lema','url','whatsapp'])S.cfg[k]=d&&d[k]?d[k]:B[k];S.cfg.comisionPct=d&&d.comisionPct!==''?d.comisionPct:B.comisionPct;
+  let css='';if(d&&d.acento){const p=paleta(d.acento),v=x=>`--seal:${x.seal};--seal-ink:${x.ink};--seal-soft:${x.soft}`;css=`:root{${v(p.claro)}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${v(p.oscuro)}}}:root[data-theme="dark"]{${v(p.oscuro)}}`}
+  let st=$('#diseno_css');if(!st){st=document.createElement('style');st.id='diseno_css';document.body.appendChild(st)}st.textContent=css;
+  const root=document.documentElement,m=d?d.modo:'auto';
+  if(m==='claro'||m==='oscuro'){root.setAttribute('data-theme',m==='claro'?'light':'dark');S.temaForzado=true}else if(S.temaForzado){if(temaHost)root.setAttribute('data-theme',temaHost);else root.removeAttribute('data-theme');S.temaForzado=false}
+  const lg=$('#logo'),sv=$('#sello_svg');if(d&&d.logo){lg.onerror=()=>{lg.hidden=true;sv.style.display=''};lg.src=d.logo;lg.hidden=false;sv.style.display='none'}else{lg.hidden=true;lg.removeAttribute('src');sv.style.display=''}
+  $('#h_t1').textContent=d&&d.titulo||HERO.t1;$('#h_t2').textContent=d&&d.resalte||HERO.t2;$('#h_lead').textContent=d&&d.lead||HERO.lead;
+  aplicarMarca();render()}
+function leerForm(){return limpiarDiseno({nombre:$('#d_nombre').value,lema:$('#d_lema').value,url:$('#d_url').value,whatsapp:$('#d_wa').value,acento:DF.color?$('#d_hex').value.trim():'',modo:$('#d_modo').value,logo:DF.logo,eyebrow:$('#d_eyebrow').value,titulo:$('#d_t1').value,resalte:$('#d_t2').value,lead:$('#d_lead').value,comisionPct:$('#d_comision').value===''?'':+$('#d_comision').value})}
+function previa(x){x=x||leerForm();$('#d_prev_nombre').textContent=x.nombre||S.cfg.nombre||'Martillo';$('#d_prev_lema').textContent=x.lema||'';const im=$('#d_prev_logo');if(x.logo){im.src=x.logo;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
+  const av=[];if(x.acento){const m=avisoContraste(x.acento);if(m)av.push(m)}const u=$('#d_url').value.trim();if(u&&!/^https:\/\//.test(u))av.push('El enlace público debe empezar por https://.');
+  const a=$('#d_aviso');a.textContent=av.join(' ');a.hidden=!av.length;return av}
+function cargarFormDiseno(){if(!S.admin)return;const d=S.disenoGuardado||{},set=(id,v)=>{$(id).value=v??''};
+  set('#d_nombre',S.cfg.nombre);set('#d_lema',S.cfg.lema);const ac=d.acento||'#8c1d2a';set('#d_color',ac);set('#d_hex',ac);DF.color=!!d.acento;DF.logo=d.logo||'';
+  set('#d_modo',d.modo||'auto');set('#d_eyebrow',d.eyebrow||'');$('#d_eyebrow').placeholder=$('#eyebrow').textContent;set('#d_t1',d.titulo||HERO.t1);set('#d_t2',d.resalte||HERO.t2);set('#d_lead',d.lead||HERO.lead);
+  set('#d_comision',comision());set('#d_url',S.cfg.url);set('#d_wa',S.cfg.whatsapp);previa();const p=$('#dis_pill');p.textContent=S.disenoGuardado?'Guardado':'Diseño original';p.className='pill mute'}
+function vivo(){const x=leerForm();S.disenoBorrador=x;aplicarDiseno(x);previa(x);const p=$('#dis_pill');p.textContent='Vista previa: sin guardar';p.className='pill warn';const g=$('#d_guardar');g.dataset.confirma='';g.textContent='Guardar diseño'}
+let disT;$('#dis_bloque').addEventListener('input',e=>{const id=e.target.id;if(id==='d_logo')return;
+  if(id==='d_color'){$('#d_hex').value=e.target.value;DF.color=true}
+  if(id==='d_hex'){DF.color=true;const h=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(h))$('#d_color').value=h.toLowerCase()}
+  clearTimeout(disT);disT=setTimeout(vivo,150)});
+$('#d_guardar').onclick=e=>{const b=e.currentTarget,x=leerForm(),av=previa(x);
+  if(av.length&&b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='Guardar de todos modos';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Guardar diseño'}},6000);return}
+  b.dataset.confirma='';b.textContent='Guardar diseño';
+  ADM(b,async()=>{const t=new Date().toISOString();await S.db.doc('config/diseno').set({...x,actualizado:t});S.disenoBorrador=null;S.disenoGuardado=x;aplicarDiseno(x);$('#d_estado').textContent='Guardado '+fecha(t);const p=$('#dis_pill');p.textContent='Guardado';p.className='pill ok'})};
+$('#d_descartar').onclick=()=>{S.disenoBorrador=null;aplicarDiseno(S.disenoGuardado);cargarFormDiseno();$('#d_estado').textContent='Cambios descartados.'};
+$('#d_logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)){e.target.value='';return toast('Use una imagen PNG, JPG, WEBP o SVG.')}if(f.size>2*1024*1024){e.target.value='';return toast('El logo debe pesar máximo 2 MB.')}
+  $('#d_estado').textContent='Subiendo logo…';try{const a=await almacenFotos(),r=await a.upload(f);if(r&&r.id){DF.logo='/_blob/'+r.id;vivo();$('#d_estado').textContent='Logo listo. Toque Guardar para que lo vean todos.'}}catch(err){$('#d_estado').textContent=err&&err.message&&/vista/.test(err.message)?err.message:'No se pudo subir el logo.'}finally{e.target.value=''}};
+$('#d_sinlogo').onclick=()=>{DF.logo='';vivo()};
 
 aplicarMarca();
 cargarArchivos();

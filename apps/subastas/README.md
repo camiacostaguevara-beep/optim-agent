@@ -8,17 +8,20 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 
 - Lista de lotes con la foto al lado de la descripción, el precio base y la cuenta regresiva al cierre. Un lote sin foto no se muestra al público ni se publica al importarlo.
 - Cada lote tiene enlace propio: `https://<sitio>/#lote-<número de lote>`. Es el que se configura en Custodia → Subastas → Catálogo web como `https://<sitio>/#lote-{lote}`.
-- **Vender con Martillo** (sección de la portada, `#vender`, con enlace en el menú y en la portada), para dueños de artículos nuevos o usados.
-  - Muestra cómo funciona, las tarifas (`comisionTramos`, `comisionMinima`, `ivaPct` en `config.json`), lo que no se recibe, lo que declara el vendedor y el aviso de garantía, retracto y datos.
-  - Simulador: con el estado y el precio de otros iguales (o el precio nuevo, si está sellado) calcula el rango esperado (±15 % sobre la referencia ajustada por estado), el precio base sugerido (65 % del centro) y cuánto recibe el dueño en la base y en el centro.
-  - Comisión por tramos marginales: 12 % hasta $1.000.000, 10 % hasta $5.000.000 y 7 % por encima, mínimo $10.000 y más IVA. Si no se vende, no se cobra nada.
-  - Estado "En preparación": se reciben **solicitudes**, no artículos, hasta que exista el contrato de consignación y lo revise el abogado.
-  - La solicitud exige de 1 a 6 fotos (se reducen a 1.600 px antes de subirlas), descripción y defectos, precio de referencia y base deseada, datos de contacto y cuatro declaraciones (propiedad y origen lícito, nada prohibido, tarifas, datos).
-  - El cliente ve sus solicitudes y su estado. En el sitio propio, la solicitud se envía a `apiUrl` (`{"tipo":"solicitud_venta",...}`) o se copia para WhatsApp, y las fotos se mandan aparte.
+- **Vendedores particulares** (sección «Vender», `#vender`): cualquier persona inscrita sube un producto nuevo o usado con un video de 15 a 60 segundos o de 1 a 5 fotos. La IA de la página llena el anuncio (título, descripción, categoría, estado, defectos, marca, color y un precio base sugerido), el vendedor lo corrige y ve cuánto recibe con la comisión (`comisionPct`, 10 % por defecto, editable en «Diseño de la página»). El operador lo revisa antes de publicarlo; el vendedor sigue su estado en «Mis productos».
+- **Propiedad sin factura.** Casi nada de segunda mano tiene factura, así que no se exige. El vendedor elige una prueba, que solo ve el operador y nunca se copia al lote:
+  - con factura: la foto de la factura o del soporte de compra;
+  - sin factura: una foto del producto junto a un papel con el código que le da la página (`MRT-` y 4 cifras) y la fecha escritos a mano, más cómo lo obtuvo (compra sin factura, regalo, herencia, compra a otra persona, otro), el año aproximado y una frase opcional.
+  - En celulares y computadores el IMEI o número de serie es obligatorio; el panel recuerda revisar el IMEI en la consulta oficial.
+  - La declaración es bajo la gravedad de juramento.
+  - En la pre-revisión, la IA recibe la prueba como última imagen y dice si ve el mismo producto con el código (`prueba_propiedad`: si, dudosa, no o sin_prueba). Sin prueba, o si no coincide, nunca sugiere aprobar.
+- **¿Es suyo?**: el dueño de un objeto describe lo que perdió; el agente lo compara con los lotes y el operador le pide una prueba antes de entregar.
+- **Agente de custodia** (panel): revisa plazo legal, foto, precio y estado de cada lote, separa lo roto para reciclaje y redacta los mensajes de WhatsApp.
 - Inscripción del postor: nombre, documento, celular, correo y ciudad, con aceptación de condiciones y autorización de datos (Ley 1581 de 2012).
 - Permisos para ofertar: el operador aprueba o rechaza cada inscripción (o entrega un código de postor en el modo sitio propio).
 - Oferta en sobre cerrado: nadie más ve el valor. El mínimo es el precio base; para subir una oferta hay que superar la anterior en el incremento configurado. Cada oferta recibe un código de recibo (`OF-XXXXXXXX`).
-- Panel del operador, bloque **Solicitudes de venta**: fotos, datos, precio y cuánto recibiría el cliente. Se acepta (para coordinar la recepción en Custodia: registro con video y apertura con autorización del remitente) o se rechaza con un motivo que el cliente ve. Todavía no se publican como lotes.
+- Panel del operador, bloque **Publicaciones de vendedores**: fotos o video, datos del vendedor, la prueba de propiedad y la pre-revisión del agente (puntaje, artículos prohibidos, coincidencia con las fotos, calidad y prueba). «Aprobar y publicar» copia las fotos del anuncio (no la prueba) al lote, con origen «Vendedor particular»; «Rechazar» deja un motivo que el vendedor ve.
+- Panel del operador, bloque **Diseño de la página**: nombre, lema, color, logo, textos de portada, comisión, enlace público y WhatsApp.
 - Panel del operador: pegar los lotes que copia Custodia o importar su .zip (lotes y fotos), fijar el cierre, aprobar inscripciones, ver ofertas por lote de mayor a menor, adjudicar, quitar lotes y descargar el CSV de ofertas. El enlace `#panel` abre directo en el panel.
 - Solo se adjudica después del cierre, y solo ofertas de postores aprobados, por al menos el precio base y con hora anterior al cierre. Un postor no puede ofertar hasta que cargan sus ofertas anteriores, para no borrarlas. La hora la pone el equipo del postor: no es una prueba, por eso el panel marca las dudosas en vez de confiar en ella.
 - El ganador ve "Usted ganó este lote" en su sobre; los demás ven "Adjudicado" sin saber a quién ni por cuánto (el ganador y el monto no están en ningún documento que ellos puedan leer).
@@ -34,9 +37,9 @@ Funciona completo, con base de datos compartida y estas reglas de acceso:
 | `lotes`, `resultados` (solo "adjudicado"), `subasta`, `aprobados` | todos | solo el operador (editores) |
 | `adjudicaciones/<lote>` (ganador y monto) | solo el operador | solo el operador |
 | `ganados/<id>` | el operador y el propio ganador | solo el operador |
-| `solicitudes/<id>` (artículos que ofrece un cliente) | el operador y el propio cliente | el propio cliente; el operador marca aceptada o rechazada |
+| `publicaciones/<id>`, `decisiones/<id>`, `reclamos/<id>`, `agente_publicaciones`, `agente_reclamos`, `config/diseno` | colecciones de vendedores, reclamos, agente y diseño, con 20 reglas en total declaradas al publicar (se conservan en cada nueva publicación) | |
 
-Las fotos de las solicitudes las sube el cliente, así que la página declara `assets: {upload: "interact"}`. Esas fotos solo se usan como imagen. Solo las ven las personas de la organización con sesión iniciada.
+Las fotos y videos de los vendedores los suben ellos mismos; la página solo los usa como imagen o video.
 | `postores/<id>` | el operador y el propio postor | el propio postor |
 | `ofertas/<id>` | el operador y el propio postor | el propio postor |
 
