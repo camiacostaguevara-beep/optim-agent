@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1796008642-c58e.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1796012416-e0bf.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -84,7 +84,10 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
 - **A subasta con un clic** (Inventario): botón por fila y casillas para varios,
   solo desde los 3 meses de ley o en rezago (antes muestra "subasta en N d").
   Los 3 meses son de calendario desde la llegada (1 de marzo → 1 de junio),
-  no 90 días redondeados.
+  no 90 días redondeados, y se exigen siempre, aunque ya haya acta de rezago
+  (si se corrige la fecha de llegada, el lote vuelve a quedar bloqueado).
+  «Subastar de una vez» registra el acta de un envío sin foto, pero no lo pasa
+  a subasta hasta que tenga foto.
   Un objeto ya abierto queda listo con el precio sugerido; uno cerrado queda
   en Subastas como "por abrir y fotografiar", con el botón "Abrir y
   fotografiar" (usa el testigo y el acta guardados). Un reclamo parecido pide

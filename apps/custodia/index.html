@@ -2258,10 +2258,14 @@ function abrirAntiguos(){
   $('#aa_go').onclick=async e=>{const acta=$('#aa_acta').value.trim(),fecha=$('#aa_fecha').value,ids=[...document.querySelectorAll('[data-aa]:checked')].map(x=>x.dataset.aa);
     if(!acta){toast('Escriba el número del acta de rezago');return}if(!$('#aa_ok').checked){toast('Confirme que el proceso de rezago ya se cumplió');return}if(!ids.length){toast('Elija al menos un envío');return}
     const b=e.target;b.disabled=true;b.textContent='Pasando…';const now=new Date().toISOString();let n=0;
-    for(const id of ids){const p=S.paq.find(x=>x.id===id);if(!p)continue;const sb=p.subasta||{},sug=p.fueraDeCaja?sugerido(p):0;
-      const upd={rezagoExterno:{acta:acta.slice(0,60),fecha:fecha||'',t:now,por:S.me||''},subasta:{...sb,lote:sb.lote||loteDe(p),estado:p.fueraDeCaja?(sug?'lista':''):'por_abrir',...(sug?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): pasa a subasta')};
+    let sinF=0;
+    for(const id of ids){const p=S.paq.find(x=>x.id===id);if(!p)continue;const sb=p.subasta||{},sug=p.fueraDeCaja&&fotosObjeto(p).length?sugerido(p):0;
+      const rz={acta:acta.slice(0,60),fecha:fecha||'',t:now,por:S.me||''};
+      /* Sin foto: queda el acta, pero no pasa a subasta hasta que tenga foto */
+      if(sinFoto(p)){if(await write(()=>S.db.collection('paquetes').doc(id).update({rezagoExterno:rz,historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): falta la foto para pasar a subasta')})))sinF++;continue}
+      const upd={rezagoExterno:rz,subasta:{...sb,lote:sb.lote||loteDe(p),estado:p.fueraDeCaja?(sug?'lista':''):'por_abrir',...(sug?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): pasa a subasta')};
       if(await write(()=>S.db.collection('paquetes').doc(id).update(upd)))n++}
-    toast(n+' envío(s) pasaron a Subastas con el acta '+acta);closeM();renderAll()};
+    toast(n+' envío(s) pasaron a Subastas con el acta '+acta+(sinF?` · ${sinF} sin foto: agrégueles foto para subastarlos`:''));closeM();renderAll()};
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-antiguos]');if(t)abrirAntiguos()});
 const avisoAntiguos=()=>{const n=antiguos().length;return n?`<div class="alert k"><span><b>${n}</b> envío(s) llevan 3 meses o más y no tienen rezago registrado en Custodia. Si ya cumplieron el proceso de rezago antes, se pueden subastar de una vez.</span><button class="btn red sm" data-antiguos type="button">Subastar de una vez</button></div>`:''};
@@ -2289,13 +2293,16 @@ async function pasarASubasta(ids,btn){
   const clave=ids.join(','),dudas=ps.filter(p=>openClaim(p));
   if(dudas.length&&!ASUB_AVISO[clave]){ASUB_AVISO[clave]=1;setTimeout(()=>delete ASUB_AVISO[clave],8000);
     toast(dudas.length===1?'Ojo: '+dudas[0].codigo+' se parece a un reclamo abierto. Toque de nuevo para pasarlo igual.':dudas.length+' se parecen a reclamos abiertos. Toque de nuevo para pasarlos igual.');return}
-  if(btn){btn.disabled=true;btn.textContent='Pasando…'}
-  const now=new Date().toISOString();let listos=0,porAbrir=0;
+  const txt0=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Pasando…'}
+  const now=new Date().toISOString();let listos=0,porAbrir=0,hechos=0;
   for(const p of ps){const sb=p.subasta||{},lote=sb.lote||loteDe(p);let upd;
-    if(p.fueraDeCaja){const sug=fotosObjeto(p).length?sugerido(p):0;upd={subasta:{...sb,lote,estado:sug?'lista':'',...(sug?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Pasado a subasta desde el Inventario'+(sug?', precio base '+money(sug):''))};if(sug)listos++}
-    else{upd={subasta:{...sb,lote,estado:'por_abrir',marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Pasado a subasta desde el Inventario: falta abrirlo y fotografiar el objeto')};porAbrir++}
-    await write(()=>S.db.collection('paquetes').doc(p.id).update(upd));INVSEL.delete(p.id)}
-  toast(`${ps.length} pasado(s) a Subastas`+(porAbrir?` · ${porAbrir} por abrir y fotografiar`:'')+(listos?` · ${listos} con precio aprobado`:''));renderInv();
+    if(p.fueraDeCaja){const sug=fotosObjeto(p).length?sugerido(p):0;upd={subasta:{...sb,lote,estado:sug?'lista':'',...(sug?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Pasado a subasta desde el Inventario'+(sug?', precio base '+money(sug):''))}}
+    else upd={subasta:{...sb,lote,estado:'por_abrir',marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Pasado a subasta desde el Inventario: falta abrirlo y fotografiar el objeto')};
+    if(!await write(()=>S.db.collection('paquetes').doc(p.id).update(upd)))continue;
+    INVSEL.delete(p.id);hechos++;if(!p.fueraDeCaja)porAbrir++;else if(upd.subasta.estado==='lista')listos++}
+  if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=txt0}
+  if(!hechos){toast('No se pudo pasar ninguno a Subastas');renderInv();return}
+  toast(`${hechos} pasado(s) a Subastas`+(hechos<ps.length?` · ${ps.length-hechos} no se guardaron`:'')+(porAbrir?` · ${porAbrir} por abrir y fotografiar`:'')+(listos?` · ${listos} con precio aprobado`:''));renderInv();
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-asub]');if(t)pasarASubasta(t.dataset.asub.split(','),t)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.invsel){t.checked?INVSEL.add(t.dataset.invsel):INVSEL.delete(t.dataset.invsel);renderInv();return}
@@ -2319,6 +2326,7 @@ const sugerido=p=>{const r=referencia(p);return r?Math.max(1000,Math.round(r.v*(
 const precioBase=p=>+(p.subasta||{}).precioBase||sugerido(p);
 function legalSubasta(p){
   if(openClaim(p))return {ok:false,txt:'Tiene un reclamo abierto que puede ser suyo: no lo subaste.'};
+  if(!cumple3m(p))return {ok:false,txt:'Aún no cumple 3 meses desde que llegó: se puede subastar desde el '+fdate(finRezago(p).toISOString())+'.'};
   if(p.rezagoExterno&&p.rezagoExterno.acta)return {ok:true,txt:'Rezago cumplido antes de usar Custodia: acta '+p.rezagoExterno.acta+(p.rezagoExterno.fecha?' del '+fdate(p.rezagoExterno.fecha):'')+'.'};
   const r=p.rezagoId&&S.rez.find(x=>x.id===p.rezagoId);if(!r)return {ok:false,txt:'Falta declararlo en rezago (pestaña Rezago y disposición).'};
   const ps=r.pasos||{},recOk=Date.now()>Date.parse(r.recuperacionHasta),lim=ps.icbf&&ps.icbf.limite;

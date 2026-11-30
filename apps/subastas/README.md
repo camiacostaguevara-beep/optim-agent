@@ -12,7 +12,7 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 - Permisos para ofertar: el operador aprueba o rechaza cada inscripción (o entrega un código de postor en el modo sitio propio).
 - Oferta en sobre cerrado: nadie más ve el valor. El mínimo es el precio base; para subir una oferta hay que superar la anterior en el incremento configurado. Cada oferta recibe un código de recibo (`OF-XXXXXXXX`).
 - Panel del operador: pegar los lotes que copia Custodia o importar su .zip (lotes y fotos), fijar el cierre, aprobar inscripciones, ver ofertas por lote de mayor a menor, adjudicar, quitar lotes y descargar el CSV de ofertas. El enlace `#panel` abre directo en el panel.
-- Solo se adjudican ofertas de postores aprobados, por al menos el precio base y con hora anterior al cierre. La hora la pone el equipo del postor: no es una prueba, por eso el panel marca las dudosas en vez de confiar en ella.
+- Solo se adjudica después del cierre, y solo ofertas de postores aprobados, por al menos el precio base y con hora anterior al cierre. Un postor no puede ofertar hasta que cargan sus ofertas anteriores, para no borrarlas. La hora la pone el equipo del postor: no es una prueba, por eso el panel marca las dudosas en vez de confiar en ella.
 - El ganador ve "Usted ganó este lote" en su sobre; los demás ven "Adjudicado" sin saber a quién ni por cuánto (el ganador y el monto no están en ningún documento que ellos puedan leer).
 
 ## Dos formas de usarlo

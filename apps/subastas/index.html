@@ -293,7 +293,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <div class="fila"><h3 style="margin-right:auto">Ofertas por lote</h3><button class="btn alt sm" id="of_csv" type="button">Descargar CSV</button></div>
         <p>Ordenadas de mayor a menor. Adjudique cuando cierre la subasta: solo el ganador ve que ganó y por cuánto; los demás ven «Adjudicado».</p>
         <div id="of_lista"></div>
-        <p id="of_nota" class="mono" style="font-size:12px;color:var(--muted)" hidden>No se pueden adjudicar ofertas de postores sin aprobar, por debajo de la base ni con hora posterior al cierre. La hora la registra el equipo del postor: si una oferta le parece sospechosa, confírmela con él antes de adjudicar.</p>
+        <p id="of_nota" class="mono" style="font-size:12px;color:var(--muted)" hidden>Se adjudica después del cierre. No se pueden adjudicar ofertas de postores sin aprobar, por debajo de la base ni con hora posterior al cierre. La hora la registra el equipo del postor: si una oferta le parece sospechosa, confírmela con él antes de adjudicar.</p>
       </div>
     </div>
   </div>
@@ -456,6 +456,8 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
   if(e==='nuevo')return inscripcion(()=>ofertar(code));
   if(e==='codigo')return pedirCodigo(()=>ofertar(code));
   if(e==='pendiente'||e==='rechazado')return miCuenta();
+  /* Sin sus ofertas cargadas, guardar reemplazaría las de otros lotes */
+  if(S.modo==='db'&&!S.miasListas)return toast('Cargando sus ofertas. Intente de nuevo en un momento.');
   const d=$('#dlg'),min=minimo(l),mia=S.mias[l.lote];
   const sug=[min,Math.ceil(min*1.1/1000)*1000,Math.ceil(min*1.25/1000)*1000].filter((v,i,a)=>a.indexOf(v)===i);
   d.innerHTML=`<form novalidate><span class="num">${esc(l.lote)}</span><h2 style="font-size:26px">${esc(l.titulo)}</h2>
@@ -471,7 +473,7 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
   d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{inp.value=(+b.dataset.v).toLocaleString('es-CO')});
   d.querySelector('[data-cerrar]').onclick=()=>d.close();
   d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const v=val(),err=$('#o_err');const falla=m=>{err.textContent=m;err.hidden=false};
-    if(!(v>=min))return falla(`La oferta mínima es ${money(min)}.`);if(v>(+l.precio_base||1)*50)return falla('Ese valor parece un error de digitación. Revíselo.');if(!$('#o_ok').checked)return falla('Confirme que entiende las condiciones.');
+    if(!(v>=min))return falla(`La oferta mínima es ${money(min)}.`);if(v>(+l.precio_base>0?+l.precio_base*50:5e8))return falla('Ese valor parece un error de digitación. Revíselo.');if(!$('#o_ok').checked)return falla('Confirme que entiende las condiciones.');
     if(!abierto(l))return falla('El lote cerró mientras escribía.');
     const b=$('#o_btn');b.disabled=true;b.textContent='Sellando…';
     const t=new Date().toISOString();const codigo='OF-'+(await sha([l.lote,v,t,S.uid||(ls.get('martillo_postor')||{}).documento].join('|'))).slice(0,8).toUpperCase();
@@ -509,10 +511,11 @@ function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
   const L=todosLotes();const codes=[...new Set([...L.map(l=>l.lote),...Object.keys(porLote)])];
   $('#of_lista').innerHTML=codes.map(c=>{const l=L.find(x=>x.lote===c)||{lote:c,titulo:'(lote retirado)',precio_base:0,fotos:[]};const res=S.adjud[c]||S.resultados[c];const fin=cierreDe(l);
     /* Una oferta solo se puede adjudicar si llegó antes del cierre, de un postor aprobado y por al menos el precio base */
-    const os=(porLote[c]||[]).map(o=>{const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado',tarde=!!(fin&&o.t&&new Date(o.t)>new Date(fin)),bajo=+o.monto<(+l.precio_base||0);return {...o,ok,tarde,bajo,valida:ok&&!tarde&&!bajo}}).sort((a,b)=>(b.valida-a.valida)||(b.monto-a.monto));
+    const cerrada=!!(fin&&new Date(fin)<=Date.now());
+    const os=(porLote[c]||[]).filter(o=>Number.isFinite(+o.monto)&&+o.monto>0).map(o=>{const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado',tarde=!!(fin&&o.t&&new Date(o.t)>new Date(fin)),bajo=+o.monto<(+l.precio_base||0);return {...o,ok,tarde,bajo,valida:ok&&!tarde&&!bajo}}).sort((a,b)=>(b.valida-a.valida)||(b.monto-a.monto));
     const sinFoto=S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!l.fotos.length;
     return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
-    ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const avisos=[!o.ok&&'sin aprobar',o.tarde&&'después del cierre',o.bajo&&'menor que la base'].filter(Boolean);return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${avisos.map(x=>` <span class="pill warn">${x}</span>`).join('')}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):o.valida?`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${o.monto}">Adjudicar</button>`:'<span style="color:var(--muted)">No se puede adjudicar</span>'}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>';
+    ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const avisos=[!o.ok&&'sin aprobar',o.tarde&&'después del cierre',o.bajo&&'menor que la base'].filter(Boolean);return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${avisos.map(x=>` <span class="pill warn">${x}</span>`).join('')}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(+o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):!o.valida?'<span style="color:var(--muted)">No se puede adjudicar</span>':!cerrada?`<span style="color:var(--muted)">${fin?'Se adjudica al cierre':'Fije el cierre para adjudicar'}</span>`:`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${esc(+o.monto)}">Adjudicar</button>`}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>';
   $('#of_nota').hidden=!codes.length}
 
 const ADM=async(btn,fn)=>{if(btn.dataset.ocupado)return;btn.dataset.ocupado=1;btn.disabled=true;try{await fn()}catch(e){toast('No se pudo guardar. Intente de nuevo.')}finally{delete btn.dataset.ocupado;btn.disabled=false}};
@@ -547,43 +550,46 @@ $('#of_csv').onclick=async()=>{const filas=[['lote','titulo','postor','documento
 
 function cargarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 /* Publica los lotes de un catálogo de Custodia: fotos dentro del .zip, o pegadas como data:image (botón «Publicar en la página») */
-let importando=false;const cola=[],sinFotoPend=new Set();
+let importando=false;const cola=[],avisosCola=[];
 async function almacenFotos(){const a=S.assetsP?await S.assetsP.catch(()=>null):null;if(!a)throw new Error('Esta vista no puede guardar fotos. Abra la página con su cuenta de editor e intente de nuevo.');return a}
 async function importar(cat,zip){const st=$('#imp_estado');
   if(!S.db||!S.admin)throw new Error('Solo el operador puede publicar lotes.');
   const L=(cat&&Array.isArray(cat.lotes)?cat.lotes:[]).map(normalLote).filter(Boolean);if(!L.length)throw new Error('No se encontraron lotes en lo que pegó o subió.');
   st.textContent='Preparando el almacén de fotos…';const assets=await almacenFotos();
-  let n=0,fotos=0;const hechos=[];
+  let n=0,fotos=0;const hechos=[],sinFoto=[];
   for(const x of L){st.textContent=`Publicando ${++n} de ${L.length}: ${x.lote}…`;const raw=(cat.lotes.find(r=>String(r.lote).slice(0,60)===x.lote)||{}).fotos||[];const urls=[];
     for(const p of raw.slice(0,8)){const f=String(p||'');let blob=null;
       const m=f.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
       if(m){const bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:m[1]})}
-      else if(zip){const zf=zip.file(f);if(zf){const tipo=/\.png$/i.test(f)?'image/png':/\.webp$/i.test(f)?'image/webp':'image/jpeg';blob=new Blob([await zf.async('blob')],{type:tipo})}}
       else if(/^https:\/\//.test(f)){urls.push(f);continue}
+      else if(zip){const zf=zip.file(f);if(zf){const tipo=/\.png$/i.test(f)?'image/png':/\.webp$/i.test(f)?'image/webp':'image/jpeg';blob=new Blob([await zf.async('blob')],{type:tipo})}}
       if(!blob)continue;
       try{const r=await assets.upload(blob);const u=r&&r.id?'/_blob/'+r.id:String((r&&r.url)||'');if(fotoOk(u)){urls.push(u);fotos++}}catch(e){if(e&&e.code==='quota_exceeded')throw new Error('Se llenó el espacio de fotos de la página. Quite lotes viejos e intente de nuevo.')}}
     /* Ningún lote sale a la página sin foto */
-    if(!urls.length){sinFotoPend.add(x.lote);continue}
-    sinFotoPend.delete(x.lote);x.fotos=urls;x.importado=new Date().toISOString();await S.db.doc('lotes/'+idSeguro(x.lote)).set(x);hechos.push(x)}
-  const sf=[...sinFotoPend],falta=sf.length?` No se publicaron ${sf.length} sin foto: ${sf.join(', ')}. Tómeles la foto en Custodia y vuelva a publicarlos.`:'';
+    if(!urls.length){sinFoto.push(x.lote);continue}
+    x.fotos=urls;x.importado=new Date().toISOString();await S.db.doc('lotes/'+idSeguro(x.lote)).set(x);hechos.push(x)}
+  const falta=sinFoto.length?` No se publicaron ${sinFoto.length} sin foto: ${sinFoto.join(', ')}. Tómeles la foto en Custodia y vuelva a publicarlos.`:'';
   if(!hechos.length)throw new Error('No se publicó ningún lote: ninguno trae una foto que se pueda guardar.'+falta);
-  st.textContent=`Listo: ${hechos.length} lote(s) y ${fotos} foto(s) publicados.`+falta;toast(`${hechos.length} lote(s) publicados en la página`);
-  setTimeout(()=>{location.hash='lote-'+idSeguro(hechos[0].lote)},400)}
+  toast(`${hechos.length} lote(s) publicados en la página`);
+  setTimeout(()=>{location.hash='lote-'+idSeguro(hechos[0].lote)},400);
+  return `Listo: ${hechos.length} lote(s) y ${fotos} foto(s) publicados.`+falta}
 async function importarSeguro(fn){if(importando){cola.push(fn);toast('En cola: se publica cuando terminen los lotes anteriores.');return}importando=true;const st=$('#imp_estado');
-  try{await fn()}catch(err){st.textContent=(err&&err.message&&!/^[A-Z_]+$/.test(err.message)&&!/JSON|token/i.test(err.message)?err.message:'No se pudo leer. Vuelva a tocar «Publicar en la página» en Custodia y pegue de nuevo.')}
-  finally{importando=false;if(cola.length)importarSeguro(cola.shift())}}
+  let msg;try{msg=await fn()}catch(err){msg=(err&&err.message&&!/^[A-Z_]+$/.test(err.message)&&!/JSON|token/i.test(err.message)?err.message:'No se pudo leer. Vuelva a tocar «Publicar en la página» en Custodia y pegue de nuevo.')}
+  /* Si había grupos en cola, se muestran los mensajes de todos */
+  if(msg)avisosCola.push(msg);st.textContent=avisosCola.join(' · ');
+  importando=false;if(cola.length)importarSeguro(cola.shift());else avisosCola.length=0}
 $('#imp_btn').onclick=e=>{const f=$('#imp_archivo').files[0];if(!f)return toast('Elija el archivo .zip o .json.');const b=e.currentTarget;b.disabled=true;
   importarSeguro(async()=>{let cat,zip=null;
     if(/\.zip$/i.test(f.name)||f.type.includes('zip')){$('#imp_estado').textContent='Abriendo el .zip…';if(!window.JSZip)await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');zip=await JSZip.loadAsync(f);const j=zip.file('catalogo.json');if(!j)throw new Error('El .zip no trae catalogo.json. Use el que exporta Custodia.');cat=JSON.parse(await j.async('string'))}
     else cat=JSON.parse(await f.text());
-    await importar(cat,zip);$('#imp_archivo').value=''}).finally(()=>b.disabled=false)};
+    const msg=await importar(cat,zip);$('#imp_archivo').value='';return msg}).finally(()=>b.disabled=false)};
 const pegar=$('#imp_pegar');
-function publicarPegado(t){t=String(t||'').trim();if(!t.startsWith('{'))return;pegar.value='';const fn=()=>importar(JSON.parse(t),null);importarSeguro(fn)}
+function publicarPegado(t){t=String(t||'').trim();if(!t.startsWith('{'))return;pegar.value='';importarSeguro(()=>importar(JSON.parse(t),null))}
 pegar.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t){e.preventDefault();publicarPegado(t)}});
 pegar.addEventListener('input',()=>{const t=pegar.value.trim();if(t.startsWith('{')&&t.endsWith('}'))publicarPegado(t)});
 
 /* ---------- navegación por enlace ---------- */
-function marcarHash(scroll=true){const h=decodeURIComponent(location.hash.slice(1));
+function marcarHash(scroll=true){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
   if(h==='panel'){if(S.admin&&scroll)$('#panel').scrollIntoView();return}
   if(!h.startsWith('lote-'))return;const el=document.getElementById(h);if(!el)return;
   document.querySelectorAll('.lote.marcado').forEach(x=>x!==el&&x.classList.remove('marcado'));el.classList.add('marcado');if(scroll)el.scrollIntoView({block:'start'})}
@@ -606,7 +612,7 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
   let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
   if(!db)return;
   const uid=user?await user.id().catch(()=>null):null;
-  S.db=db;S.user=user;S.uid=uid;S.modo='db';S.mias={};
+  S.db=db;S.user=user;S.uid=uid;S.modo='db';S.mias={};S.miasListas=false;
   S.admin=user?!!(await user.canEdit().catch(()=>false)):false;
   const w=user?await user.can('data.write').catch(()=>null):null;S.puedeEscribir=w!==false;
   aplicarMarca();
@@ -618,7 +624,7 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
   if(uid){
     db.doc('postores/'+uid).onSnapshot(s=>{S.postor=s.exists?s.data():null;cuenta()},err);
     db.doc('aprobados/'+uid).onSnapshot(s=>{const antes=S.aprobacion&&S.aprobacion.estado;S.aprobacion=s.exists?s.data():null;if(antes!=='aprobado'&&S.aprobacion&&S.aprobacion.estado==='aprobado'&&S.postor)toast('Su inscripción fue aprobada. Ya puede ofertar.');cuenta()},err);
-    db.doc('ofertas/'+uid).onSnapshot(s=>{S.mias=(s.exists&&s.data()&&s.data().lotes)||{};render()},err);
+    db.doc('ofertas/'+uid).onSnapshot(s=>{S.mias=(s.exists&&s.data()&&s.data().lotes)||{};S.miasListas=true;render()},err);
     db.doc('ganados/'+uid).onSnapshot(s=>{S.ganados={};for(const g of Object.values((s.exists&&s.data()&&s.data().lotes)||{}))if(g&&g.lote)S.ganados[g.lote]=g;render()},err)}
   if(S.admin){$('#panel').hidden=false;$('#ir_panel').hidden=false;
     S.assetsP=window.claude.use('assets');S.assetsP.catch(()=>{});window.claude.use('downloads').then(d=>S.downloads=d).catch(()=>{});
