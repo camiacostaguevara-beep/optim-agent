@@ -28,5 +28,13 @@
     }
   },
   "seguroPct": 2,
-  "seguroMin": 650
+  "seguroMin": 650,
+  "envioGratisDesde": 300000,
+  "limites": {
+    "pesoMax": 30,
+    "ladoMax": 120,
+    "sumaMax": 200,
+    "factorVol": 5000
+  },
+  "altoValorDesde": 1000000
 }
