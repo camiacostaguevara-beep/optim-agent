@@ -6,13 +6,14 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 
 ## Qué hace
 
-- Lista de lotes con la foto al lado de la descripción, el precio base y la cuenta regresiva al cierre.
+- Lista de lotes con la foto al lado de la descripción, el precio base y la cuenta regresiva al cierre. Un lote sin foto no se muestra al público ni se publica al importarlo.
 - Cada lote tiene enlace propio: `https://<sitio>/#lote-<número de lote>`. Es el que se configura en Custodia → Subastas → Catálogo web como `https://<sitio>/#lote-{lote}`.
 - Inscripción del postor: nombre, documento, celular, correo y ciudad, con aceptación de condiciones y autorización de datos (Ley 1581 de 2012).
 - Permisos para ofertar: el operador aprueba o rechaza cada inscripción (o entrega un código de postor en el modo sitio propio).
 - Oferta en sobre cerrado: nadie más ve el valor. El mínimo es el precio base; para subir una oferta hay que superar la anterior en el incremento configurado. Cada oferta recibe un código de recibo (`OF-XXXXXXXX`).
-- Panel del operador: importar el .zip que exporta Custodia (lotes y fotos), fijar el cierre, aprobar inscripciones, ver ofertas por lote de mayor a menor, adjudicar, quitar lotes y descargar el CSV de ofertas.
-- El ganador ve "Usted ganó este lote" en su sobre; los demás ven "Adjudicado" sin saber a quién ni por cuánto.
+- Panel del operador: pegar los lotes que copia Custodia o importar su .zip (lotes y fotos), fijar el cierre, aprobar inscripciones, ver ofertas por lote de mayor a menor, adjudicar, quitar lotes y descargar el CSV de ofertas. El enlace `#panel` abre directo en el panel.
+- Solo se adjudican ofertas de postores aprobados, por al menos el precio base y con hora anterior al cierre. La hora la pone el equipo del postor: no es una prueba, por eso el panel marca las dudosas en vez de confiar en ella.
+- El ganador ve "Usted ganó este lote" en su sobre; los demás ven "Adjudicado" sin saber a quién ni por cuánto (el ganador y el monto no están en ningún documento que ellos puedan leer).
 
 ## Dos formas de usarlo
 
@@ -22,7 +23,9 @@ Funciona completo, con base de datos compartida y estas reglas de acceso:
 
 | Colección | Quién lee | Quién escribe |
 |---|---|---|
-| `lotes`, `resultados`, `subasta`, `aprobados` | todos | solo el operador (editores) |
+| `lotes`, `resultados` (solo "adjudicado"), `subasta`, `aprobados` | todos | solo el operador (editores) |
+| `adjudicaciones/<lote>` (ganador y monto) | solo el operador | solo el operador |
+| `ganados/<id>` | el operador y el propio ganador | solo el operador |
 | `postores/<id>` | el operador y el propio postor | el propio postor |
 | `ofertas/<id>` | el operador y el propio postor | el propio postor |
 
@@ -63,8 +66,9 @@ printf '%s' 'CODIGO-DEL-POSTOR' | sha256sum
 
 1. Custodia abre los paquetes que cumplieron el rezago, toma la foto del objeto fuera de la caja y le pone precio base.
 2. En Custodia → Subastas se toca «Publicar en la página» (un lote) o «Publicar listos en la página» (todos). Custodia copia los lotes con sus fotos y muestra el botón «Abrir la página de subastas».
-3. En Martillo → Panel del operador se pega en el recuadro «Pegar lotes de Custodia». Los lotes quedan publicados con sus fotos y la página salta al primero. También se puede subir el .zip o el .json que exporta Custodia.
-4. Al cierre, el operador adjudica cada lote y descarga el CSV. El resultado de la venta se registra en Custodia (Subastas → Vendido) para la liquidación.
+3. En Martillo → Panel del operador se pega en el recuadro «Pegar lotes de Custodia». Los lotes quedan publicados con sus fotos y la página salta al primero. También se puede subir el .zip o el .json que exporta Custodia. Si se pega otro grupo mientras se publica el anterior, queda en cola.
+4. De vuelta en Custodia se toca «Ya quedó en la página». Hasta entonces el lote figura como "copiado, falta pegarlo".
+5. Al cierre, el operador adjudica cada lote y descarga el CSV. El resultado de la venta se registra en Custodia (Subastas → Vendido) para la liquidación.
 
 ## Condiciones legales
 
@@ -74,5 +78,5 @@ Las condiciones que muestra la página son un punto de partida: origen de los ob
 
 - `index.html`: la página.
 - `config.json`: marca y reglas de la subasta (valores de ejemplo).
-- `catalogo.json`: tres lotes de ejemplo sin fotos. La vista previa publicada usa fotos de prueba que no están en el repositorio.
+- `catalogo.json`: tres lotes de ejemplo sin fotos, así que no se muestran (todo lote necesita foto). La vista previa publicada usa fotos de prueba que no están en el repositorio.
 - `fotos/`: ignorada por git; ahí van las fotos reales al montar el sitio.

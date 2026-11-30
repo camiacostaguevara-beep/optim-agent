@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1795966991-17f7.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1796008642-c58e.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -36,7 +36,12 @@ listos en la página» para todos): Custodia copia los lotes con sus fotos y
 abre el Panel del operador del sitio de subastas con marca propia, Martillo
 (`apps/subastas`), donde se pegan y quedan publicados. Solo se publican los
 que cumplen el rezago, con precio aprobado y foto del objeto; si falta algo,
-el botón dice qué y ofrece corregir la fecha de llegada o registrar el acta.
+el botón dice qué y ofrece corregir la fecha de llegada, registrar el acta o
+agregar la foto (con un reclamo abierto solo avisa que no se subaste).
+Copiar no cuenta como publicar: el lote queda "copiado, falta pegarlo en la
+página" hasta que el personal toca «Ya quedó en la página»; solo entonces
+aparece el enlace al lote. El .zip queda registrado aparte como "en catálogo
+.zip".
 El .zip de Catálogo web sigue sirviendo para otros sistemas. Allí se hacen la inscripción con aprobación, las
 ofertas en sobre cerrado y la adjudicación. El enlace de cada lote se
 configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
@@ -78,6 +83,8 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
   abrió; resumen por sede.
 - **A subasta con un clic** (Inventario): botón por fila y casillas para varios,
   solo desde los 3 meses de ley o en rezago (antes muestra "subasta en N d").
+  Los 3 meses son de calendario desde la llegada (1 de marzo → 1 de junio),
+  no 90 días redondeados.
   Un objeto ya abierto queda listo con el precio sugerido; uno cerrado queda
   en Subastas como "por abrir y fotografiar", con el botón "Abrir y
   fotografiar" (usa el testigo y el acta guardados). Un reclamo parecido pide
@@ -88,6 +95,10 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
   una vez registrando el acta del rezago ya cumplido por fuera
   (`rezagoExterno`), con confirmación de publicación, plazo e ICBF.
 - La admisión exige peso y medidas y marca si va en vinipel.
+- **Todo envío con foto**: el registro no se guarda si el video no deja
+  ninguna foto. El Inventario avisa cuántos envíos no tienen foto y los lista
+  para agregarla. Sin foto un envío no pasa a subasta, no se aprueba su precio
+  base y no se publica en la página.
 - El 3D no se carga en celulares básicos ni con ahorro de datos.
 - Portada de la galería: `portada.png`.
 
