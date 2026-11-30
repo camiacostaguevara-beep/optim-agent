@@ -612,7 +612,7 @@ function miCuenta(){const d=$('#dlg'),e=estadoPostor(),p=S.modo==='db'?S.postor:
 
 /* Inscripción según el rol: para comprar pide la dirección de entrega; para vender, no. Las dos piden cédula y autorizar la consulta de antecedentes. */
 const DOCS={CC:/^\d{6,10}$/,CE:/^[0-9A-Za-z]{6,12}$/,PPT:/^[0-9A-Za-z]{6,15}$/,Pasaporte:/^[0-9A-Za-z]{6,15}$/};
-function inscripcion(siguiente,rol){rol=rol==='vender'?'vender':'comprar';const d=$('#dlg');const prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ls.get('martillo_borrador')||{},en=prev.entrega||{},comprar=rol==='comprar';
+function inscripcion(siguiente,rol){rol=rol==='vender'?'vender':'comprar';const d=$('#dlg');const prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ls.get('martillo_borrador')||{},comprar=rol==='comprar',en=(comprar?prev.entrega||prev.domicilio:prev.domicilio||prev.entrega)||{};
   if(S.modo==='db'&&!S.puedeEscribir){d.innerHTML=`<div class="cuerpo"><h2>Inscripción</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para inscribirse.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
   d.innerHTML=`<form id="f_ins" novalidate><h2>${comprar?'Inscripción para comprar':'Inscripción para vender'}</h2><p class="sub">${comprar?'Con estos datos verificamos su identidad y le enviamos lo que gane.':'Con estos datos verificamos su identidad y le pagamos lo que venda.'} Solo los ve el operador.</p>
   <div class="campos">
@@ -622,7 +622,7 @@ function inscripcion(siguiente,rol){rol=rol==='vender'?'vender':'comprar';const 
    <label class="campo">Celular de contacto<input id="i_cel" type="tel" autocomplete="tel" value="${esc(prev.celular||'')}" placeholder="3001234567"></label>
    <label class="campo">Correo (opcional)<input id="i_correo" type="email" autocomplete="email" value="${esc(prev.correo||'')}"></label>
   </div>
-  ${comprar?`<fieldset class="prop"><legend>Dirección de entrega (obligatoria)</legend><p class="nota" style="margin:0">Aquí le llega lo que gane. Solo la ven el operador y la transportadora que lo entrega.</p>
+  <fieldset class="prop"><legend>${comprar?'Dirección de entrega (obligatoria)':'Dirección de residencia (obligatoria)'}</legend><p class="nota" style="margin:0">${comprar?'Aquí le llega lo que gane. Solo la ven el operador y la transportadora que lo entrega.':'Con ella verificamos su identidad y la proponemos como dirección de recogida de lo que venda. Solo la ve el operador; nunca se publica.'}</p>
    <div class="campos">
     <label class="campo full">Dirección<input id="i_dir" type="text" maxlength="120" autocomplete="street-address" placeholder="Ej.: Calle 45 # 12-30" value="${esc(en.direccion||'')}"></label>
     <label class="campo">Apartamento, torre, oficina<input id="i_comp" type="text" maxlength="80" value="${esc(en.complemento||'')}"></label>
@@ -630,11 +630,11 @@ function inscripcion(siguiente,rol){rol=rol==='vender'?'vender':'comprar';const 
     <label class="campo">Ciudad o municipio<input id="i_ciudad" type="text" maxlength="60" autocomplete="address-level2" value="${esc(en.ciudad||prev.ciudad||'')}"></label>
     <label class="campo">Departamento<select id="i_depto"><option value="">Elija uno</option>${DEPTOS.map(x=>`<option${en.departamento===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
    </div></fieldset>
-   <fieldset class="prop"><legend>¿Qué le interesa? (opcional)</legend><p class="nota" style="margin:0">Le avisamos cuando entre algo así. Marque todo lo que quiera.</p>
+  ${comprar?`<fieldset class="prop"><legend>¿Qué le interesa? (opcional)</legend><p class="nota" style="margin:0">Le avisamos cuando entre algo así. Marque todo lo que quiera.</p>
     <div class="fila">${SEGMENTOS.map(g=>`<label class="check" style="flex:0 0 auto"><input type="checkbox" data-int="${g.id}"${(prev.intereses||[]).includes(g.id)?' checked':''}> <span>${esc(g.nombre)}</span></label>`).join('')}</div>
     <label class="campo">Prefiero<select id="i_pref"><option value="ambos">Nuevo o usado</option><option value="nuevo"${prev.preferencia==='nuevo'?' selected':''}>Solo nuevo</option><option value="usado"${prev.preferencia==='usado'?' selected':''}>Solo usado</option></select></label>
     <label class="check"><input id="i_avisos" type="checkbox"${prev.avisos?' checked':''}> <span>Quiero recibir por WhatsApp los lotes que coinciden con mis intereses. Puedo darme de baja cuando quiera.</span></label>
-   </fieldset>`:`<label class="campo full">Ciudad<input id="i_ciudad" type="text" maxlength="60" autocomplete="address-level2" value="${esc(prev.ciudad||'')}"></label>`}
+   </fieldset>`:''}
   <label class="check"><input id="i_terminos" type="checkbox"> <span>Leí y acepto las condiciones de la subasta.</span></label>
   <label class="check"><input id="i_antec" type="checkbox"> <span>Autorizo que el operador verifique mi identidad y consulte mis antecedentes en las fuentes públicas oficiales (Policía Nacional, Procuraduría y Contraloría).</span></label>
   ${comprar?'<label class="check"><input id="i_entrega" type="checkbox"> <span>Autorizo enviar mi nombre, celular y dirección de entrega a la transportadora cuando gane un lote.</span></label>':''}
@@ -644,15 +644,17 @@ function inscripcion(siguiente,rol){rol=rol==='vender'?'vender':'comprar';const 
   const f=d.querySelector('form');d.querySelector('[data-cerrar]').onclick=()=>d.close();
   const v=id=>($(id)||{value:''}).value.trim();
   function datos(){const x={nombre:v('#i_nombre').replace(/\s+/g,' ').slice(0,120),tipo:$('#i_tipo').value,documento:v('#i_doc').replace(/[\s.]/g,''),celular:v('#i_cel').replace(/[^\d+]/g,''),correo:v('#i_correo'),ciudad:v('#i_ciudad').slice(0,60)};
-    if(comprar){x.entrega={direccion:v('#i_dir').slice(0,120),complemento:v('#i_comp').slice(0,80),barrio:v('#i_barrio').slice(0,60),ciudad:x.ciudad,departamento:$('#i_depto').value};x.intereses=[...d.querySelectorAll('[data-int]:checked')].map(c=>c.dataset.int);x.preferencia=$('#i_pref').value;x.avisos=$('#i_avisos').checked}return x}
-  f.addEventListener('input',()=>ls.set('martillo_borrador',{...datos(),entrega:undefined}));
+    const dir={direccion:v('#i_dir').slice(0,120),complemento:v('#i_comp').slice(0,80),barrio:v('#i_barrio').slice(0,60),ciudad:x.ciudad,departamento:$('#i_depto').value};
+    if(!comprar||!prev.domicilio)x.domicilio=dir;
+    if(comprar){x.entrega=dir;x.intereses=[...d.querySelectorAll('[data-int]:checked')].map(c=>c.dataset.int);x.preferencia=$('#i_pref').value;x.avisos=$('#i_avisos').checked}return x}
+  f.addEventListener('input',()=>ls.set('martillo_borrador',{...datos(),entrega:undefined,domicilio:undefined}));
   f.onsubmit=async ev=>{ev.preventDefault();const x=datos(),err=$('#i_err');const falla=m=>{err.textContent=m;err.hidden=false};
     if(x.nombre.split(' ').filter(w=>w.length>1).length<2)return falla('Escriba sus nombres y apellidos completos.');
     if(!(DOCS[x.tipo]||/^$/).test(x.documento))return falla(x.tipo==='CC'?'La cédula debe tener de 6 a 10 números, sin puntos.':'Revise el número de documento.');
     if(!/^(\+?57)?3\d{9}$/.test(x.celular))return falla('Escriba un celular colombiano de 10 dígitos que empiece por 3.');
     if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return falla('Revise el correo.');
     if(x.ciudad.length<3)return falla('Escriba su ciudad.');
-    if(comprar){const e=x.entrega;if(!direccionOk(e.direccion))return falla('Escriba la dirección exacta de entrega, con tipo de vía y números (por ejemplo, Calle 45 # 12-30).');if(e.barrio.length<3)return falla('Escriba el barrio de entrega.');if(!e.departamento)return falla('Elija el departamento de entrega.')}
+    {const e=comprar?x.entrega:x.domicilio,q=comprar?'de entrega':'de residencia';if(!direccionOk(e.direccion))return falla(`Escriba la dirección exacta ${q}, con tipo de vía y números (por ejemplo, Calle 45 # 12-30).`);if(e.barrio.length<3)return falla(`Escriba el barrio ${q}.`);if(!e.departamento)return falla(`Elija el departamento ${q}.`)}
     if(!$('#i_terminos').checked||!$('#i_antec').checked||!$('#i_datos').checked)return falla('Debe aceptar las condiciones, la consulta de antecedentes y la autorización de datos.');
     if(comprar&&!$('#i_entrega').checked)return falla('Autorice el envío de sus datos de entrega a la transportadora.');
     const b=$('#i_ok');b.disabled=true;b.textContent='Enviando…';const t=new Date().toISOString(),src=fuenteVisita();
@@ -736,7 +738,7 @@ function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
   const ids=Object.keys(P).sort((a,b)=>String(P[b].fecha).localeCompare(String(P[a].fecha)));
   const pend=ids.filter(i=>!(A[i]&&A[i].estado)).length;$('#ins_cuenta').textContent=`${ids.length} inscritos · ${pend} por revisar`;
   $('#ins_tabla').innerHTML=ids.length?ids.map(i=>{const p=P[i],a=A[i]||{},an=(S.antecedentes||{})[i];const est=a.estado==='aprobado'?'<span class="pill ok">Aprobado</span>':a.estado==='rechazado'?'<span class="pill seal">Rechazado</span>':'<span class="pill warn">Por revisar</span>';
-    const roles=Object.keys(p.roles||{}).map(r=>r==='comprar'?'comprador':'vendedor').join(' y ')||'—',en=p.entrega&&p.entrega.direccion?direccionTexto(p.entrega):(p.ciudad||'');
+    const roles=Object.keys(p.roles||{}).map(r=>r==='comprar'?'comprador':'vendedor').join(' y ')||'—',en=p.entrega&&p.entrega.direccion?direccionTexto(p.entrega):p.domicilio&&p.domicilio.direccion?direccionTexto(p.domicilio):(p.ciudad||'');
     const ant=an?`<span class="pill ${an.resultado==='sin_anotaciones'?'ok':'seal'}">${an.resultado==='sin_anotaciones'?'Antecedentes sin anotaciones':'Antecedentes con anotaciones'}</span>`:'<span class="pill mute">Antecedentes sin revisar</span>';
     const aprobar=a.estado!=='aprobado'?(an?`<button class="btn ${an.resultado==='sin_anotaciones'?'':'alt'} sm" type="button" data-aprob="${esc(i)}"${an.resultado==='sin_anotaciones'?'':' data-dudoso="1"'}>${an.resultado==='sin_anotaciones'?'Aprobar':'Aprobar de todos modos'}</button>`:''):`<button class="btn ${a.altoValor?'alt':''} sm" type="button" data-alto="${esc(i)}">${a.altoValor?'Quitar alto valor':'Habilitar alto valor'}</button>`;
     return `<tr><td>${esc(p.nombre)}<br><span style="color:var(--muted)">${esc(roles)}${p.origen?' · llegó por '+esc(p.origen):''}</span></td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(en)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}<br>${ant}</td><td><div class="fila"><button class="btn alt sm" type="button" data-antec="${esc(i)}">Antecedentes</button>${aprobar}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
@@ -1120,6 +1122,7 @@ function vender(){const sinDb=S.modo!=='db'||!S.uid,soloLectura=S.modo==='db'&&!
   if(sinDb||soloLectura)return planBVenta(soloLectura);
   const e=estadoPostor();if(e==='nuevo'){const sig=()=>vender();sig.continuar=true;return inscripcion(sig,'vender')}
   if(e==='rechazado')return miCuenta();
+  {const yo=S.postor||{},tiene=o=>o&&direccionOk(o.direccion);if(!tiene(yo.domicilio)&&!tiene(yo.entrega)){toast('Complete su dirección para poder vender.');const sig=()=>vender();sig.continuar=true;return inscripcion(sig,'vender')}}
   if(!S.misPubsListas)return toast('Cargando sus productos. Intente de nuevo en un momento.');
   formVenta()}
 
@@ -1140,7 +1143,7 @@ function faltaRecogida(r){if(!direccionOk(r.direccion))return 'Escriba la direcc
   if(r.contacto.length<5)return 'Escriba quién entrega el producto.';if(r.celular.replace(/\D/g,'').length<10)return 'El celular para la recogida debe tener al menos 10 dígitos.';if(!r.horario)return 'Elija el horario para recoger.';const tp=tamanoPaquete(r.peso_kg,...(r.medidas_cm||[]));if(tp.error)return tp.error;r.tamano=tp.tamano;r.peso_cobrable=tp.peso_cobrable;return ''}
 /* Código de verificación: 4 cifras fáciles de escribir a mano; prueba que el producto está en manos de quien lo vende */
 const codigoVerif=()=>'MRT-'+String(1000+Math.floor(Math.random()*9000));
-function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,tieneVideo:false,pid:nuevoId(),sugerido:0,ia:false,codigo:codigoVerif(),prueba:null};
+function formVenta(){const d=$('#dlg'),p=S.postor||{},DOM=()=>p.domicilio||p.entrega||{},V={cuadros:[],video:null,tieneVideo:false,pid:nuevoId(),sugerido:0,ia:false,codigo:codigoVerif(),prueba:null};
   d.innerHTML=`<form novalidate><h2>Vender un producto</h2><p class="sub">Grabe un video de 15 a 60 segundos: el producto por todos los lados, la marca y los defectos, con buena luz. No muestre su cara, su dirección ni documentos.</p>
   <label class="campo">Video del producto (o de 1 a 5 fotos)<input id="v_archivo" type="file" accept="video/*,image/jpeg,image/png,image/webp" multiple></label>
   <p class="nota" id="v_est">MP4 o MOV. Guardamos el video si pesa hasta 20 MB; si pesa más, usamos solo las fotos que sacamos de él.</p>
@@ -1177,11 +1180,11 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,t
   <fieldset class="prop"><legend>Dirección exacta de recogida (obligatoria)</legend>
    <p class="nota" style="margin:0">Si el producto se vende, la transportadora lo recoge aquí. Esta dirección no se publica: solo la ven el operador y la transportadora que lo recoge.</p>
    <div class="campos">
-    <label class="campo full">Dirección<input id="r_dir" type="text" maxlength="120" autocomplete="street-address" placeholder="Ej.: Calle 45 # 12-30"></label>
-    <label class="campo">Apartamento, torre, local, oficina<input id="r_comp" type="text" maxlength="80" placeholder="Ej.: Torre 2, apto 503"></label>
-    <label class="campo">Barrio<input id="r_barrio" type="text" maxlength="60"></label>
-    <label class="campo">Ciudad o municipio<input id="r_ciudad" type="text" maxlength="60" value="${esc(p.ciudad||'')}"></label>
-    <label class="campo">Departamento<select id="r_depto"><option value="">Elija uno</option>${DEPTOS.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
+    <label class="campo full">Dirección<input id="r_dir" type="text" maxlength="120" autocomplete="street-address" placeholder="Ej.: Calle 45 # 12-30" value="${esc(DOM().direccion||'')}"></label>
+    <label class="campo">Apartamento, torre, local, oficina<input id="r_comp" type="text" maxlength="80" placeholder="Ej.: Torre 2, apto 503" value="${esc(DOM().complemento||'')}"></label>
+    <label class="campo">Barrio<input id="r_barrio" type="text" maxlength="60" value="${esc(DOM().barrio||'')}"></label>
+    <label class="campo">Ciudad o municipio<input id="r_ciudad" type="text" maxlength="60" value="${esc(DOM().ciudad||p.ciudad||'')}"></label>
+    <label class="campo">Departamento<select id="r_depto"><option value="">Elija uno</option>${DEPTOS.map(x=>`<option${DOM().departamento===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
     <label class="campo">Quién entrega el producto<input id="r_nombre" type="text" maxlength="80" autocomplete="name" value="${esc(p.nombre||'')}"></label>
     <label class="campo">Celular para la recogida<input id="r_cel" type="tel" maxlength="20" autocomplete="tel" value="${esc(p.celular||'')}"></label>
     <label class="campo">Horario para recoger<select id="r_horario"><option value="">Elija uno</option><option>Lunes a viernes, mañana (8 a 12)</option><option>Lunes a viernes, tarde (2 a 6)</option><option>Lunes a viernes, todo el día</option><option>Lunes a sábado, todo el día</option></select></label>
