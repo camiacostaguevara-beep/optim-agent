@@ -12,5 +12,21 @@
   "codigosSha256": [],
   "comisionPct": 10,
   "plazoRezagoMeses": 3,
-  "url": ""
+  "url": "",
+  "envioTarifas": {
+    "urbano": {
+      "sobre": 8000,
+      "pequeno": 10000,
+      "mediano": 14000,
+      "grande": 22000
+    },
+    "nacional": {
+      "sobre": 15000,
+      "pequeno": 19000,
+      "mediano": 28000,
+      "grande": 42000
+    }
+  },
+  "seguroPct": 2,
+  "seguroMin": 650
 }

@@ -15,6 +15,13 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
   - En celulares y computadores el IMEI o número de serie es obligatorio; el panel recuerda revisar el IMEI en la consulta oficial.
   - La declaración es bajo la gravedad de juramento.
   - En la pre-revisión, la IA recibe la prueba como última imagen y dice si ve el mismo producto con el código (`prueba_propiedad`: si, dudosa, no o sin_prueba). Sin prueba, o si no coincide, nunca sugiere aprobar.
+- **Dirección de recogida obligatoria.** El vendedor debe dar la dirección exacta (tipo de vía y números, barrio, ciudad, departamento), quién entrega, celular, horario, peso y tamaño, y autorizar que se envíen a la transportadora. Solo la ven el operador y la transportadora.
+- **Orden de recogida automática.** Al adjudicar un producto de un vendedor particular, la página arma la orden con esos datos y el cobro de envío. Se guarda en `adjudicaciones/<lote>`, que solo lee el operador.
+  - Si la transportadora predeterminada tiene un enlace de API (https), se le envía sola por POST (`{"tipo":"orden_recogida", ...}`).
+  - Si no tiene API, o la API falla, queda lista para enviarla por WhatsApp o correo con un toque.
+  - Las transportadoras se configuran en el panel (`adjudicaciones/_transportadoras`).
+  - El vendedor ve el estado: por enviar, enviada, recogida o entregada.
+- **Envío.** Lo paga el comprador, aparte de su oferta: tarifa fija por tamaño y zona (misma ciudad u otra ciudad, `envioTarifas` en `config.json`) más un seguro del `seguroPct` % con mínimo de `seguroMin`. Se muestra en el lote y en el total antes de sellar la oferta, y va en el mensaje al ganador y en la orden de recogida. No hay contra entrega.
 - **¿Es suyo?**: el dueño de un objeto describe lo que perdió; el agente lo compara con los lotes y el operador le pide una prueba antes de entregar.
 - **Agente de custodia** (panel): revisa plazo legal, foto, precio y estado de cada lote, separa lo roto para reciclaje y redacta los mensajes de WhatsApp.
 - Inscripción del postor: nombre, documento, celular, correo y ciudad, con aceptación de condiciones y autorización de datos (Ley 1581 de 2012).

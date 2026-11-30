@@ -106,6 +106,7 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 - **Billing:** Custodia charges the courier 10 % of the net sale (hammer price minus the auction site's commission), capped like recovered shipments, so auctioning never pays more than returning the shipment.
 - **Photos:** every shipment and every auction lot must have a photo.
 - **Private sellers in Martillo:** no invoice is required. Ownership is proven with an invoice photo or a photo of the item next to a handwritten one-time code; that proof is visible only to the operator and is never copied into the published lot.
+- **Pickup and shipping in Martillo:** private sellers must give an exact pickup address. On award, a pickup order goes into the admin-only `adjudicaciones/<lote>` and to the default carrier, by API or with one tap by WhatsApp or email. The address never reaches a public lot. The buyer pays shipping and insurance from `envioTarifas`, shown before sealing the bid; there is no cash on delivery.
 - **Sealed bids:** the winner and the amount must never be in a document other bidders can read.
 - **Martillo standalone:** Martillo can also run as a static site, configured by `config.json`; the README documents its `apiUrl` payloads.
 

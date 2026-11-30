@@ -337,6 +337,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
       <li>Sus datos personales se usan solo para esta subasta, conforme a la Ley 1581 de 2012. Puede pedir que se borren escribiendo a <span class="mono" id="cond_correo">subastas@example.com</span>.</li>
       <li><b>Vendedores particulares.</b> Cualquier persona mayor de edad en Colombia puede vender un producto nuevo o usado. Una persona del operador revisa cada publicación antes de que salga en la página y puede rechazarla si no cumple estas condiciones.</li>
       <li id="cond_comision">Comisión: el operador cobra el 10 % del precio de venta a los vendedores particulares. Si el producto no se vende, no se cobra nada.</li>
+      <li><b>Envío.</b> Lo paga el comprador, aparte de su oferta, con una tarifa fija según el tamaño y si va a la misma ciudad o a otra, más un seguro del 2 % del valor (mínimo $650). La tarifa se ve en cada lote y en el total antes de sellar la oferta. El vendedor no paga envío ni contra entrega.</li>
       <li>El operador coordina el pago y la entrega: el comprador le paga al operador y el vendedor recibe el valor de venta menos la comisión cuando el comprador ha pagado y recibido el producto.</li>
       <li><b>Prohibido vender:</b> armas, municiones y explosivos (también réplicas y armas blancas); drogas y sustancias psicoactivas; medicamentos; licor sin estampilla o adulterado; animales vivos y productos de fauna silvestre; documentos de identidad, placas y títulos; productos falsificados y objetos robados o de origen dudoso.</li>
       <li><b>Sin factura.</b> No exigimos factura para productos usados o regalados. Basta con una de estas dos pruebas, que solo ve el operador: la foto de la factura o soporte de compra, o una foto del producto junto a un papel con el código que le da la página escrito a mano. En celulares y computadores también pedimos el IMEI o el número de serie, y el operador revisa el IMEI en la consulta oficial antes de publicarlo.</li>
@@ -486,7 +487,9 @@ function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;
 (()=>{let d='';const n=18;for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,r=17+1.6*Math.sin(a*n);d+=(i?'L':'M')+(20+r*Math.cos(a)).toFixed(2)+' '+(20+r*Math.sin(a)).toFixed(2)}$('#sello').setAttribute('d',d+'Z')})();
 
 /* ---------- estado ---------- */
-const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10},
+const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10,
+    /* Envío que paga el comprador: tarifa fija por zona y tamaño, más seguro (referencia de mercado nov. 2026, a calibrar con la cotización real) */
+    envioTarifas:{urbano:{sobre:8000,pequeno:10000,mediano:14000,grande:22000},nacional:{sobre:15000,pequeno:19000,mediano:28000,grande:42000}},seguroPct:2,seguroMin:650},
   ejemplo:[],ejemploFlag:false,lotesDb:null,subasta:{},resultados:{},
   modo:'manual',db:null,user:null,uid:null,admin:false,puedeEscribir:true,
   postor:null,aprobacion:null,mias:{},
@@ -502,7 +505,7 @@ const cierreDe=l=>l.cierre||S.subasta.cierre||S.cfg.cierre||'';
 const abierto=l=>{const c=cierreDe(l);return !S.resultados[l.lote]&&(!c||new Date(c)>Date.now())};
 const incr=()=>Math.max(0,+S.cfg.incrementoPct||0);
 function minimo(l){const prev=(S.mias[l.lote]||{}).monto||0;const base=+l.precio_base||0;if(!prev)return base;return Math.max(base,Math.ceil(prev*(1+incr()/100)/1000)*1000)}
-function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:'',fecha_ingreso:fechaOk(x.fecha_ingreso),fecha_vencimiento_legal:fechaOk(x.fecha_vencimiento_legal),peso_real_kg:Math.max(0,+x.peso_real_kg||0),origen:x.origen==='particular'?'particular':'rezago',vendedor:String(x.vendedor||'').slice(0,120),pid:String(x.pid||'').slice(0,40),ciudad:String(x.ciudad||'').slice(0,60),categoria:String(x.categoria||'').slice(0,60),video:videoOk(x.video)?String(x.video):''}}
+function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).slice(0,60),titulo:String(x.titulo||'Objeto').slice(0,160),descripcion:String(x.descripcion||'').slice(0,1200),estado:String(x.estado||'').slice(0,40),marca:String(x.marca||'').slice(0,60),color:String(x.color||'').slice(0,40),sede:String(x.sede||'').slice(0,80),precio_base:Math.max(0,Math.round(+x.precio_base||0)),fotos:(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,8),cierre:x.cierre&&!isNaN(new Date(x.cierre))?x.cierre:'',fecha_ingreso:fechaOk(x.fecha_ingreso),fecha_vencimiento_legal:fechaOk(x.fecha_vencimiento_legal),peso_real_kg:Math.max(0,+x.peso_real_kg||0),tamano:['sobre','pequeno','mediano','grande'].includes(x.tamano)?x.tamano:'',origen:x.origen==='particular'?'particular':'rezago',vendedor:String(x.vendedor||'').slice(0,120),pid:String(x.pid||'').slice(0,40),ciudad:String(x.ciudad||'').slice(0,60),categoria:String(x.categoria||'').slice(0,60),video:videoOk(x.video)?String(x.video):''}}
 function fechaOk(v){return v&&!isNaN(new Date(v))?String(v).slice(0,30):''}
 
 /* ---------- textos de marca ---------- */
@@ -514,6 +517,17 @@ function aplicarMarca(){const c=S.cfg;$('#marca').textContent=c.nombre||'Martill
   const pc=comision();$('#paso_v4').textContent=`El operador coordina el pago y la entrega. Usted recibe el valor de venta menos la comisión del ${pc} %.`;$('#cond_comision').textContent=`Comisión: el operador cobra el ${pc} % del precio de venta a los vendedores particulares. Si el producto no se vende, no se cobra nada.`}
 const comision=()=>{const n=+S.cfg.comisionPct;return Number.isFinite(n)&&n>=0&&n<=50?n:10};
 const neto=m=>Math.round((+m||0)*(1-comision()/100));
+/* ---------- envío: lo paga el comprador, con tarifa fija por zona y tamaño ---------- */
+const TAM_TXT={sobre:'sobre',pequeno:'paquete pequeño',mediano:'paquete mediano',grande:'paquete grande'};
+const tamanoClave=t=>{t=norm(t);return /^sobre/.test(t)?'sobre':/^peque/.test(t)?'pequeno':/^median/.test(t)?'mediano':/^grande/.test(t)?'grande':''};
+const ciudadComprador=()=>String(((S.modo==='db'?S.postor:ls.get('martillo_postor'))||{}).ciudad||'');
+/* Misma ciudad = urbano; otra ciudad = nacional. Sin ciudad del comprador se muestra el rango. */
+const zonaEnvio=(l,ciudad)=>{const a=norm(l&&l.ciudad).trim(),b=norm(ciudad).trim();return a&&b?(a===b?'urbano':'nacional'):''};
+function costoEnvio(l,monto,ciudad){const T=S.cfg.envioTarifas||{},tam=l&&l.tamano;if(!l||l.origen!=='particular'||!tam)return null;
+  const seguro=Math.max(+S.cfg.seguroMin||0,Math.round((+monto||0)*(+S.cfg.seguroPct||0)/100)),z=zonaEnvio(l,ciudad);
+  const de=k=>+((T[k]||{})[tam])||0;if(!de('urbano')||!de('nacional'))return null;
+  return z?{zona:z,tarifa:de(z),seguro,total:de(z)+seguro}:{zona:'',min:de('urbano')+seguro,max:de('nacional')+seguro,seguro}}
+const textoEnvio=c=>!c?'':c.zona?`envío ${c.zona==='urbano'?'en la misma ciudad':'a otra ciudad'} ${money(c.tarifa)} + seguro ${money(c.seguro)}`:`envío entre ${money(c.min)} y ${money(c.max)} según su ciudad (con seguro)`;
 
 /* ---------- render de lotes ---------- */
 function filtros(){const L=lotes();const sedes=[...new Set(L.map(l=>l.sede||l.ciudad).filter(Boolean))].sort(),est=[...new Set(L.map(l=>l.estado).filter(Boolean))].sort();
@@ -532,7 +546,8 @@ function sobre(l){const mia=S.mias[l.lote],res=S.resultados[l.lote],ab=abierto(l
   else estado=`<p class="cierra">${c?`Cierra en <b class="mono">${esc(r)}</b>`:'Sin hora de cierre'}</p>`;
   const tuya=mia?`<p class="mia">Su oferta: <b>${money(mia.monto)}</b><br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(mia.codigo||'')}</span></p>`:'';
   const btn=res?'':ab?`<button class="btn" type="button" data-ofertar="${esc(l.lote)}">${mia?'Subir mi oferta':'Ofertar'}</button>`:'';
-  return `<aside class="sobre"><dl class="base" style="margin:0"><dt>Precio base</dt><dd>${money(l.precio_base)}</dd></dl>${estado}${tuya}${btn}</aside>`}
+  const ce=costoEnvio(l,l.precio_base,ciudadComprador()),env=ce?`<p class="cierra">+ ${esc(textoEnvio(ce))}. Lo paga el comprador.</p>`:'';
+  return `<aside class="sobre"><dl class="base" style="margin:0"><dt>Precio base</dt><dd>${money(l.precio_base)}</dd></dl>${env}${estado}${tuya}${btn}</aside>`}
 
 function tarjeta(l){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);const part=l.origen==='particular';
   const vid=l.video?`<button class="btn alt sm vervideo" type="button" data-video="${esc(l.lote)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Ver video del producto</button>`:'';
@@ -628,12 +643,14 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
   <label class="campo" for="o_monto">Su oferta en pesos</label><div class="monto"><span>$</span><input id="o_monto" inputmode="numeric" autocomplete="off" value="${min.toLocaleString('es-CO')}" aria-describedby="o_min"></div>
   <div class="chips">${sug.map(v=>`<button type="button" data-v="${v}">${money(v)}</button>`).join('')}</div>
   <p class="sub" id="o_min" style="margin:0">Mínimo ${money(min)}. Nadie más ve este valor.</p>
-  <label class="check"><input id="o_ok" type="checkbox"> <span>Entiendo que mi oferta es vinculante y que el objeto se vende en el estado en que se encuentra.</span></label>
+  <p class="sub" id="o_total" style="margin:0;color:var(--ink)"></p>
+  <label class="check"><input id="o_ok" type="checkbox"> <span>Entiendo que mi oferta es vinculante, que el objeto se vende en el estado en que se encuentra${costoEnvio(l,1,'')?' y que el envío y su seguro se pagan aparte':''}.</span></label>
   <p class="error" id="o_err" hidden></p>
   <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="o_btn">Sellar oferta</button></div></form>`;
   const inp=$('#o_monto');const val=()=>+inp.value.replace(/\D/g,'');
-  inp.addEventListener('input',()=>{const v=val();inp.value=v?v.toLocaleString('es-CO'):''});
-  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{inp.value=(+b.dataset.v).toLocaleString('es-CO')});
+  const total=()=>{const v=val(),c=costoEnvio(l,v,ciudadComprador());$('#o_total').innerHTML=c&&v?(c.zona?`Si gana, paga en total <b>${money(v+c.total)}</b>: su oferta ${money(v)} + ${esc(textoEnvio(c))}.`:`Si gana, paga su oferta ${money(v)} + ${esc(textoEnvio(c))}.`):''};
+  inp.addEventListener('input',()=>{const v=val();inp.value=v?v.toLocaleString('es-CO'):'';total()});
+  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{inp.value=(+b.dataset.v).toLocaleString('es-CO');total()});setTimeout(total,0);
   d.querySelector('[data-cerrar]').onclick=()=>d.close();
   d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const v=val(),err=$('#o_err');const falla=m=>{err.textContent=m;err.hidden=false};
     if(!(v>=min))return falla(`La oferta mínima es ${money(min)}.`);if(v>(+l.precio_base>0?+l.precio_base*50:5e8))return falla('Ese valor parece un error de digitación. Revíselo.');if(!$('#o_ok').checked)return falla('Confirme que entiende las condiciones.');
@@ -820,7 +837,8 @@ $('#ag_reciclaje').onclick=async()=>{const u=S.agUltimo;if(!u)return;
 $('#ag_catalogo').onclick=()=>{const L=lotes().filter(abierto);if(!L.length)return toast('No hay lotes abiertos para anunciar.');const c=S.subasta.cierre||S.cfg.cierre;const url=/^https:\/\//.test(String(S.cfg.url||''))?S.cfg.url:'';
   const t=`${S.cfg.nombre||'Martillo'}: lotes en subasta\n\n`+L.slice(0,30).map(l=>`• ${l.lote} · ${l.titulo}${l.estado?' ('+l.estado+')':''}${l.origen==='particular'?' · particular'+(l.ciudad?' en '+l.ciudad:''):''} · base ${money(l.precio_base)}`).join('\n')+(L.length>30?`\n…y ${L.length-30} lotes más`:'')+`\n\n${c?'Cierra: '+fecha(c)+'\n':''}Oferta en sobre cerrado: nadie ve su valor.${url?'\nInscríbase y oferte aquí: '+url:''}\n\nSi no quiere recibir estos mensajes, responda NO.`;
   dlgMensaje('Mensaje de catálogo',t,'')};
-function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:'',sede:''},o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||{},h=+S.cfg.plazoPagoHoras||48;
+function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:'',sede:''},o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||{},h=+S.cfg.plazoPagoHoras||48,ce=a.recogida&&a.recogida.cobro;
+  if(ce&&ce.total){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto+ce.total)} (oferta ${money(a.monto)} + envío ${money(ce.tarifa)} + seguro ${money(ce.seguro)}). Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje con la dirección de entrega para coordinar el envío.`,telCO(p.celular));return}
   dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTiene ${h} horas para pagar y recoger el objeto${l.sede?' en '+l.sede:''} con su documento de identidad.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje para coordinar el pago.`,telCO(p.celular))}
 
 /* Reclamos de dueños: el cliente solo llena su información; la comparación y los datos de los lotes los ve el operador */
@@ -1037,7 +1055,7 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,t
   <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="v_ok">Enviar a revisión</button></div></form>`;
   const est=$('#v_est'),num=s=>+String(s||'').replace(/\D/g,''),pr=$('#v_precio');
   d.querySelector('[data-cerrar]').onclick=()=>d.close();
-  const pintarNeto=()=>{const v=num(pr.value);$('#v_neto').textContent=v>=1000?`Si se vende en ${money(v)}, usted recibe ${money(neto(v))} (comisión del ${comision()} %). Si se vende por más, recibe más.`:''};
+  const pintarNeto=()=>{const v=num(pr.value);$('#v_neto').textContent=v>=1000?`Si se vende en ${money(v)}, usted recibe ${money(neto(v))} (comisión del ${comision()} %). El envío lo paga el comprador aparte. Si se vende por más, recibe más.`:''};
   pr.addEventListener('input',()=>{const v=num(pr.value);pr.value=v?v.toLocaleString('es-CO'):'';pintarNeto()});
   $('#v_codigo').textContent=V.codigo+' · '+new Date().toLocaleDateString('es-CO');
   const tipoProp=()=>(d.querySelector('[name=v_prop]:checked')||{}).value||'sin_factura';
@@ -1177,12 +1195,13 @@ function tarjetaPub({uid,p,d,e,a}){const v=S.todosPostores[uid]||{},apr=(S.todas
 function transportadora(){const T=(S.transportadoras&&S.transportadoras.lista)||[];return T[(S.transportadoras&&S.transportadoras.pred)||0]||T[0]||null}
 function direccionTexto(r){return [r.direccion,r.complemento,r.barrio?'barrio '+r.barrio:'',r.ciudad,r.departamento].filter(Boolean).join(', ')}
 async function crearRecogida(l,compradorUid,t){const pub=l.vendedor&&l.pid?((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]:null,r=pub&&pub.recogida||null,v=S.todosPostores[l.vendedor]||{},c=S.todosPostores[compradorUid]||{},tr=transportadora();
-  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:c.ciudad||''},transportadora:tr?tr.nombre:'',creada:t};
+  const monto=+((S.adjud[l.lote]||{}).monto)||+(((S.todasOfertas[compradorUid]||{}).lotes||{})[l.lote]||{}).monto||0,ce=costoEnvio(l,monto,c.ciudad||'');
+  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:c.ciudad||''},transportadora:tr?tr.nombre:'',creada:t,valor_declarado:monto,...(ce&&ce.zona?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total}}:{})};
   if(r&&tr&&/^https:\/\//.test(String(tr.api||''))){try{const res=await fetch(tr.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'orden_recogida',remitente:S.cfg.nombre||'Martillo',lote:l.lote,producto:l.titulo,recogida:r,destino:orden.destino,operador:{whatsapp:S.cfg.whatsapp||''}})});
       if(res.ok){orden.estado='enviada';orden.enviada={via:'api',fecha:new Date().toISOString()}}else orden.errorApi='HTTP '+res.status}catch(e){orden.errorApi='sin conexión con la API'}}
   await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({recogida:orden});return orden}
 function textoOrden(o){const r=o.recogida||{},n=S.cfg.nombre||'Martillo';
-  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg aprox.\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\nDestino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.\nReferencia: ${o.lote}`}
+  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg aprox.\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\nDestino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.${o.valor_declarado?'\nValor declarado: '+money(o.valor_declarado):''}${o.cobro?'\nEnvío cobrado al comprador: '+money(o.cobro.tarifa)+' + seguro '+money(o.cobro.seguro)+' (sin contra entrega: ya está pago).':''}\nReferencia: ${o.lote}`}
 function verOrden(lote){const a=S.adjud[lote],o=a&&a.recogida;if(!o)return;const tr=transportadora(),d=$('#dlg');
   if(o.estado==='falta_direccion'){d.innerHTML=`<div class="cuerpo"><h2>Falta la dirección de recogida</h2><p style="margin:0">El lote ${esc(lote)} se publicó sin datos de recogida. Pídalos al vendedor y regístrelos en «Recogidas para transportadoras».</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal();return}
   const t=textoOrden(o),wa=tr&&tr.whatsapp?'https://wa.me/'+telCO(tr.whatsapp)+'?text='+encodeURIComponent(t):'',mail=tr&&tr.correo?'mailto:'+encodeURIComponent(tr.correo)+'?subject='+encodeURIComponent('Recogida lote '+lote)+'&body='+encodeURIComponent(t):'';
@@ -1201,7 +1220,7 @@ function renderRecogidas(){if(!S.admin)return;const L=Object.values(S.adjud).fil
   $('#rec_lista').innerHTML=L.length?L.map(a=>{const o=a.recogida,r=o.recogida||{},e=EST_REC[o.estado]||EST_REC.por_enviar,k=esc(a.lote);
     return `<section class="grupo"><header><b>${k}</b><span>${esc(o.titulo)}${o.transportadora?' · '+esc(o.transportadora):''}</span><span class="pill ${e[0]}">${e[1]}</span></header><div class="orden">
     ${o.estado==='falta_direccion'?`<p class="nota">Este lote se publicó sin datos de recogida. Escríbalos aquí:</p><div class="campos"><label class="campo full">Dirección exacta<input data-rd="${k}" type="text" maxlength="120" placeholder="Calle 45 # 12-30, apto 503, barrio…, ciudad"></label><label class="campo">Contacto y celular<input data-rc="${k}" type="text" maxlength="100"></label><label class="campo">Horario<input data-rh="${k}" type="text" maxlength="60"></label></div><div class="fila"><button class="btn sm" type="button" data-rguardar="${k}">Guardar dirección</button></div>`
-    :`<dl><dt>Recoger en</dt><dd>${esc(direccionTexto(r))}</dd><dt>Entrega</dt><dd>${esc(r.contacto||'')} · ${esc(r.celular||'')}</dd><dt>Horario</dt><dd>${esc(r.horario||'')}</dd><dt>Paquete</dt><dd>${esc(r.tamano||'')} · ${esc(String(r.peso_kg||'').replace('.',','))} kg</dd>${r.indicaciones?`<dt>Indicaciones</dt><dd>${esc(r.indicaciones)}</dd>`:''}<dt>Destino</dt><dd>${esc(o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad:'por coordinar con el comprador')}</dd></dl>
+    :`<dl><dt>Recoger en</dt><dd>${esc(direccionTexto(r))}</dd><dt>Entrega</dt><dd>${esc(r.contacto||'')} · ${esc(r.celular||'')}</dd><dt>Horario</dt><dd>${esc(r.horario||'')}</dd><dt>Paquete</dt><dd>${esc(r.tamano||'')} · ${esc(String(r.peso_kg||'').replace('.',','))} kg</dd>${r.indicaciones?`<dt>Indicaciones</dt><dd>${esc(r.indicaciones)}</dd>`:''}<dt>Destino</dt><dd>${esc(o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad:'por coordinar con el comprador')}</dd>${o.cobro?`<dt>Envío</dt><dd>${o.cobro.zona==='urbano'?'Misma ciudad':'Nacional'} · ${money(o.cobro.tarifa)} + seguro ${money(o.cobro.seguro)}, lo paga el comprador</dd>`:''}</dl>
     <div class="fila"><button class="btn sm" type="button" data-rver="${k}">${o.estado==='por_enviar'?'Enviar a la transportadora':'Ver orden'}</button>${o.estado==='enviada'?`<button class="btn alt sm" type="button" data-rest="${k}|recogida">Marcar recogida</button>`:''}${o.estado==='recogida'?`<button class="btn alt sm" type="button" data-rest="${k}|entregada">Marcar entregada</button>`:''}</div>`}</div></section>`}).join(''):'<p>Todavía no hay recogidas.</p>';
   const T=(S.transportadoras&&S.transportadoras.lista)||[],pred=(S.transportadoras&&S.transportadoras.pred)||0;
   $('#tr_lista').innerHTML=T.length?T.map((x,i)=>`<div class="fila" style="border-bottom:1px solid var(--line);padding:6px 0"><b style="margin-right:auto">${esc(x.nombre)}</b><span class="nota">${esc([x.whatsapp,x.correo,x.api?'API':''].filter(Boolean).join(' · '))}</span>${i===pred?'<span class="pill ok">Predeterminada</span>':`<button class="btn alt sm" type="button" data-trpred="${i}">Usar por defecto</button>`}<button class="btn alt sm" type="button" data-trquitar="${i}">Quitar</button></div>`).join(''):'<p class="nota">Agregue al menos una transportadora para enviar las recogidas con un toque.</p>'}
@@ -1262,7 +1281,7 @@ async function aprobarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{}
   let video='';if(videoOk(p.video)){st.textContent='Copiando video…';try{const b=await blobDe(p.video);if(b.size<=MAX_VIDEO){const r=await assets.upload(b);if(r&&r.id)video='/_blob/'+r.id}}catch(e){}if(!video)video=p.video}
   const usados=new Set(todosLotes().map(l=>l.lote)),base='VP-'+t.slice(2,10).replace(/-/g,'')+'-'+String(pid).slice(-4).toUpperCase();let code=base,n=2;while(usados.has(code))code=base+'-'+n++;
   const def=String(p.defectos||'').trim().replace(/[.\s]+$/,''),desc=String(p.descripcion||'')+(def&&!/^ningun/.test(norm(def))?' Defectos: '+def+'.':'');
-  const lote=normalLote({lote:code,titulo:p.titulo,descripcion:desc,estado:p.estado,marca:p.marca,color:p.color,sede:'',ciudad:p.ciudad,categoria:p.categoria,precio_base:p.precio_base,fotos,video,origen:'particular',vendedor:uid,pid});
+  const lote=normalLote({lote:code,titulo:p.titulo,descripcion:desc,estado:p.estado,marca:p.marca,color:p.color,sede:'',ciudad:(p.recogida&&p.recogida.ciudad)||p.ciudad,categoria:p.categoria,precio_base:p.precio_base,fotos,video,origen:'particular',vendedor:uid,pid,tamano:tamanoClave(p.recogida&&p.recogida.tamano),peso_real_kg:p.recogida&&p.recogida.peso_kg});
   lote.importado=t;lote.aprobado=t;st.textContent='Publicando…';
   await S.db.doc('lotes/'+idSeguro(code)).set(lote);
   await marcarDecision(uid,pid,{estado:'aprobado',lote:code,fecha:t});
