@@ -49,5 +49,12 @@
       "rutaParada": 5000,
       "empaque": 1.3
     }
+  },
+  "grupo": {
+    "minArticulos": 3,
+    "maxArticulos": 10,
+    "maxRebaja": 20,
+    "descuentoPagina": 5,
+    "horasRespuesta": 48
   }
 }
