@@ -22,6 +22,7 @@
   --seal:#D0475A; --seal-ink:#170A0C; --seal-soft:#3A1C21; --ok:#62B583; --ok-soft:#173023; --warn:#DDA94A; --warn-soft:#352A12;
   --shadow:0 1px 0 rgba(0,0,0,.4),0 10px 28px -16px rgba(0,0,0,.8); color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -176,8 +177,31 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   .sobre{grid-column:1/-1;border-left:0;border-top:1px dashed var(--line);grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
   .pasos ol{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.vender{padding-block:36px 40px;border-top:1px solid var(--line);background:var(--panel)}
+.vender .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.vender h2{font:800 clamp(30px,4vw,44px)/1 var(--f-display);text-transform:uppercase}
+.vender h3{font:600 16px var(--f-body);margin:22px 0 8px}
+.vender p{margin:8px 0 0;max-width:62ch}
+.vender ol.vpasos{margin:0;padding-left:20px;display:grid;gap:6px;max-width:62ch}
+.vender ul{margin:0;padding-left:18px;display:grid;gap:4px;max-width:66ch;font-size:14px}
+.vender li::marker{color:var(--seal)}
+.vender table{border-collapse:collapse;font-size:14px;min-width:280px}
+.vender td,.vender th{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left}
+.vender td.n,.vender th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.vender .nota{font-size:13px;color:var(--muted)}
+.sim{border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:18px;display:grid;gap:12px;position:sticky;top:84px}
+.sim h3{margin:0}
+.sim .monto input{font-size:28px}
+.sim dl{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 14px;align-items:baseline}
+.sim dt{color:var(--muted);font-size:13px}
+.sim dd{margin:0;text-align:right;font:600 18px var(--f-mono);font-variant-numeric:tabular-nums}
+.sim dd.grande{font:800 30px/1 var(--f-display);color:var(--seal)}
+.sol{border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--bg);display:grid;gap:8px;min-width:0}
+.sol .fotos-mini{display:flex;gap:6px;flex-wrap:wrap}
+.sol .fotos-mini img{width:72px;height:72px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:var(--panel)}
 @media (max-width:760px){
-  .hero .wrap,.cond .wrap,.bloques{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap,.cond .wrap,.bloques,.vender .wrap{grid-template-columns:minmax(0,1fr)}
+  .sim{position:static}
   .hero{padding-block:28px 20px}
   .lote{grid-template-columns:minmax(0,1fr)}
   .fotos{border-right:0;border-bottom:1px solid var(--line)}
@@ -200,6 +224,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <a href="#lotes">Lotes</a>
       <a href="#como">Cómo participar</a>
       <a href="#condiciones">Condiciones</a>
+      <a href="#vender">Vender</a>
       <a href="#panel" id="ir_panel" hidden>Panel del operador</a>
     </nav>
     <button class="cuenta" id="cuenta" type="button">Inscribirme</button>
@@ -212,6 +237,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <p class="eyebrow" id="eyebrow">Subasta en sobre cerrado</p>
       <h1>Objetos que nadie reclamó, <em>al mejor postor</em></h1>
       <p class="lead">Cada lote viene de un envío que cumplió el plazo legal sin que su dueño apareciera. Lo revisamos, lo fotografiamos fuera de su caja y le ponemos un precio base. Usted ofrece en sobre cerrado y la oferta más alta se lo lleva.</p>
+      <p style="margin:14px 0 0"><a class="btn alt sm" href="#vender">¿Tiene algo que no ha podido vender? Rematémoslo</a></p>
       <div class="demo" id="aviso_demo" hidden>Está viendo lotes de ejemplo. El operador publica los lotes reales importando el catálogo que exporta Custodia.</div>
     </div>
     <dl class="cartel" aria-label="Resumen de la subasta">
@@ -249,6 +275,58 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div id="lista" aria-live="polite"><div class="vacio">Cargando lotes…</div></div>
 </main>
 
+<section class="vender" id="vender" aria-labelledby="vender_t">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Para dueños de artículos nuevos o usados</p>
+      <h2 id="vender_t">Vender con Martillo</h2>
+      <p>Si tiene algo que no ha logrado vender, lo rematamos en sobre cerrado. Le sugerimos un precio base con lo que se paga en el mercado, le mostramos cuánto recibiría y, si no se vende, no paga nada.</p>
+      <p><span class="pill warn">En preparación</span> Por ahora recibimos solicitudes para revisarlas; todavía no recibimos artículos. Las tarifas y condiciones de esta sección están en revisión legal y pueden cambiar.</p>
+      <h3>Cómo funciona</h3>
+      <ol class="vpasos">
+        <li><b>Cuéntenos qué es.</b> Fotos claras, el estado real y el precio al que se venden otros iguales.</li>
+        <li><b>Vea el precio y su ganancia.</b> Le sugerimos un precio base y le mostramos cuánto recibiría. Usted decide la base.</li>
+        <li><b>Lo revisamos.</b> Si aceptamos la solicitud, recibimos el artículo en una sede o lo recogemos con la transportadora, lo inspeccionamos en video y lo fotografiamos.</li>
+        <li><b>Se remata.</b> Si se vende, le pagamos después del plazo legal en que el comprador puede retractarse. Si no, puede bajar la base o retirarlo.</li>
+      </ol>
+      <h3>Tarifas</h3>
+      <div class="tabla"><table><thead><tr><th>Concepto</th><th class="n">Tarifa</th></tr></thead><tbody id="v_tarifas"></tbody></table></div>
+      <p class="nota" id="v_ejemplo"></p>
+      <h3>No recibimos</h3>
+      <ul>
+        <li>Armas, municiones, explosivos y armas traumáticas.</li>
+        <li>Medicamentos, suplementos, alimentos, cosméticos, alcohol y tabaco.</li>
+        <li>Animales y productos de fauna o flora silvestre.</li>
+        <li>Falsificaciones o réplicas.</li>
+        <li>Celulares con IMEI reportado o sin registrar.</li>
+        <li>Documentos, dinero, títulos valores y vehículos.</li>
+        <li>Artículos de los que no pueda demostrar que son suyos.</li>
+      </ul>
+      <h3>Lo que usted declara</h3>
+      <ul>
+        <li>Que el artículo es suyo y de origen lícito, y que tiene el soporte cuando aplique (factura o similar).</li>
+        <li>Que describe todos sus defectos. Las fotos y la descripción son las que verá el comprador.</li>
+      </ul>
+      <p class="nota">Garantía: un artículo usado solo se vende sin garantía si el comprador lo acepta de forma expresa; uno nuevo tiene la garantía legal. El comprador puede tener derecho de retracto de 5 días hábiles. Sus datos se tratan conforme a la Ley 1581 de 2012. Estas condiciones las está revisando un abogado.</p>
+      <div id="v_mias"></div>
+    </div>
+    <form class="sim" id="v_sim" novalidate aria-labelledby="sim_t">
+      <h3 id="sim_t">¿Cuánto recibiría?</h3>
+      <label class="campo">Estado del artículo<select id="v_estado">
+        <option value="sellado">Nuevo, en su caja sellada</option>
+        <option value="como_nuevo">Como nuevo</option>
+        <option value="bueno" selected>Bueno: uso normal</option>
+        <option value="usado">Usado con señales</option>
+        <option value="repuesto">Para repuesto o reparar</option>
+      </select></label>
+      <label class="campo"><span id="v_ref_t">Precio de otros usados iguales (por ejemplo, en MercadoLibre)</span><div class="monto"><span>$</span><input id="v_ref" inputmode="numeric" autocomplete="off" placeholder="600.000"></div></label>
+      <dl id="v_res" aria-live="polite"></dl>
+      <p class="nota" id="v_nota" style="margin:0">El rango es una estimación a partir del precio que usted escribe: no es una promesa de venta.</p>
+      <button class="btn" type="button" id="v_enviar">Enviar solicitud</button>
+    </form>
+  </div>
+</section>
+
 <section class="cond" id="condiciones">
   <div class="wrap">
     <div>
@@ -284,6 +362,11 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <p>Después de esta hora nadie puede ofertar. Los lotes pueden tener su propio cierre si vienen así en el catálogo.</p>
         <div class="fila"><input id="cfg_cierre" type="datetime-local" style="flex:1 1 200px"><button class="btn sm" id="cfg_guardar" type="button">Guardar cierre</button></div>
         <p id="cfg_estado"></p>
+      </div>
+      <div class="bloque ancho">
+        <div class="fila"><h3 style="margin-right:auto">Solicitudes de venta</h3><span id="sol_cuenta" class="pill mute"></span></div>
+        <p>Artículos que ofrecen los clientes desde «Vender con Martillo». Acéptela para coordinar la recepción en Custodia (registro con video y apertura con autorización del remitente) o recházela con un motivo. Todavía no se publican como lotes: falta el contrato de consignación.</p>
+        <div id="sol_lista" class="bloques" style="margin-top:0"></div>
       </div>
       <div class="bloque ancho">
         <div class="fila"><h3 style="margin-right:auto">Inscripciones</h3><span id="ins_cuenta" class="pill mute"></span></div>
@@ -334,11 +417,13 @@ function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;
 (()=>{let d='';const n=18;for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,r=17+1.6*Math.sin(a*n);d+=(i?'L':'M')+(20+r*Math.cos(a)).toFixed(2)+' '+(20+r*Math.sin(a)).toFixed(2)}$('#sello').setAttribute('d',d+'Z')})();
 
 /* ---------- estado ---------- */
-const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[]},
+const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],
+    comisionTramos:[[1000000,12],[5000000,10],[0,7]],comisionMinima:10000,ivaPct:19},
   ejemplo:[],ejemploFlag:false,lotesDb:null,subasta:{},resultados:{},
   modo:'manual',db:null,user:null,uid:null,admin:false,puedeEscribir:true,
   postor:null,aprobacion:null,mias:{},
-  todosPostores:{},todasAprob:{},todasOfertas:{},adjud:{},ganados:{},assetsP:null,downloads:null};
+  todosPostores:{},todasAprob:{},todasOfertas:{},adjud:{},ganados:{},assetsP:null,downloads:null,
+  misSolicitudes:null,todasSolicitudes:{}};
 
 /* Todos los lotes (panel) y los que se muestran al público: solo con foto */
 const todosLotes=()=>S.lotesDb&&S.lotesDb.length?S.lotesDb:S.ejemplo;
@@ -588,6 +673,103 @@ function publicarPegado(t){t=String(t||'').trim();if(!t.startsWith('{'))return;p
 pegar.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t){e.preventDefault();publicarPegado(t)}});
 pegar.addEventListener('input',()=>{const t=pegar.value.trim();if(t.startsWith('{')&&t.endsWith('}'))publicarPegado(t)});
 
+/* ---------- vender con Martillo: tarifas, simulador y solicitudes ---------- */
+/* Comisión al vendedor por tramos marginales (cada tramo paga su porcentaje), con mínimo por lote vendido, más IVA */
+function comisionVenta(v){const T=Array.isArray(S.cfg.comisionTramos)&&S.cfg.comisionTramos.length?S.cfg.comisionTramos:[[0,12]];let c=0,desde=0;
+  for(const [hasta,pct] of T){const tope=+hasta>0?+hasta:Infinity;if(v>desde)c+=(Math.min(v,tope)-desde)*(+pct||0)/100;desde=tope;if(v<=tope)break}
+  c=Math.round(Math.max(c,+S.cfg.comisionMinima||0));const iva=Math.round(c*(+S.cfg.ivaPct||0)/100);return {c,iva,neto:Math.max(0,v-c-iva)}}
+/* Factores de estado sobre el precio de referencia (propuesta del asesor de subastas, a calibrar con ventas reales) */
+const ESTADOS_V={sellado:{t:'Nuevo, sellado',f:.85},como_nuevo:{t:'Como nuevo',f:1.05},bueno:{t:'Bueno',f:.95},usado:{t:'Usado con señales',f:.80},repuesto:{t:'Para repuesto',f:.40}};
+const mil=n=>Math.round(n/1000)*1000;
+function simular(ref,estado){const e=ESTADOS_V[estado]||ESTADOS_V.bueno;if(!(ref>0))return null;const centro=ref*e.f,min=mil(centro*.85),max=mil(centro*1.15),base=Math.max(1000,mil(centro*.65));
+  return {min,max,centro:mil(centro),base,enBase:comisionVenta(base),enCentro:comisionVenta(mil(centro))}}
+function renderTarifas(){const T=S.cfg.comisionTramos||[];let desde=0;
+  $('#v_tarifas').innerHTML=`<tr><td>Publicar y rematar</td><td class="n">Gratis</td></tr>`+T.map(([hasta,pct])=>{const fila=`<tr><td>Comisión si se vende: ${+hasta>0?`${desde?'de '+money(desde+1)+' a ':'hasta '}${money(hasta)}`:'por encima de '+money(desde)}</td><td class="n">${esc(pct)} %</td></tr>`;desde=+hasta;return fila}).join('')+
+  `<tr><td>Comisión mínima por artículo vendido</td><td class="n">${money(S.cfg.comisionMinima)}</td></tr><tr><td>IVA sobre la comisión</td><td class="n">${esc(S.cfg.ivaPct)} %</td></tr><tr><td>Si no se vende</td><td class="n">$0</td></tr>`;
+  const ej=comisionVenta(400000);$('#v_ejemplo').textContent=`Ejemplo: si se vende en ${money(400000)}, la comisión es ${money(ej.c)} más ${money(ej.iva)} de IVA, y usted recibe ${money(ej.neto)}. La comisión de cada tramo se cobra solo sobre la parte del precio que cae en ese tramo.`}
+function leerSim(){return {estado:$('#v_estado').value,ref:+$('#v_ref').value.replace(/\D/g,'')}}
+function renderSim(){const {estado,ref}=leerSim();$('#v_ref_t').textContent=estado==='sellado'?'Precio del mismo artículo nuevo (por ejemplo, en MercadoLibre)':'Precio de otros usados iguales (por ejemplo, en MercadoLibre)';
+  const r=simular(ref,estado);$('#v_res').innerHTML=r?`<dt>Rango esperado</dt><dd>${money(r.min)} – ${money(r.max)}</dd><dt>Precio base sugerido</dt><dd>${money(r.base)}</dd><dt>Si se vende en la base, recibe</dt><dd>${money(r.enBase.neto)}</dd><dt>Si se vende en ${money(r.centro)}, recibe</dt><dd class="grande">${money(r.enCentro.neto)}</dd>`:'<dt>Escriba el precio de referencia para ver el cálculo.</dt><dd></dd>';
+  $('#v_nota').textContent=r&&r.base<20000?'Con una base menor a $20.000 casi todo se va en la comisión mínima: conviene juntarlo con otros artículos en un solo lote.':'El rango es una estimación a partir del precio que usted escribe: no es una promesa de venta.'}
+$('#v_ref').addEventListener('input',e=>{const v=+e.target.value.replace(/\D/g,'');e.target.value=v?v.toLocaleString('es-CO'):'';renderSim()});
+$('#v_estado').addEventListener('change',renderSim);
+$('#v_enviar').onclick=()=>solicitudVenta();
+const EST_SOL={enviada:['mute','En revisión'],aceptada:['ok','Aceptada: le contactaremos para recibirlo'],rechazada:['seal','No aceptada']};
+function renderMias(){const el=$('#v_mias');const L=Object.values(S.misSolicitudes||{}).sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  el.innerHTML=L.length?`<h3>Mis solicitudes</h3><div style="display:grid;gap:8px">${L.map(x=>{const e=EST_SOL[x.estado]||EST_SOL.enviada;return `<div class="sol"><div class="fila"><b style="margin-right:auto">${esc(x.articulo)}</b><span class="pill ${e[0]}">${esc(e[1])}</span></div>${x.nota?`<p class="nota" style="margin:0">${esc(x.nota)}</p>`:''}<span class="nota">${esc(fecha(x.t))} · base deseada ${money(x.base)}</span></div>`}).join('')}</div>`:''}
+/* Foto reducida a 1600 px en JPEG antes de subirla, para no llenar el espacio de la página */
+async function fotoReducida(file){try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b||file}catch(e){return file}}
+function solicitudVenta(){const d=$('#dlg'),sim=leerSim(),r=simular(sim.ref,sim.estado),ultima=Object.values(S.misSolicitudes||{}).sort((x,y)=>String(y.t).localeCompare(String(x.t)))[0],prev=(S.modo==='db'?S.postor:ls.get('martillo_postor'))||ultima||{};
+  if(S.modo==='db'&&(!S.uid||!S.puedeEscribir)){d.innerHTML=`<div class="cuerpo"><h2>Vender con Martillo</h2><p>Su acceso a esta página es de solo lectura. Pida al operador acceso de participante para enviar una solicitud.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();d.showModal();return}
+  d.innerHTML=`<form novalidate><h2>Solicitud de venta</h2><p class="sub">La revisamos y le escribimos. Enviarla no lo obliga a vender ni nos obliga a recibir el artículo.</p>
+  <div class="campos">
+   <label class="campo full">Qué es<input id="s_art" placeholder="Ej.: Licuadora Oster de 10 velocidades" maxlength="120"></label>
+   <label class="campo">Marca y modelo<input id="s_marca" maxlength="80"></label>
+   <label class="campo">Estado<select id="s_estado">${Object.entries(ESTADOS_V).map(([k,v])=>`<option value="${k}"${k===sim.estado?' selected':''}>${esc(v.t)}</option>`).join('')}</select></label>
+   <label class="campo full">Descripción y defectos<textarea id="s_desc" rows="3" maxlength="1200" placeholder="Qué incluye, cuánto uso tiene, rayones, fallas"></textarea></label>
+   <label class="campo">Precio de referencia ($)<input id="s_ref" inputmode="numeric" value="${sim.ref?sim.ref.toLocaleString('es-CO'):''}"></label>
+   <label class="campo">Precio base que desea ($)<input id="s_base" inputmode="numeric" value="${r?r.base.toLocaleString('es-CO'):''}"></label>
+   <label class="campo full">Fotos (de 1 a 6, con el artículo completo y sus defectos)<input id="s_fotos" type="file" accept="image/*" multiple></label>
+   <label class="campo">Nombre completo<input id="s_nombre" autocomplete="name" value="${esc(prev.nombre||'')}"></label>
+   <label class="campo">Celular<input id="s_cel" type="tel" autocomplete="tel" value="${esc(prev.celular||'')}"></label>
+   <label class="campo">Correo<input id="s_correo" type="email" autocomplete="email" value="${esc(prev.correo||'')}"></label>
+   <label class="campo">Ciudad<input id="s_ciudad" autocomplete="address-level2" value="${esc(prev.ciudad||'')}"></label>
+  </div>
+  <label class="check"><input id="s_d1" type="checkbox"> <span>Declaro que el artículo es mío y de origen lícito, y que tengo su soporte cuando aplique.</span></label>
+  <label class="check"><input id="s_d2" type="checkbox"> <span>No está en la lista de lo que no reciben y describí todos sus defectos.</span></label>
+  <label class="check"><input id="s_d3" type="checkbox"> <span>Conozco las tarifas publicadas, que están en revisión y me confirmarán antes de recibir el artículo.</span></label>
+  <label class="check"><input id="s_d4" type="checkbox"> <span>Autorizo el uso de mis datos para gestionar esta solicitud (Ley 1581 de 2012).</span></label>
+  <p class="error" id="s_err" hidden></p>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="submit" id="s_ok">Enviar solicitud</button></div></form>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  const num=id=>+$(id).value.replace(/\D/g,'');['#s_ref','#s_base'].forEach(id=>$(id).addEventListener('input',e=>{const v=num(id);e.target.value=v?v.toLocaleString('es-CO'):''}));
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const err=$('#s_err');const falla=m=>{err.textContent=m;err.hidden=false};
+    const x={articulo:$('#s_art').value.trim(),marca:$('#s_marca').value.trim(),estado_art:$('#s_estado').value,descripcion:$('#s_desc').value.trim(),ref:num('#s_ref'),base:num('#s_base'),nombre:$('#s_nombre').value.trim(),celular:$('#s_cel').value.trim(),correo:$('#s_correo').value.trim(),ciudad:$('#s_ciudad').value.trim()};
+    const files=[...$('#s_fotos').files];
+    if(x.articulo.length<3)return falla('Diga qué es el artículo.');if(x.descripcion.length<10)return falla('Describa el artículo y sus defectos.');
+    if(!(x.ref>0))return falla('Escriba el precio de referencia.');if(!(x.base>=1000))return falla('Escriba el precio base que desea.');
+    if(x.nombre.length<5)return falla('Escriba su nombre completo.');if(x.celular.replace(/\D/g,'').length<10)return falla('El celular debe tener al menos 10 dígitos.');
+    if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return falla('Revise el correo.');
+    if(!['#s_d1','#s_d2','#s_d3','#s_d4'].every(id=>$(id).checked))return falla('Debe marcar las cuatro declaraciones.');
+    /* Toda solicitud lleva foto: sin foto no se puede valorar ni rematar */
+    if(S.modo==='db'&&!files.length)return falla('Agregue al menos una foto.');if(files.length>6)return falla('Máximo 6 fotos.');
+    if(files.some(f=>!/^image\//.test(f.type)))return falla('Las fotos deben ser imágenes.');
+    const b=$('#s_ok');b.disabled=true;const t=new Date().toISOString(),id='S'+Date.now().toString(36).toUpperCase();
+    try{
+      if(S.modo==='db'){
+        if(S.misSolicitudes===null)throw new Error('Cargando sus solicitudes. Intente de nuevo en un momento.');
+        const a=await window.claude.use('assets').catch(()=>null);if(!a)throw new Error('Su acceso no permite subir fotos. Pida al operador acceso de participante.');
+        const fotos=[];for(const [i,f] of files.entries()){b.textContent=`Subiendo foto ${i+1} de ${files.length}…`;const r=await a.upload(await fotoReducida(f));const u=r&&r.id?'/_blob/'+r.id:'';if(fotoOk(u))fotos.push(u)}
+        if(!fotos.length)throw new Error('No se pudo subir ninguna foto. Intente de nuevo.');
+        const item={...x,fotos,estado:'enviada',t};b.textContent='Enviando…';
+        const ref=S.db.doc('solicitudes/'+S.uid);if(Object.keys(S.misSolicitudes).length)await ref.update({articulos:{[id]:item}});else await ref.set({articulos:{[id]:item}});
+        d.close();toast('Solicitud enviada. Le avisamos aquí y por celular.')}
+      else{const texto=`Solicitud de venta para ${S.cfg.nombre||'Martillo'}\nArtículo: ${x.articulo}${x.marca?' ('+x.marca+')':''}\nEstado: ${(ESTADOS_V[x.estado_art]||{}).t||''}\nDescripción: ${x.descripcion}\nPrecio de referencia: ${money(x.ref)} · base deseada: ${money(x.base)}\n${x.nombre} · ${x.celular}${x.correo?' · '+x.correo:''}${x.ciudad?' · '+x.ciudad:''}`;
+        if(S.modo==='api')await api({tipo:'solicitud_venta',solicitud:{...x,t}});
+        const wa=String(S.cfg.whatsapp||'').replace(/\D/g,'');
+        d.innerHTML=`<div class="cuerpo"><h2>${S.modo==='api'?'Solicitud enviada':'Falta un paso'}</h2><p style="margin:0">${S.modo==='api'?'Envíe ahora las fotos':'Envíe este mensaje y las fotos'} al operador${S.cfg.correo?` (${esc(S.cfg.correo)})`:''}:</p><pre class="copiable">${esc(texto)}</pre><div class="fila">${wa?`<a class="btn sm" href="https://wa.me/${wa}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`:''}</div><div class="acciones"><button class="btn alt" type="button" data-cerrar>Listo</button></div></div>`;
+        d.querySelector('[data-cerrar]').onclick=()=>d.close()}
+    }catch(e){b.disabled=false;b.textContent='Enviar solicitud';falla(e&&e.message&&!/^[a-z_]+$/.test(e.message)?e.message:e&&e.code==='quota_exceeded'?'Se llenó el espacio de fotos de la página. Escriba al operador.':'No se pudo enviar. Revise su conexión e intente de nuevo.')}};
+  if(!d.open)d.showModal();$('#s_art').focus()}
+function renderSolicitudes(){const el=$('#sol_lista');if(!el)return;const L=[];
+  for(const [uid,doc] of Object.entries(S.todasSolicitudes))for(const [id,x] of Object.entries((doc&&doc.articulos)||{}))if(x&&x.articulo)L.push({...x,uid,id});
+  L.sort((a,b)=>(a.estado==='enviada'?0:1)-(b.estado==='enviada'?0:1)||String(b.t).localeCompare(String(a.t)));
+  $('#sol_cuenta').textContent=`${L.length} solicitudes · ${L.filter(x=>x.estado==='enviada').length} por revisar`;
+  el.innerHTML=L.length?L.map(x=>{const e=EST_SOL[x.estado]||EST_SOL.enviada,sim=comisionVenta(+x.base||0),fotos=(Array.isArray(x.fotos)?x.fotos:[]).filter(fotoOk).slice(0,6);
+    return `<div class="sol"><div class="fila"><b style="margin-right:auto">${esc(x.articulo)}</b><span class="pill ${e[0]}">${esc(x.estado==='aceptada'?'Aceptada':x.estado==='rechazada'?'Rechazada':'Por revisar')}</span></div>
+    <div class="fotos-mini">${fotos.length?fotos.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join(''):'<span class="pill seal">Sin foto</span>'}</div>
+    <p style="margin:0">${esc((ESTADOS_V[x.estado_art]||{}).t||'')}${x.marca?' · '+esc(x.marca):''}<br>${esc(x.descripcion)}</p>
+    <p style="margin:0">Referencia ${money(x.ref)} · base deseada ${money(x.base)} · si se vende en la base recibe ${money(sim.neto)}</p>
+    <p style="margin:0">${esc(x.nombre)} · ${esc(x.celular)}${x.correo?' · '+esc(x.correo):''}${x.ciudad?' · '+esc(x.ciudad):''} · ${esc(fecha(x.t))}</p>
+    ${x.nota?`<p style="margin:0">Nota: ${esc(x.nota)}</p>`:''}
+    ${x.estado==='enviada'?`<div class="fila"><button class="btn sm" type="button" data-solok="${esc(x.uid)}|${esc(x.id)}">Aceptar</button><button class="btn alt sm" type="button" data-solno="${esc(x.uid)}|${esc(x.id)}">Rechazar</button></div><div class="fila" hidden data-motivo="${esc(x.uid)}|${esc(x.id)}"><input maxlength="300" style="flex:1 1 220px;min-height:32px" value="No podemos recibir este artículo por ahora." aria-label="Motivo para el cliente"><button class="btn sm" type="button" data-solrech="${esc(x.uid)}|${esc(x.id)}">Confirmar rechazo</button></div>`:''}</div>`}).join(''):'<p>Todavía no hay solicitudes.</p>'}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-solok],[data-solno],[data-solrech]');if(!b||!S.admin)return;
+  /* Rechazar abre el motivo, que el cliente verá en su solicitud */
+  if(b.dataset.solno){const m=b.closest('.sol').querySelector('[data-motivo]');m.hidden=false;m.querySelector('input').focus();return}
+  const ok=!!b.dataset.solok,[uid,id]=(b.dataset.solok||b.dataset.solrech).split('|');
+  const nota=ok?'Le escribiremos para coordinar la recepción del artículo.':b.closest('[data-motivo]').querySelector('input').value.trim();if(!ok&&!nota)return toast('Escriba el motivo para el cliente.');
+  ADM(b,()=>S.db.doc('solicitudes/'+uid).update({articulos:{[id]:{estado:ok?'aceptada':'rechazada',nota:nota.slice(0,300),revisada:new Date().toISOString()}}}))});
+
 /* ---------- navegación por enlace ---------- */
 function marcarHash(scroll=true){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
   if(h==='panel'){if(S.admin&&scroll)$('#panel').scrollIntoView();return}
@@ -606,7 +788,7 @@ async function cargarArchivos(){
   if(k&&Array.isArray(k.lotes)){S.ejemplo=k.lotes.map(normalLote).filter(Boolean);S.ejemploFlag=!!k.ejemplo}
   if(S.modo!=='db')S.modo=/^https:\/\//.test(String(S.cfg.apiUrl||''))?'api':'manual';
   if(S.modo!=='db')S.mias=ls.get('martillo_ofertas')||{};
-  aplicarMarca();render();marcarHash(true)}
+  aplicarMarca();renderTarifas();renderSim();render();marcarHash(true)}
 
 async function conectar(){if(!window.claude||typeof window.claude.use!=='function')return;
   let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
@@ -625,12 +807,14 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
     db.doc('postores/'+uid).onSnapshot(s=>{S.postor=s.exists?s.data():null;cuenta()},err);
     db.doc('aprobados/'+uid).onSnapshot(s=>{const antes=S.aprobacion&&S.aprobacion.estado;S.aprobacion=s.exists?s.data():null;if(antes!=='aprobado'&&S.aprobacion&&S.aprobacion.estado==='aprobado'&&S.postor)toast('Su inscripción fue aprobada. Ya puede ofertar.');cuenta()},err);
     db.doc('ofertas/'+uid).onSnapshot(s=>{S.mias=(s.exists&&s.data()&&s.data().lotes)||{};S.miasListas=true;render()},err);
+    db.doc('solicitudes/'+uid).onSnapshot(s=>{S.misSolicitudes=(s.exists&&s.data()&&s.data().articulos)||{};renderMias()},err);
     db.doc('ganados/'+uid).onSnapshot(s=>{S.ganados={};for(const g of Object.values((s.exists&&s.data()&&s.data().lotes)||{}))if(g&&g.lote)S.ganados[g.lote]=g;render()},err)}
   if(S.admin){$('#panel').hidden=false;$('#ir_panel').hidden=false;
     S.assetsP=window.claude.use('assets');S.assetsP.catch(()=>{});window.claude.use('downloads').then(d=>S.downloads=d).catch(()=>{});
     db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel()},err);
     db.collection('aprobados').onSnapshot(s=>{S.todasAprob={};s.docs.forEach(d=>S.todasAprob[d.id]=d.data());renderPanel()},err);
     db.collection('ofertas').onSnapshot(s=>{S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel()},err);
+    db.collection('solicitudes').onSnapshot(s=>{S.todasSolicitudes={};s.docs.forEach(d=>S.todasSolicitudes[d.id]=d.data());renderSolicitudes()},err);
     db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};s.docs.forEach(d=>{const x=d.data();if(x&&x.lote)S.adjud[x.lote]=x});renderPanel()},err)}
   render();if(S.admin&&location.hash==='#panel')$('#panel').scrollIntoView()}
 
