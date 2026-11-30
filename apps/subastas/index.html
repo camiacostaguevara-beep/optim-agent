@@ -209,6 +209,10 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 input[type=color]{width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);flex:none}
 @media (max-width:760px){.vender>.wrap,.pub{grid-template-columns:minmax(0,1fr)}}
 .campo>label{font-size:13px;font-weight:500}
+/* Recogida para la transportadora */
+.orden{display:grid;gap:8px;padding:10px 12px}
+.orden dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+.orden dt{color:var(--muted)}.orden dd{margin:0}
 /* Propiedad sin factura */
 fieldset.prop{border:1px solid var(--line);border-radius:4px;padding:12px;margin:0;display:grid;gap:10px;min-width:0}
 fieldset.prop legend{font-weight:600;padding:0 4px}
@@ -292,6 +296,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
         <li><span>2</span><b>Grabe un video corto o tome fotos</b><p>Un video de 15 a 60 segundos o de 1 a 5 fotos, mostrando el producto por todos los lados y sus defectos. La IA llena el anuncio con lo que ve.</p></li>
         <li><span>·</span><b>¿No tiene factura? No importa</b><p>Casi nada de segunda mano la tiene. Le damos un código: escríbalo en un papel, póngalo junto al producto y tome una foto. Esa foto solo la ve el operador y demuestra que el producto está en sus manos.</p></li>
         <li><span>3</span><b>Revise y envíe</b><p>Corrija lo que haga falta y ponga su precio base. El operador lo revisa antes de publicarlo.</p></li>
+        <li><span>·</span><b>Dirección de recogida</b><p>Escriba la dirección exacta donde está el producto. Si se vende, la página le pide la recogida a la transportadora con esos datos.</p></li>
         <li><span>4</span><b>Se vende al mejor postor</b><p id="paso_v4">El operador coordina el pago y la entrega. Usted recibe el valor de venta menos la comisión del 10 %.</p></li>
       </ol>
       <div class="caminos"><button class="btn" type="button" id="v_abrir">Vender un producto</button></div>
@@ -335,6 +340,7 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
       <li>El operador coordina el pago y la entrega: el comprador le paga al operador y el vendedor recibe el valor de venta menos la comisión cuando el comprador ha pagado y recibido el producto.</li>
       <li><b>Prohibido vender:</b> armas, municiones y explosivos (también réplicas y armas blancas); drogas y sustancias psicoactivas; medicamentos; licor sin estampilla o adulterado; animales vivos y productos de fauna silvestre; documentos de identidad, placas y títulos; productos falsificados y objetos robados o de origen dudoso.</li>
       <li><b>Sin factura.</b> No exigimos factura para productos usados o regalados. Basta con una de estas dos pruebas, que solo ve el operador: la foto de la factura o soporte de compra, o una foto del producto junto a un papel con el código que le da la página escrito a mano. En celulares y computadores también pedimos el IMEI o el número de serie, y el operador revisa el IMEI en la consulta oficial antes de publicarlo.</li>
+      <li><b>Recogida.</b> El vendedor debe dar la dirección exacta donde está el producto, quién lo entrega, un celular y un horario. Cuando el producto se vende, esos datos se envían a la transportadora que lo recoge. No se publican.</li>
       <li>El vendedor responde por lo que declara: que es el dueño, que el producto no es robado ni prohibido y que describió sus defectos. Si la declaración es falsa, el lote se retira, la inscripción se puede cancelar y, si hay un posible delito, se informa a las autoridades.</li>
       <li>Datos del vendedor (Ley 1581 de 2012): su nombre, documento y celular solo los ve el operador. El público ve el producto, sus fotos y video, y la ciudad.</li>
     </ul>
@@ -370,6 +376,16 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
         </div>
         <p class="mono" id="ag_estado" style="margin:0"></p>
         <div class="res" id="ag_res"></div>
+      </div>
+      <div class="bloque ancho" id="rec_bloque">
+        <div class="fila"><h3 style="margin-right:auto">Recogidas para transportadoras</h3><span id="rec_cuenta" class="pill mute"></span></div>
+        <p>Cuando se adjudica un producto de un vendedor particular, la página arma sola la orden de recogida con la dirección exacta y los datos del vendedor. Si la transportadora tiene un enlace de API, la orden se le envía sola; si no, queda lista para enviarla por WhatsApp o correo con un toque.</p>
+        <div id="rec_lista"><p>Todavía no hay recogidas.</p></div>
+        <details><summary style="cursor:pointer;font-size:13px;font-weight:600">Transportadoras</summary>
+          <div class="campos" style="margin-top:8px"><label class="campo">Nombre<input id="tr_nombre" type="text" maxlength="60"></label><label class="campo">WhatsApp<input id="tr_wa" type="tel" maxlength="20" placeholder="3001234567"></label><label class="campo">Correo<input id="tr_correo" type="email" maxlength="80"></label><label class="campo">Enlace de API para recogidas (https, opcional)<input id="tr_api" type="text" maxlength="300" placeholder="https://…"></label></div>
+          <div class="fila" style="margin-top:8px"><button class="btn sm" id="tr_agregar" type="button">Agregar transportadora</button><span class="mono" id="tr_estado"></span></div>
+          <div id="tr_lista" style="margin-top:8px"></div>
+        </details>
       </div>
       <div class="bloque ancho" id="pub_bloque">
         <div class="fila"><h3 style="margin-right:auto">Publicaciones de vendedores</h3><span id="pub_cuenta" class="pill mute"></span></div>
@@ -695,8 +711,13 @@ async function adjudicar(lote,uid,monto,t){const id=idSeguro(lote);
   const g=await S.db.doc('ganados/'+uid).get();const prev=(g.exists&&g.data()&&g.data().lotes)||{};
   await S.db.doc('ganados/'+uid).set({lotes:{...prev,[id]:{lote,monto,fecha:t}}});
   await S.db.doc('resultados/'+id).set({lote,adjudicado:true,fecha:t});
-  const l=todosLotes().find(x=>x.lote===lote);if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'vendido',lote,monto,fecha:t}).catch(()=>{})}
+  const l=todosLotes().find(x=>x.lote===lote);
+  /* Producto de un vendedor particular: se arma sola la orden de recogida para la transportadora */
+  const o=l&&l.origen==='particular'?await crearRecogida(l,uid,t).catch(()=>null):null;
+  if(l&&l.origen==='particular'&&l.vendedor&&l.pid)await marcarDecision(l.vendedor,l.pid,{estado:'vendido',lote,monto,fecha:t,...(o?{recogida:{estado:o.estado,transportadora:o.transportadora||''}}:{})}).catch(()=>{});
+  if(o)setTimeout(()=>verOrden(lote),300)}
 async function anular(lote){const id=idSeguro(lote),a=S.adjud[lote];
+  if(a&&a.recogida&&['enviada','recogida'].includes(a.recogida.estado))toast('Avise a '+(a.recogida.transportadora||'la transportadora')+' que se canceló la recogida del lote '+lote+'.');
   await S.db.doc('resultados/'+id).delete();
   if(a&&a.postor){const g=await S.db.doc('ganados/'+a.postor).get();if(g.exists){const l={...((g.data()||{}).lotes||{})};delete l[id];await S.db.doc('ganados/'+a.postor).set({lotes:l})}}
   await S.db.doc('adjudicaciones/'+id).delete();
@@ -896,7 +917,7 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
     db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel()},err);
     db.collection('aprobados').onSnapshot(s=>{S.todasAprob={};s.docs.forEach(d=>S.todasAprob[d.id]=d.data());renderPanel()},err);
     db.collection('ofertas').onSnapshot(s=>{S.ofertasListas=true;S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel()},err);
-    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};s.docs.forEach(d=>{const x=d.data();if(x&&x.lote)S.adjud[x.lote]=x});renderPanel()},err);
+    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};S.transportadoras={lista:[]};s.docs.forEach(d=>{const x=d.data();if(d.id==='_transportadoras'){S.transportadoras={lista:Array.isArray(x&&x.lista)?x.lista:[],pred:+(x&&x.pred)||0};return}if(x&&x.lote)S.adjud[x.lote]=x});renderPanel();renderRecogidas()},err);
     db.collection('reclamos').onSnapshot(s=>{S.reclamos={};s.docs.forEach(d=>S.reclamos[d.id]=d.data());renderReclamos()},err);
     db.collection('agente_reclamos').onSnapshot(s=>{S.agRec={};s.docs.forEach(d=>S.agRec[d.id]=d.data());renderReclamos()},err);
     db.collection('publicaciones').onSnapshot(s=>{S.todasPubs={};s.docs.forEach(d=>S.todasPubs[d.id]=d.data());renderPubs()},err);
@@ -949,6 +970,14 @@ function vender(){const sinDb=S.modo!=='db'||!S.uid,soloLectura=S.modo==='db'&&!
   if(!S.misPubsListas)return toast('Cargando sus productos. Intente de nuevo en un momento.');
   formVenta()}
 
+/* Departamentos de Colombia, para la dirección de recogida */
+const DEPTOS=['Amazonas','Antioquia','Arauca','Atlántico','Bogotá D.C.','Bolívar','Boyacá','Caldas','Caquetá','Casanare','Cauca','Cesar','Chocó','Córdoba','Cundinamarca','Guainía','Guaviare','Huila','La Guajira','Magdalena','Meta','Nariño','Norte de Santander','Putumayo','Quindío','Risaralda','San Andrés y Providencia','Santander','Sucre','Tolima','Valle del Cauca','Vaupés','Vichada'];
+/* Una dirección exacta en Colombia: tipo de vía y al menos dos números (Calle 45 # 12-30, Cra 7 No 32-16, Km 5 vía…) */
+const VIA=/\b(calle|cl|cll|carrera|cra|kra|kr|cr|carrera|avenida|av|ak|ac|diagonal|dg|transversal|tv|tr|autopista|circular|circunvalar|km|kilometro|kilómetro|vereda|manzana|mz|lote)\b/i;
+const direccionOk=d=>VIA.test(d)&&(String(d).match(/\d+/g)||[]).length>=2;
+function leerRecogida(){const v=id=>$(id).value.trim();return {direccion:v('#r_dir').slice(0,120),complemento:v('#r_comp').slice(0,80),barrio:v('#r_barrio').slice(0,60),ciudad:v('#r_ciudad').slice(0,60),departamento:$('#r_depto').value,contacto:v('#r_nombre').slice(0,80),celular:v('#r_cel').slice(0,20),horario:$('#r_horario').value,peso_kg:Math.round(+v('#r_peso').replace(',','.')*100)/100||0,tamano:$('#r_tam').value,indicaciones:v('#r_ind').slice(0,200)}}
+function faltaRecogida(r){if(!direccionOk(r.direccion))return 'Escriba la dirección exacta de recogida, con tipo de vía y números (por ejemplo, Calle 45 # 12-30).';if(r.barrio.length<3)return 'Escriba el barrio de la recogida.';if(r.ciudad.length<3)return 'Escriba la ciudad o municipio de la recogida.';if(!r.departamento)return 'Elija el departamento de la recogida.';
+  if(r.contacto.length<5)return 'Escriba quién entrega el producto.';if(r.celular.replace(/\D/g,'').length<10)return 'El celular para la recogida debe tener al menos 10 dígitos.';if(!r.horario)return 'Elija el horario para recoger.';if(!(r.peso_kg>0&&r.peso_kg<=200))return 'Escriba el peso aproximado en kg.';if(!r.tamano)return 'Elija el tamaño del paquete.';return ''}
 /* Código de verificación: 4 cifras fáciles de escribir a mano; prueba que el producto está en manos de quien lo vende */
 const codigoVerif=()=>'MRT-'+String(1000+Math.floor(Math.random()*9000));
 function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,tieneVideo:false,pid:nuevoId(),sugerido:0,ia:false,codigo:codigoVerif(),prueba:null};
@@ -984,6 +1013,23 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,t
    <div id="v_pr_fac" hidden><label class="campo">Foto de la factura o soporte de compra (no se publica)<input id="v_fact" type="file" accept="image/*"></label></div>
    <label class="campo" id="v_serial_l">IMEI o número de serie<input id="v_serial" type="text" maxlength="40" placeholder="Obligatorio en celulares y computadores"></label>
    <div class="verif fila" id="v_verif_prev"></div>
+  </fieldset>
+  <fieldset class="prop"><legend>Dirección exacta de recogida (obligatoria)</legend>
+   <p class="nota" style="margin:0">Si el producto se vende, la transportadora lo recoge aquí. Esta dirección no se publica: solo la ven el operador y la transportadora que lo recoge.</p>
+   <div class="campos">
+    <label class="campo full">Dirección<input id="r_dir" type="text" maxlength="120" autocomplete="street-address" placeholder="Ej.: Calle 45 # 12-30"></label>
+    <label class="campo">Apartamento, torre, local, oficina<input id="r_comp" type="text" maxlength="80" placeholder="Ej.: Torre 2, apto 503"></label>
+    <label class="campo">Barrio<input id="r_barrio" type="text" maxlength="60"></label>
+    <label class="campo">Ciudad o municipio<input id="r_ciudad" type="text" maxlength="60" value="${esc(p.ciudad||'')}"></label>
+    <label class="campo">Departamento<select id="r_depto"><option value="">Elija uno</option>${DEPTOS.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
+    <label class="campo">Quién entrega el producto<input id="r_nombre" type="text" maxlength="80" autocomplete="name" value="${esc(p.nombre||'')}"></label>
+    <label class="campo">Celular para la recogida<input id="r_cel" type="tel" maxlength="20" autocomplete="tel" value="${esc(p.celular||'')}"></label>
+    <label class="campo">Horario para recoger<select id="r_horario"><option value="">Elija uno</option><option>Lunes a viernes, mañana (8 a 12)</option><option>Lunes a viernes, tarde (2 a 6)</option><option>Lunes a viernes, todo el día</option><option>Lunes a sábado, todo el día</option></select></label>
+    <label class="campo">Peso aproximado con empaque (kg)<input id="r_peso" type="text" inputmode="decimal" maxlength="6" placeholder="0,5"></label>
+    <label class="campo">Tamaño del paquete<select id="r_tam"><option value="">Elija uno</option><option>Sobre</option><option>Pequeño (cabe en una caja de zapatos)</option><option>Mediano (caja de microondas)</option><option>Grande (más grande que eso)</option></select></label>
+    <label class="campo full">Indicaciones para el mensajero (opcional)<input id="r_ind" type="text" maxlength="200" placeholder="Ej.: portería, preguntar por Camila"></label>
+   </div>
+   <label class="check"><input id="r_aut" type="checkbox"> <span>Autorizo que, si el producto se vende, estos datos de recogida se envíen a la transportadora que lo recoge (Ley 1581 de 2012).</span></label>
   </fieldset>
   <label class="check"><input id="v_decl" type="checkbox"> <span>Declaro bajo la gravedad de juramento que soy mayor de edad y dueño de este producto, que lo obtuve como lo indico, que no es robado, falsificado ni está en la lista de prohibidos, y que describí todos los defectos que conozco. Respondo por lo que declaro.</span></label>
   <label class="check"><input id="v_com" type="checkbox"> <span>Acepto las condiciones para vendedores y la comisión del ${comision()} % sobre el precio de venta. Autorizo el uso de mis datos para esta venta (Ley 1581 de 2012).</span></label>
@@ -1036,6 +1082,7 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,t
     if(!V.prueba)return falla(prop.tipo==='factura'?'Suba la foto de la factura o del soporte de compra.':'Suba la foto del producto con el papel del código '+V.codigo+'.');
     if(prop.tipo==='sin_factura'&&!prop.origen)return falla('Diga cómo obtuvo el producto.');
     if(exigeSerial()&&prop.serial.replace(/\W/g,'').length<6)return falla('Escriba el IMEI o el número de serie.');
+    const rec=leerRecogida(),fr=faltaRecogida(rec);if(fr)return falla(fr);if(!$('#r_aut').checked)return falla('Autorice el envío de los datos de recogida a la transportadora.');
     if(!$('#v_decl').checked||!$('#v_com').checked)return falla('Debe aceptar la declaración y las condiciones.');
     const b=$('#v_ok');b.disabled=true;
     try{const t=new Date().toISOString();let cuadros=[],video='',assets=null;
@@ -1047,7 +1094,7 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,t
       /* La prueba de propiedad va aparte de las fotos del anuncio: nunca se copia al lote */
       let soporte='';if(assets){try{const r=await assets.upload(await aBlob(achicar(V.prueba,1280),.8));if(r&&r.id)soporte='/_blob/'+r.id}catch(e){}}
       if(!soporte)soporte=achicar(V.prueba,480).toDataURL('image/jpeg',.6);
-      const prod={pid:V.pid,...x,precio_sugerido:V.sugerido||0,ia:V.ia,cuadros,video,videoPorWhatsApp:V.tieneVideo&&!video,propiedad:{...prop,soporte},declaracion:{fecha:t,acepta:true,juramento:true,comisionPct:comision()},fecha:t};
+      const prod={pid:V.pid,...x,precio_sugerido:V.sugerido||0,ia:V.ia,cuadros,video,videoPorWhatsApp:V.tieneVideo&&!video,propiedad:{...prop,soporte},recogida:{...rec,autoriza:t},declaracion:{fecha:t,acepta:true,juramento:true,comisionPct:comision()},fecha:t};
       const doc={productos:{...S.misPubs,[V.pid]:prod},actualizado:t};
       if(JSON.stringify(doc).length>240000)return falla('Tiene muchos productos en revisión con fotos guardadas en la página. Espere a que el operador revise los anteriores o retire alguno.');
       b.textContent='Enviando…';await S.db.doc('publicaciones/'+S.uid).set(doc);S.misPubs=doc.productos;pintarMisPubs();gracias(prod)}
@@ -1069,7 +1116,7 @@ function pintarMisPubs(){const el=$('#mis_pubs');const P=Object.values(S.misPubs
   const dec=(S.misDec&&S.misDec.productos)||{},ofs=(S.misDec&&S.misDec.ofertas)||{};
   el.innerHTML='<h3 style="font:600 16px var(--f-body)">Mis productos</h3>'+P.map(p=>{const d=dec[p.pid]||{},e=d.estado||'revision',l=d.lote&&todosLotes().find(x=>x.lote===d.lote),c=l&&cierreDe(l),r=c&&restante(c),foto=(p.cuadros||[]).find(cuadroOk);
     const est={revision:'<span class="pill warn">En revisión</span>',aprobado:'<span class="pill ok">Publicado</span>',rechazado:'<span class="pill seal">No aprobado</span>',vendido:'<span class="pill ok">Vendido</span>'}[e]||'';
-    const linea=e==='aprobado'?(l?`Lote ${esc(d.lote)} · base ${money(l.precio_base)}`:'El lote no está visible en la página en este momento.'):e==='rechazado'?`Motivo: ${esc(d.motivo||'no cumple las condiciones para vendedores')}`:e==='vendido'?`Vendido por ${money(d.monto)}. Usted recibe ${money(neto(d.monto))} (comisión del ${comision()} %).`:`Precio base ${money(p.precio_base)} · enviado ${esc(fecha(p.fecha))}`;
+    const linea=e==='aprobado'?(l?`Lote ${esc(d.lote)} · base ${money(l.precio_base)}`:'El lote no está visible en la página en este momento.'):e==='rechazado'?`Motivo: ${esc(d.motivo||'no cumple las condiciones para vendedores')}`:e==='vendido'?`Vendido por ${money(d.monto)}. Usted recibe ${money(neto(d.monto))} (comisión del ${comision()} %). ${d.recogida?({por_enviar:'Estamos pidiendo la recogida',enviada:'Recogida solicitada'+(d.recogida.transportadora?' a '+esc(d.recogida.transportadora):''),recogida:'La transportadora ya recogió el producto',entregada:'Producto entregado al comprador',falta_direccion:'Le escribiremos para confirmar la dirección de recogida'}[d.recogida.estado]||'')+'.':''}${p.recogida&&d.recogida&&d.recogida.estado!=='entregada'?' Dirección: '+esc(direccionTexto(p.recogida)).replace(/\.?$/,'.'):''}`:`Precio base ${money(p.precio_base)} · enviado ${esc(fecha(p.fecha))}`;
     const cif=e==='aprobado'&&l?`<p class="cifras">${+ofs[d.lote]||0} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin fecha de cierre'}</p>`:'';
     const k=esc(p.pid),btns=[e==='aprobado'&&l?`<button class="btn alt sm" type="button" data-mcomp="${k}">Compartir</button>`:'',e==='revision'||e==='aprobado'?`<button class="btn alt sm" type="button" data-mmej="${k}">Mejorar mi anuncio</button>`:'',e==='revision'||e==='rechazado'?`<button class="btn alt sm" type="button" data-mret="${k}">Retirar</button>`:'',p.videoPorWhatsApp&&e==='revision'?`<button class="btn alt sm" type="button" data-mwa="${k}">Enviar video por WhatsApp</button>`:''].join('');
     return `<div class="prod">${foto?`<img src="${esc(foto)}" alt="">`:'<div class="ph"></div>'}<div><h4>${esc(p.titulo)}</h4><div class="fila" style="margin-top:4px">${est}</div><p>${linea}</p>${cif}${btns?`<div class="fila" style="margin-top:6px">${btns}</div>`:''}</div></div>`}).join('')}
@@ -1124,7 +1171,55 @@ function tarjetaPub({uid,p,d,e,a}){const v=S.todosPostores[uid]||{},apr=(S.todas
    <div style="display:grid;gap:8px;align-content:start"><p style="margin:0">${esc(p.descripcion)}</p><dl class="ficha">${ficha}</dl>
    <p class="nota">Vendedor: ${esc(v.nombre||'sin inscripción')} · ${esc(((v.tipo||'')+' '+(v.documento||'')).trim())} · ${esc(v.celular||'')} ${apr?'<span class="pill ok">Inscripción aprobada</span>':'<span class="pill warn">Inscripción sin aprobar</span>'}${p.ia?' · anuncio llenado con IA':''}</p>
    ${e==='rechazado'&&d.motivo?`<p class="nota">Motivo del rechazo: ${esc(d.motivo)}</p>`:''}${l?`<p class="cifras">${contarOfertas(d.lote)} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin cierre'}</p>`:''}
-   ${tarjetaPropiedad(p,a)}${ag}<div class="fila">${botones}<button class="btn alt sm" type="button" data-pubmsg="${id}" ${k}>Mensaje al vendedor</button></div></div></div></section>`}
+   ${tarjetaPropiedad(p,a)}${tarjetaRecogida(p)}${ag}<div class="fila">${botones}<button class="btn alt sm" type="button" data-pubmsg="${id}" ${k}>Mensaje al vendedor</button></div></div></div></section>`}
+/* ---------- recogidas para transportadoras ---------- */
+/* La orden vive en «adjudicaciones/<lote>» (solo el operador la lee); la lista de transportadoras en «adjudicaciones/_transportadoras» */
+function transportadora(){const T=(S.transportadoras&&S.transportadoras.lista)||[];return T[(S.transportadoras&&S.transportadoras.pred)||0]||T[0]||null}
+function direccionTexto(r){return [r.direccion,r.complemento,r.barrio?'barrio '+r.barrio:'',r.ciudad,r.departamento].filter(Boolean).join(', ')}
+async function crearRecogida(l,compradorUid,t){const pub=l.vendedor&&l.pid?((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]:null,r=pub&&pub.recogida||null,v=S.todosPostores[l.vendedor]||{},c=S.todosPostores[compradorUid]||{},tr=transportadora();
+  const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:c.ciudad||''},transportadora:tr?tr.nombre:'',creada:t};
+  if(r&&tr&&/^https:\/\//.test(String(tr.api||''))){try{const res=await fetch(tr.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'orden_recogida',remitente:S.cfg.nombre||'Martillo',lote:l.lote,producto:l.titulo,recogida:r,destino:orden.destino,operador:{whatsapp:S.cfg.whatsapp||''}})});
+      if(res.ok){orden.estado='enviada';orden.enviada={via:'api',fecha:new Date().toISOString()}}else orden.errorApi='HTTP '+res.status}catch(e){orden.errorApi='sin conexión con la API'}}
+  await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({recogida:orden});return orden}
+function textoOrden(o){const r=o.recogida||{},n=S.cfg.nombre||'Martillo';
+  return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg aprox.\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\nDestino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.\nReferencia: ${o.lote}`}
+function verOrden(lote){const a=S.adjud[lote],o=a&&a.recogida;if(!o)return;const tr=transportadora(),d=$('#dlg');
+  if(o.estado==='falta_direccion'){d.innerHTML=`<div class="cuerpo"><h2>Falta la dirección de recogida</h2><p style="margin:0">El lote ${esc(lote)} se publicó sin datos de recogida. Pídalos al vendedor y regístrelos en «Recogidas para transportadoras».</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal();return}
+  const t=textoOrden(o),wa=tr&&tr.whatsapp?'https://wa.me/'+telCO(tr.whatsapp)+'?text='+encodeURIComponent(t):'',mail=tr&&tr.correo?'mailto:'+encodeURIComponent(tr.correo)+'?subject='+encodeURIComponent('Recogida lote '+lote)+'&body='+encodeURIComponent(t):'';
+  d.innerHTML=`<div class="cuerpo"><h2>${o.estado==='enviada'?'Recogida enviada':'Orden de recogida lista'}</h2><p style="margin:0">${o.estado==='enviada'?`Se envió sola a ${esc(o.transportadora)} por su API.`:tr?`Envíela a ${esc(tr.nombre)} con un toque.`:'Agregue una transportadora en «Recogidas para transportadoras» para enviarla con un toque.'}${o.errorApi?` La API de la transportadora no respondió (${esc(o.errorApi)}): envíela por WhatsApp o correo.`:''}</p><pre class="copiable">${esc(t)}</pre>
+  <div class="fila">${wa?`<a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener" data-envia="${esc(lote)}">Enviar por WhatsApp</a>`:''}${mail?`<a class="btn alt sm" href="${esc(mail)}" data-envia="${esc(lote)}">Enviar por correo</a>`:''}<button class="btn alt sm" type="button" id="or_copiar">Copiar</button></div>
+  <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();$('#or_copiar').onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('Orden copiada.'),()=>toast('No se pudo copiar: selecciónela y cópiela.'));if(!d.open)d.showModal()}
+/* Al tocar Enviar, la orden queda como enviada */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-envia]');if(!a||!S.admin)return;const lote=a.dataset.envia,x=S.adjud[lote];if(!x||!x.recogida||x.recogida.estado!=='por_enviar')return;
+  S.db.doc('adjudicaciones/'+idSeguro(lote)).update({recogida:{estado:'enviada',enviada:{via:a.href.startsWith('mailto:')?'correo':'whatsapp',fecha:new Date().toISOString()}}}).then(()=>avisarVendedor(lote,'enviada')).catch(()=>toast('No se pudo marcar como enviada.'))});
+async function avisarVendedor(lote,estado){const l=todosLotes().find(x=>x.lote===lote),o=(S.adjud[lote]||{}).recogida||{};if(!l||!l.vendedor||!l.pid)return;const prev=((S.todasDec[l.vendedor]||{}).productos||{})[l.pid]||{};
+  await marcarDecision(l.vendedor,l.pid,{...prev,recogida:{estado,transportadora:o.transportadora||''}}).catch(()=>{})}
+const EST_REC={falta_direccion:['seal','Falta la dirección'],por_enviar:['warn','Por enviar a la transportadora'],enviada:['ok','Enviada a la transportadora'],recogida:['ok','Recogida'],entregada:['ok','Entregada al comprador']};
+function renderRecogidas(){if(!S.admin)return;const L=Object.values(S.adjud).filter(a=>a&&a.recogida).sort((a,b)=>String(b.recogida.creada).localeCompare(String(a.recogida.creada)));
+  $('#rec_cuenta').textContent=`${L.length} orden(es) · ${L.filter(a=>['por_enviar','falta_direccion'].includes(a.recogida.estado)).length} por enviar`;
+  $('#rec_lista').innerHTML=L.length?L.map(a=>{const o=a.recogida,r=o.recogida||{},e=EST_REC[o.estado]||EST_REC.por_enviar,k=esc(a.lote);
+    return `<section class="grupo"><header><b>${k}</b><span>${esc(o.titulo)}${o.transportadora?' · '+esc(o.transportadora):''}</span><span class="pill ${e[0]}">${e[1]}</span></header><div class="orden">
+    ${o.estado==='falta_direccion'?`<p class="nota">Este lote se publicó sin datos de recogida. Escríbalos aquí:</p><div class="campos"><label class="campo full">Dirección exacta<input data-rd="${k}" type="text" maxlength="120" placeholder="Calle 45 # 12-30, apto 503, barrio…, ciudad"></label><label class="campo">Contacto y celular<input data-rc="${k}" type="text" maxlength="100"></label><label class="campo">Horario<input data-rh="${k}" type="text" maxlength="60"></label></div><div class="fila"><button class="btn sm" type="button" data-rguardar="${k}">Guardar dirección</button></div>`
+    :`<dl><dt>Recoger en</dt><dd>${esc(direccionTexto(r))}</dd><dt>Entrega</dt><dd>${esc(r.contacto||'')} · ${esc(r.celular||'')}</dd><dt>Horario</dt><dd>${esc(r.horario||'')}</dd><dt>Paquete</dt><dd>${esc(r.tamano||'')} · ${esc(String(r.peso_kg||'').replace('.',','))} kg</dd>${r.indicaciones?`<dt>Indicaciones</dt><dd>${esc(r.indicaciones)}</dd>`:''}<dt>Destino</dt><dd>${esc(o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad:'por coordinar con el comprador')}</dd></dl>
+    <div class="fila"><button class="btn sm" type="button" data-rver="${k}">${o.estado==='por_enviar'?'Enviar a la transportadora':'Ver orden'}</button>${o.estado==='enviada'?`<button class="btn alt sm" type="button" data-rest="${k}|recogida">Marcar recogida</button>`:''}${o.estado==='recogida'?`<button class="btn alt sm" type="button" data-rest="${k}|entregada">Marcar entregada</button>`:''}</div>`}</div></section>`}).join(''):'<p>Todavía no hay recogidas.</p>';
+  const T=(S.transportadoras&&S.transportadoras.lista)||[],pred=(S.transportadoras&&S.transportadoras.pred)||0;
+  $('#tr_lista').innerHTML=T.length?T.map((x,i)=>`<div class="fila" style="border-bottom:1px solid var(--line);padding:6px 0"><b style="margin-right:auto">${esc(x.nombre)}</b><span class="nota">${esc([x.whatsapp,x.correo,x.api?'API':''].filter(Boolean).join(' · '))}</span>${i===pred?'<span class="pill ok">Predeterminada</span>':`<button class="btn alt sm" type="button" data-trpred="${i}">Usar por defecto</button>`}<button class="btn alt sm" type="button" data-trquitar="${i}">Quitar</button></div>`).join(''):'<p class="nota">Agregue al menos una transportadora para enviar las recogidas con un toque.</p>'}
+async function guardarTransportadoras(lista,pred){await S.db.doc('adjudicaciones/_transportadoras').set({lista,pred:Math.max(0,Math.min(pred,lista.length-1)),actualizado:new Date().toISOString()})}
+$('#tr_agregar').onclick=e=>{const x={nombre:$('#tr_nombre').value.trim().slice(0,60),whatsapp:$('#tr_wa').value.replace(/[^\d+]/g,'').slice(0,20),correo:$('#tr_correo').value.trim().slice(0,80),api:$('#tr_api').value.trim().slice(0,300)},st=$('#tr_estado');
+  if(x.nombre.length<2)return void(st.textContent='Escriba el nombre.');if(!x.whatsapp&&!x.correo&&!x.api)return void(st.textContent='Escriba al menos WhatsApp, correo o API.');if(x.api&&!/^https:\/\/\S+$/.test(x.api))return void(st.textContent='La API debe empezar por https://');if(x.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo))return void(st.textContent='Revise el correo.');
+  const T=[...((S.transportadoras&&S.transportadoras.lista)||[]),x];ADM(e.currentTarget,async()=>{await guardarTransportadoras(T,(S.transportadoras&&S.transportadoras.pred)||0);['#tr_nombre','#tr_wa','#tr_correo','#tr_api'].forEach(i=>$(i).value='');st.textContent='Transportadora guardada.'})};
+$('#rec_bloque').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;const T=[...((S.transportadoras&&S.transportadoras.lista)||[])],pred=(S.transportadoras&&S.transportadoras.pred)||0;
+  if(b.dataset.rver)verOrden(b.dataset.rver);
+  else if(b.dataset.rest){const [lote,est]=b.dataset.rest.split('|');ADM(b,async()=>{await S.db.doc('adjudicaciones/'+idSeguro(lote)).update({recogida:{estado:est,[est]:new Date().toISOString()}});await avisarVendedor(lote,est)})}
+  else if(b.dataset.trpred)ADM(b,()=>guardarTransportadoras(T,+b.dataset.trpred));
+  else if(b.dataset.trquitar){const i=+b.dataset.trquitar;T.splice(i,1);ADM(b,()=>guardarTransportadoras(T,pred>i?pred-1:pred===i?0:pred))}
+  else if(b.dataset.rguardar){const k=b.dataset.rguardar,q=a=>(document.querySelector(`[${a}="${CSS.escape(k)}"]`)||{}).value||'',dir=q('data-rd').trim();
+    if(!direccionOk(dir))return toast('Escriba la dirección exacta, con tipo de vía y números.');const [contacto,...cel]=q('data-rc').split(/(?=\d)/);
+    ADM(b,()=>S.db.doc('adjudicaciones/'+idSeguro(k)).update({recogida:{estado:'por_enviar',transportadora:(transportadora()||{}).nombre||'',recogida:{direccion:dir.slice(0,200),contacto:String(contacto||'').trim().slice(0,80),celular:cel.join('').trim().slice(0,20),horario:q('data-rh').trim().slice(0,60),peso_kg:0,tamano:''}}}))}});
+/* Recogida en la tarjeta del panel: el operador ve la dirección antes de aprobar */
+function tarjetaRecogida(p){const r=p.recogida;if(!r)return '<div class="gr warn"><b>Recogida: sin dirección</b><ul><li>Esta publicación es anterior a la dirección obligatoria: pídala antes de aprobar.</li></ul></div>';
+  return `<div class="gr mute"><b>Recogida</b><p class="nota" style="margin:4px 0 0">${esc(direccionTexto(r))} · ${esc(r.contacto)} · ${esc(r.celular)} · ${esc(r.horario)} · ${esc(r.tamano)}, ${esc(String(r.peso_kg).replace('.',','))} kg</p></div>`}
 /* Prueba de propiedad: factura o foto con el código escrito a mano. Solo la ve el operador y nunca pasa al lote. */
 function tarjetaPropiedad(p,a){const pp=p.propiedad;if(!pp)return '<div class="gr warn"><b>Propiedad: sin prueba</b><ul><li>Esta publicación es anterior a la prueba de propiedad: pídala por WhatsApp antes de aprobar.</li></ul></div>';
   const v=a&&a.prueba_propiedad,pill=v==='si'?'<span class="pill ok">La IA ve la prueba</span>':v==='dudosa'?'<span class="pill warn">Prueba dudosa</span>':v==='no'?'<span class="pill seal">La prueba no coincide</span>':'';
@@ -1147,6 +1242,7 @@ async function preRevisar(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{}
   if(conIA&&pw)res.motivos.push(`el texto menciona «${pw[0]}»: confirme que no es un artículo prohibido`);
   if(!apr)res.motivos.push('la inscripción del vendedor no está aprobada');
   if(!cuadroOk(pp.soporte))res.motivos.push('sin prueba de propiedad: pídala antes de aprobar');
+  if(!p.recogida)res.motivos.push('sin dirección de recogida: pídala antes de aprobar');
   else if(res.prueba_propiedad==='no'||res.prueba_propiedad==='dudosa')res.motivos.push(pp.tipo==='factura'?'la factura no se lee o no corresponde: revísela':`no se ve claro el código ${pp.codigo} junto al producto: revise la foto de prueba`);
   if((!cuadroOk(pp.soporte)||res.prueba_propiedad==='no')&&res.sugerencia==='aprobar')res.sugerencia='revisar';
   if(/celular|telefono|iphone|smartphone/.test(txt))res.motivos.push('si es un celular, verifique el IMEI en la consulta oficial antes de aprobar');
