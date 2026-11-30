@@ -1025,7 +1025,7 @@ function openDetail(id,pp){
   <p class="meta">Sede: <b>${esc(sedeNom(p))}</b>${enTransito(p)?` · <b>en tránsito a ${esc(p.traslado.a)}</b> desde ${fdate(p.traslado.fecha)}${p.traslado.guia?' · guía de traslado '+esc(p.traslado.guia):''}`:''}</p>
   ${enTransito(p)?`<div class="bar"><button class="btn red sm" data-recibir="${esc(p.id)}">Recibir en ${esc(p.traslado.a)}</button><button class="btn alt sm" data-cancelt="${esc(p.id)}">Cancelar traslado</button></div>`:p.estado==='custodia'&&sedes().length>1?`<div class="bar"><button class="btn alt sm" data-trasl="${esc(p.id)}">Trasladar a otra sede</button></div>`:''}
   ${p.fueraDeCaja?`<p class="meta"><b>Objeto fuera de su caja</b> desde ${fdate((p.abierto||{}).t)} · estado <b>${esc(p.condicion||'—')}</b>${(p.estadoIA||{}).razon?' · IA: '+esc(p.estadoIA.razon):''}${(p.abierto||{}).acta?' · acta '+esc(p.abierto.acta):''}${(p.abierto||{}).testigo?' · testigo '+esc(p.abierto.testigo):''}</p>`:''}
-  ${recuperable(p)&&S.canWrite!==false?`<p class="meta">En custodia desde el ${fdate(p.ingreso)} (${days(p.ingreso)} días)${p.registrado&&String(p.registrado).slice(0,10)!==String(p.ingreso).slice(0,10)?' · registrado en Custodia el '+fdate(p.registrado):''} <button class="btn alt sm" data-llegada="${esc(p.id)}" type="button">Corregir fecha de llegada</button>${p.rezagoExterno?' · rezago cumplido antes de Custodia, acta '+esc(p.rezagoExterno.acta):''}</p>`:''}
+  ${recuperable(p)&&S.canWrite!==false?`<p class="meta">En custodia desde el ${fdate(p.ingreso)} (${days(p.ingreso)} días)${p.registrado&&String(p.registrado).slice(0,10)!==String(p.ingreso).slice(0,10)?' · registrado en Custodia el '+fdate(p.registrado):''} <button class="btn alt sm" data-llegada="${esc(p.id)}" type="button">Corregir fecha de llegada</button>${p.rezagoExterno?' · rezago cumplido antes de Custodia, acta '+esc(p.rezagoExterno.acta)+(p.rezagoExterno.soporte?` (<a href="${esc(blobUrl(p.rezagoExterno.soporte))}" target="_blank" rel="noopener">ver soporte</a>)`:' (sin soporte)'):''}</p>`:''}
   ${p.estado==='entregado'&&p.entrega?`<p class="meta">Entregado a <b>${esc(p.entrega.a)}</b> el ${fdate(p.entrega.fecha)}${p.entrega.atribucion?' · '+esc((ATRIB[p.entrega.atribucion]||{}).t||''):''} <button class="btn alt sm" data-comprobante="${esc(p.id)}" type="button">Comprobante (PDF)</button></p>`:''}
   ${(esVinipel(p)||esNN(p))&&!p.guia&&recuperable(p)?gemelosFisicos(p):''}
   ${enSubasta(p)?`<p class="meta"><b>Subasta: ${esc(SB_EST[estadoSubasta(p)])}</b>${precioBase(p)?' · precio base '+money(precioBase(p)):''}${p.tasacion?' · usado en el mercado '+esc(rango(p.tasacion.usado)):''} <button class="btn alt sm" data-ir="subastas">Ver en Subastas</button></p>`:''}
@@ -1059,30 +1059,35 @@ function sugerirAtrib(p){const h=(p.historial||[]).map(x=>String(x.accion||'')).
   if(esNN(p)||esVinipel(p))return 'nn';
   if(p.guia&&/leída/.test(h))return 'guia';
   return 'busqueda';}
-const COBRO_DEF={pctRec:10,minRec:8000,maxRec:150000,pctSub:15,iva:19};
+const COBRO_DEF={pctRec:10,minRec:8000,maxRec:150000,pctSub:10,maxSub:150000,iva:19};
 const cobro=()=>({...COBRO_DEF,...(S.cfgCobro||{})});
 const honorarioRec=p=>{const c=cobro(),v=+p.valor||0;return Math.round(Math.min(c.maxRec,Math.max(c.minRec,v*c.pctRec/100)))};
+/* Subasta: el cobro va sobre el neto (martillo sin la prima del comprador, menos la comisión de la página de subastas)
+   y con tope, para que rematar nunca pague más que devolver el envío a su dueño */
+const netoVenta=p=>{const v=(p.subasta||{}).venta||{};return Math.max(0,(+v.valor||0)-(+v.comision||0))};
+const honorarioSub=p=>{const c=cobro(),h=netoVenta(p)*c.pctSub/100;return Math.round(c.maxSub>0?Math.min(c.maxSub,h):h)};
 function liquidacion(mes){
   const ent=S.paq.filter(p=>p.estado==='entregado'&&p.entrega&&p.entrega.cuenta&&String(p.entrega.fecha||'').slice(0,7)===mes);
-  const sub=S.paq.filter(p=>p.estado==='subastado'&&String((((p.subasta||{}).venta)||{}).fecha||'').slice(0,7)===mes);
-  const c=cobro(),hr=ent.reduce((t,p)=>t+honorarioRec(p),0),hs=sub.reduce((t,p)=>t+Math.round((+p.subasta.venta.valor||0)*c.pctSub/100),0),base=hr+hs;
+  /* Solo lo que es de la transportadora: los artículos que un cliente deja en consignación no entran en este cobro */
+  const sub=S.paq.filter(p=>p.estado==='subastado'&&!p.consignacion&&String((((p.subasta||{}).venta)||{}).fecha||'').slice(0,7)===mes);
+  const c=cobro(),hr=ent.reduce((t,p)=>t+honorarioRec(p),0),hs=sub.reduce((t,p)=>t+honorarioSub(p),0),base=hr+hs;
   return {ent,sub,hr,hs,base,iva:Math.round(base*c.iva/100),total:Math.round(base*(1+c.iva/100))};
 }
 function renderLiquidacion(){
   const el=$('#liquidacion');if(!el)return;const a=document.activeElement;if(a&&el.contains(a)&&a.tagName==='INPUT'&&a.type!=='month')return;
   const mesEl=$('#lq_mes'),mes=(mesEl&&mesEl.value)||new Date().toISOString().slice(0,7),L=liquidacion(mes),c=cobro();
-  el.innerHTML=`<h3>Liquidación del cobro por resultados</h3><p class="meta">Envíos entregados que Custodia ayudó a encontrar (según la atribución de cada entrega) y objetos vendidos en subasta. Mínimo ${money(c.minRec)} y tope ${money(c.maxRec)} por envío.</p>
+  el.innerHTML=`<h3>Liquidación del cobro por resultados</h3><p class="meta">Envíos entregados que Custodia ayudó a encontrar (según la atribución de cada entrega): ${c.pctRec} % del valor declarado, mínimo ${money(c.minRec)} y tope ${money(c.maxRec)} por envío. Objetos vendidos en subasta: ${c.pctSub} % del neto (martillo menos la comisión de la página de subastas)${c.maxSub>0?', tope '+money(c.maxSub)+' por objeto':''}.</p>
   <div class="bar"><input type="month" id="lq_mes" value="${esc(mes)}" style="flex:0 1 180px" aria-label="Mes"><button class="btn red sm" id="lq_csv" type="button">Descargar liquidación (.csv)</button></div>
   <div class="stats" style="margin-top:10px">${[['Envíos recuperados',L.ent.length],['Honorario por recuperados',money(L.hr)],['Objetos subastados',L.sub.length],['Honorario por subastas',money(L.hs)],['Total con IVA',money(L.total)]].map(([k,v])=>`<div class="stat"><span class="big">${esc(v)}</span><span class="meta">${esc(k)}</span></div>`).join('')}</div>
-  ${L.ent.length||L.sub.length?`<div style="overflow-x:auto;margin-top:10px"><table class="stack"><thead><tr><th>Concepto</th><th>Código</th><th>Cómo se encontró</th><th style="text-align:right">Base</th><th style="text-align:right">Honorario</th></tr></thead><tbody>${L.ent.map(p=>`<tr><td>Recuperado ${fdate(p.entrega.fecha)}</td><td><button class="btn alt sm" data-open="${esc(p.id)}">${esc(p.codigo)}</button></td><td>${esc((ATRIB[p.entrega.atribucion]||{}).t||'')}</td><td style="text-align:right">${money(p.valor)}</td><td style="text-align:right">${money(honorarioRec(p))}</td></tr>`).join('')}${L.sub.map(p=>`<tr><td>Subasta ${fdate(p.subasta.venta.fecha)}</td><td>${esc(p.subasta.lote||p.codigo)}</td><td>Acta ${esc(p.subasta.venta.acta||'')}</td><td style="text-align:right">${money(p.subasta.venta.valor)}</td><td style="text-align:right">${money(Math.round(p.subasta.venta.valor*c.pctSub/100))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Sin envíos recuperados ni ventas en este mes.</p>'}
-  ${S.isAdmin?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Condiciones del cobro</summary><div class="row2" style="margin-top:8px"><label class="f">% sobre recuperados<input id="lq_pr" type="number" value="${c.pctRec}"></label><label class="f">Mínimo por envío ($)<input id="lq_min" type="number" value="${c.minRec}"></label><label class="f">Tope por envío ($)<input id="lq_max" type="number" value="${c.maxRec}"></label><label class="f">% sobre subastas<input id="lq_ps" type="number" value="${c.pctSub}"></label><label class="f">IVA %<input id="lq_iva" type="number" value="${c.iva}"></label></div><button class="btn alt sm" id="lq_g" type="button" style="margin-top:8px">Guardar condiciones</button></details>`:''}`;
+  ${L.ent.length||L.sub.length?`<div style="overflow-x:auto;margin-top:10px"><table class="stack"><thead><tr><th>Concepto</th><th>Código</th><th>Cómo se encontró</th><th style="text-align:right">Base</th><th style="text-align:right">Honorario</th></tr></thead><tbody>${L.ent.map(p=>`<tr><td>Recuperado ${fdate(p.entrega.fecha)}</td><td><button class="btn alt sm" data-open="${esc(p.id)}">${esc(p.codigo)}</button></td><td>${esc((ATRIB[p.entrega.atribucion]||{}).t||'')}</td><td style="text-align:right">${money(p.valor)}</td><td style="text-align:right">${money(honorarioRec(p))}</td></tr>`).join('')}${L.sub.map(p=>`<tr><td>Subasta ${fdate(p.subasta.venta.fecha)}</td><td>${esc(p.subasta.lote||p.codigo)}</td><td>Acta ${esc(p.subasta.venta.acta||'')}${+p.subasta.venta.comision?` · martillo ${money(p.subasta.venta.valor)} − comisión ${money(p.subasta.venta.comision)}`:''}</td><td style="text-align:right">${money(netoVenta(p))}</td><td style="text-align:right">${money(honorarioSub(p))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Sin envíos recuperados ni ventas en este mes.</p>'}
+  ${S.isAdmin?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Condiciones del cobro</summary><div class="row2" style="margin-top:8px"><label class="f">% sobre recuperados<input id="lq_pr" type="number" value="${c.pctRec}"></label><label class="f">Mínimo por envío ($)<input id="lq_min" type="number" value="${c.minRec}"></label><label class="f">Tope por envío ($)<input id="lq_max" type="number" value="${c.maxRec}"></label><label class="f">% sobre el neto de subastas<input id="lq_ps" type="number" value="${c.pctSub}"></label><label class="f">Tope por subasta ($, 0 = sin tope)<input id="lq_maxs" type="number" value="${c.maxSub}"></label><label class="f">IVA %<input id="lq_iva" type="number" value="${c.iva}"></label></div><button class="btn alt sm" id="lq_g" type="button" style="margin-top:8px">Guardar condiciones</button></details>`:''}`;
   $('#lq_mes').onchange=renderLiquidacion;
-  const g=$('#lq_g');if(g)g.onclick=()=>{const n=id=>Math.max(0,+$(id).value||0);write(()=>S.db.doc('config/cobro').set({pctRec:n('#lq_pr'),minRec:n('#lq_min'),maxRec:n('#lq_max'),pctSub:n('#lq_ps'),iva:n('#lq_iva')}),'Condiciones del cobro guardadas')};
+  const g=$('#lq_g');if(g)g.onclick=()=>{const n=id=>Math.max(0,+$(id).value||0);write(()=>S.db.doc('config/cobro').set({pctRec:n('#lq_pr'),minRec:n('#lq_min'),maxRec:n('#lq_max'),pctSub:n('#lq_ps'),maxSub:n('#lq_maxs'),iva:n('#lq_iva')}),'Condiciones del cobro guardadas')};
   $('#lq_csv').onclick=async()=>{if(!L.ent.length&&!L.sub.length){toast('No hay nada que liquidar en este mes');return}if(!S.downloads){toast('La descarga no está disponible en esta vista');return}
-    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',filas=[['concepto','fecha','codigo','guia','como_se_encontro','base_cop','porcentaje','honorario_cop'],
-      ...L.ent.map(p=>['recuperado',String(p.entrega.fecha).slice(0,10),p.codigo,p.guia||'',(ATRIB[p.entrega.atribucion]||{}).t||'',+p.valor||0,c.pctRec,honorarioRec(p)]),
-      ...L.sub.map(p=>['subasta',String(p.subasta.venta.fecha).slice(0,10),p.subasta.lote||p.codigo,'','acta '+(p.subasta.venta.acta||''),+p.subasta.venta.valor||0,c.pctSub,Math.round(p.subasta.venta.valor*c.pctSub/100)]),
-      [],['subtotal','','','','','','',L.base],['iva','','','','','',c.iva,L.iva],['total','','','','','','',L.total]];
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',filas=[['concepto','fecha','codigo','guia','como_se_encontro','martillo_cop','comision_subasta_cop','base_cop','porcentaje','honorario_cop'],
+      ...L.ent.map(p=>['recuperado',String(p.entrega.fecha).slice(0,10),p.codigo,p.guia||'',(ATRIB[p.entrega.atribucion]||{}).t||'','','',+p.valor||0,c.pctRec,honorarioRec(p)]),
+      ...L.sub.map(p=>['subasta',String(p.subasta.venta.fecha).slice(0,10),p.subasta.lote||p.codigo,'','acta '+(p.subasta.venta.acta||''),+p.subasta.venta.valor||0,+p.subasta.venta.comision||0,netoVenta(p),c.pctSub,honorarioSub(p)]),
+      [],['subtotal','','','','','','','','',L.base],['iva','','','','','','','',c.iva,L.iva],['total','','','','','','','','',L.total]];
     try{await S.downloads.save({filename:`liquidacion-${mes}.csv`,data:'\ufeff'+filas.map(f=>f.map(q).join(',')).join('\n')});toast('Liquidación descargada')}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada':'No se pudo descargar')}};
 }
 /* Estado público de cada reclamo, solo por su número REC-…: sin nombres, guías ni descripciones. */
@@ -1621,21 +1626,44 @@ $('#imp_ai').addEventListener('click',async e=>{
 /* ---------- rezago y donación ---------- */
 const addMonths=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x.toISOString()};
 const addDays=(d,n)=>new Date(new Date(d).getTime()+n*864e5).toISOString();
-const addBizDays=(d,n)=>{const x=new Date(d);let k=0;while(k<n){x.setDate(x.getDate()+1);const w=x.getDay();if(w!==0&&w!==6)k++}return x.toISOString()};
-const PASOS=[['comite','Comité de Rezagos reunido (preside el representante legal)'],['acta','Acta de apertura firmada'],['web','Acta publicada en la web del operador'],['procuraduria','Procuraduría notificada de fecha, hora y lugar'],['icbf','Ofrecido al ICBF']];
+/* Festivos de Colombia (Ley 51 de 1983): fijos, trasladables al lunes y los que dependen de la Pascua */
+const FESTIVOS={};
+function festivosCO(y){if(FESTIVOS[y])return FESTIVOS[y];const k=(m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),out=new Set();
+  const dia=dt=>k(dt.getMonth()+1,dt.getDate()),lunes=dt=>{const x=new Date(dt);while(x.getDay()!==1)x.setDate(x.getDate()+1);return x};
+  [[1,1],[5,1],[7,20],[8,7],[12,8],[12,25]].forEach(([m,d])=>out.add(k(m,d)));
+  [[1,6],[3,19],[6,29],[8,15],[10,12],[11,1],[11,11]].forEach(([m,d])=>out.add(dia(lunes(new Date(y,m-1,d)))));
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),kk=c%4,l=(32+2*e+2*i-h-kk)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),di=((h+l-7*m+114)%31)+1;
+  const pascua=new Date(y,mes-1,di),mas=n=>{const x=new Date(pascua);x.setDate(x.getDate()+n);return x};
+  out.add(dia(mas(-3)));out.add(dia(mas(-2)));[39,60,68].forEach(n=>out.add(dia(lunes(mas(n)))));
+  return FESTIVOS[y]=out}
+const esFestivo=x=>festivosCO(x.getFullYear()).has(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'));
+/* Días hábiles: sin sábados, domingos ni festivos de Colombia */
+const addBizDays=(d,n)=>{const x=new Date(d);let k=0;while(k<n){x.setDate(x.getDate()+1);const w=x.getDay();if(w!==0&&w!==6&&!esFestivo(x))k++}return x.toISOString()};
+const PASOS=[['comite','Comité de Rezagos reunido (preside el representante legal)'],['acta','Acta de apertura firmada'],['web','Acta publicada en la web del operador'],['procuraduria','Procuraduría notificada de fecha, hora y lugar'],['icbf','Ofrecido al ICBF'],['esal','Ofrecido a entidades sin ánimo de lucro, sin que ninguna lo pidiera']];
+/* Fin del plazo de recuperación: 3 meses completos desde la publicación del acta en la web (antes se calculaba 2 meses + 30 días) */
+const finRecuperacion=r=>{const ps=(r&&r.pasos)||{},pub=ps.web&&ps.web.fecha;const t=Math.max(Date.parse(r.recuperacionHasta)||0,pub?Date.parse(addMonths(pub,3)):0);return new Date(t).toISOString()};
+/* Pasos del procedimiento de rezago que faltan para poder subastar (Ley 1369, art. 52; Res. MinTIC 1822 de 2018 y 2615 de 2022) */
+function faltaRezago(r){const ps=(r&&r.pasos)||{},nombres={comite:'el comité',acta:'el acta',web:'la publicación en la web',procuraduria:'el aviso a la Procuraduría'};
+  const f=Object.keys(nombres).filter(k=>!ps[k]);if(f.length)return 'falta registrar '+f.map(k=>nombres[k]).join(', ');
+  if(Date.now()<=Date.parse(finRecuperacion(r)))return 'el dueño aún puede recuperarlo hasta el '+fdate(finRecuperacion(r));
+  if(!ps.icbf)return 'falta ofrecerlo al ICBF';
+  if(!ps.icbf.limite||Date.now()<=Date.parse(ps.icbf.limite))return 'esperando la respuesta del ICBF hasta el '+fdate(ps.icbf.limite);
+  if(!ps.esal)return 'falta ofrecerlo a entidades sin ánimo de lucro';
+  return ''}
 function renderRezago(){
   {const a=$('#rz_avisos');if(a)a.innerHTML=avisosRezago()}
   const el=S.paq.filter(p=>(p.estado==='custodia'||p.estado==='separado')&&cumple3m(p)&&!openClaim(p));
   $('#rz_eleg').innerHTML=el.length?`<div class="alert k"><span><b>${el.length}</b> envío(s) con más de 3 meses sin entrega ni devolución: ${el.slice(0,8).map(p=>esc(p.codigo)).join(', ')}${el.length>8?'…':''}</span><button class="btn sm" id="rz_new">Declarar en rezago</button></div>`:'<p class="meta">Ningún envío cumple 3 meses sin reclamo.</p>';
   const nb=$('#rz_new');if(nb)nb.onclick=async()=>{nb.disabled=true;const now=new Date().toISOString(),cod='REZ-'+now.slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,5).toUpperCase(),id=cod.toLowerCase();
     const pubHasta=addMonths(now,2);
-    if(await write(()=>S.db.collection('rezagos').doc(id).set({codigo:cod,fecha:now,items:el.map(p=>p.id),publicacionHasta:pubHasta,recuperacionHasta:addDays(pubHasta,30),pasos:{},por:S.me||''}))){
+    if(await write(()=>S.db.collection('rezagos').doc(id).set({codigo:cod,fecha:now,items:el.map(p=>p.id),publicacionHasta:pubHasta,recuperacionHasta:addMonths(now,3),pasos:{},por:S.me||''}))){
       for(const p of el)await write(()=>S.db.collection('paquetes').doc(p.id).update({estado:'rezago',rezagoId:id,rezagoCodigo:cod,historial:histAdd(p,'Declarado en rezago, lote '+cod)}));toast('Lote '+cod+' creado')}};
   $('#rz_lotes').innerHTML=S.rez.map(r=>{const items=S.paq.filter(p=>p.rezagoId===r.id),vivos=items.filter(p=>p.estado==='rezago'),ps=r.pasos||{};
-    const recOk=Date.now()>Date.parse(r.recuperacionHasta),icbfLim=ps.icbf&&ps.icbf.limite,icbfOk=icbfLim&&Date.now()>Date.parse(icbfLim);
+    const recOk=Date.now()>Date.parse(finRecuperacion(r)),icbfLim=ps.icbf&&ps.icbf.limite,icbfOk=icbfLim&&Date.now()>Date.parse(icbfLim),falta=faltaRezago(r);
     return `<div class="alert k" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r.codigo)}</b><span class="meta">${fdate(r.fecha)} · ${items.length} envíos · ${vivos.length} pendientes</span></div>
-    <p class="meta" style="margin:6px 0">Publicación hasta ${fdate(r.publicacionHasta)} · recuperación por el usuario hasta ${fdate(r.recuperacionHasta)} (interpretación a confirmar con su abogado)${icbfLim?' · respuesta del ICBF hasta '+fdate(icbfLim):''}</p>
-    ${PASOS.map(([k,t])=>`<label class="check"><input type="checkbox" data-paso="${esc(r.id)}|${k}" ${ps[k]?'checked disabled':''}> ${esc(t)}${ps[k]&&ps[k].fecha?' · '+fdate(ps[k].fecha):''}</label>`).join('')}
+    <p class="meta" style="margin:6px 0">Publicación hasta ${fdate(r.publicacionHasta)} · recuperación por el usuario hasta ${fdate(finRecuperacion(r))}, 3 meses desde la publicación (interpretación a confirmar con su abogado)${icbfLim?' · respuesta del ICBF hasta '+fdate(icbfLim):''}</p>
+    ${PASOS.map(([k,t])=>`<label class="check"><input type="checkbox" data-paso="${esc(r.id)}|${k}" ${ps[k]?'checked disabled':k==='esal'&&!icbfOk?'disabled title="Primero termina la espera del ICBF"':''}> ${esc(t)}${ps[k]&&ps[k].fecha?' · '+fdate(ps[k].fecha):''}</label>`).join('')}
+    <p class="meta" style="margin:4px 0 0">${falta?'Para subastar: '+esc(falta)+'.':'Procedimiento completo: lo que nadie recibió se puede subastar.'}</p>
     ${vivos.length?`<div class="bar" style="margin-top:10px"><input placeholder="Entidad que recibe" data-ent="${esc(r.id)}" style="flex:1 1 180px"><input placeholder="NIT" data-nit="${esc(r.id)}" style="flex:0 1 140px"><input type="date" title="Fecha de constitución" data-cons="${esc(r.id)}" style="flex:0 1 160px"></div>
      <div class="bar" style="margin-top:8px"><button class="btn sm" data-don="${esc(r.id)}|ICBF" ${recOk&&ps.icbf?'':'disabled'}>Entregar al ICBF</button><button class="btn alt sm" data-don="${esc(r.id)}|ESAL" ${recOk&&icbfOk?'':'disabled'}>Entregar a entidad sin ánimo de lucro</button><button class="btn alt sm" data-amb="${esc(r.id)}" ${recOk&&icbfOk?'':'disabled'}>Lo no recibido a disposición ambiental</button></div>
      <p class="meta">${!recOk?'Los botones se activan cuando termine el plazo de recuperación.':!ps.icbf?'Primero marque "Ofrecido al ICBF".':!icbfOk?'Esperando los 15 días hábiles del ICBF.':'Listo para donar o disponer.'}</p>`:'<p class="meta">Lote cerrado.</p>'}
@@ -1643,7 +1671,8 @@ function renderRezago(){
 }
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.paso)return;const [rid,k]=t.dataset.paso.split('|');const r=S.rez.find(x=>x.id===rid);if(!r)return;
   const now=new Date().toISOString(),v={fecha:now,por:S.me||''};if(k==='icbf')v.limite=addBizDays(now,15);
-  if(k==='web'){await write(()=>S.db.collection('rezagos').doc(rid).update({pasos:{[k]:v},publicacionHasta:addMonths(now,2),recuperacionHasta:addDays(addMonths(now,2),30)}),'Publicación registrada; plazos recalculados');return}
+  if(k==='esal'&&!(r.pasos&&r.pasos.icbf&&r.pasos.icbf.limite&&Date.now()>Date.parse(r.pasos.icbf.limite))){t.checked=false;toast('Primero termina la espera del ICBF');return}
+  if(k==='web'){await write(()=>S.db.collection('rezagos').doc(rid).update({pasos:{[k]:v},publicacionHasta:addMonths(now,2),recuperacionHasta:addMonths(now,3)}),'Publicación registrada; plazos recalculados');return}
   write(()=>S.db.collection('rezagos').doc(rid).update({pasos:{[k]:v}}),'Paso registrado')});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-don],[data-amb],[data-asg]');if(!t)return;
   if(t.dataset.asg){const [pid,g]=t.dataset.asg.split('|');const p=S.paq.find(x=>x.id===pid),gr=S.imp.find(x=>x.g===g);if(!p||!gr)return;
@@ -2228,8 +2257,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-preciosml]
 function estadoLotes(){
   const hoy=Date.now(),out=[];
   for(const r of S.rez){const ps=r.pasos||{},items=S.paq.filter(p=>p.rezagoId===r.id&&p.estado==='rezago');if(!items.length)continue;
-    const rec=Date.parse(r.recuperacionHasta),lim=ps.icbf&&ps.icbf.limite?Date.parse(ps.icbf.limite):null,porAbrir=items.filter(p=>!p.fueraDeCaja).length;
-    let estado,fecha;if(hoy<=rec){estado='recuperacion';fecha=rec}else if(!lim){estado='icbf';fecha=rec}else if(hoy<=lim){estado='esperaIcbf';fecha=lim}else{estado='listo';fecha=lim}
+    const rec=Date.parse(finRecuperacion(r)),lim=ps.icbf&&ps.icbf.limite?Date.parse(ps.icbf.limite):null,porAbrir=items.filter(p=>!p.fueraDeCaja).length;
+    let estado,fecha;if(hoy<=rec){estado='recuperacion';fecha=rec}else if(!lim){estado='icbf';fecha=rec}else if(hoy<=lim){estado='esperaIcbf';fecha=lim}else if(!ps.esal){estado='esal';fecha=lim}else if(faltaRezago(r)){estado='pasos';fecha=lim}else{estado='listo';fecha=lim}
     out.push({r,items,porAbrir,estado,fecha,dias:Math.ceil((fecha-hoy)/864e5)})}
   return out;
 }
@@ -2238,32 +2267,47 @@ function avisosRezago(){
   const wa=(S.cfgE||{}).whatsapp,msg=listos.length?'Custodia: '+listos.map(x=>`lote ${x.r.codigo} cumplió el plazo de rezago, ${x.porAbrir} paquete(s) listos para abrir y subastar`).join('; ')+'.':'';
   return (listos.length?`<div class="alert g"><span><b>${listos.reduce((t,x)=>t+x.porAbrir,0)}</b> paquete(s) de ${listos.length} lote(s) de rezago ya cumplieron el plazo legal: ${listos.map(x=>esc(x.r.codigo)).join(', ')}. Se pueden abrir y pasar a subasta.</span><span class="bar"><button class="btn red sm" data-apertura type="button">Abrir en lote</button>${wa?`<a class="btn alt sm" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`:''}</span></div>`:'')+
     (icbf.length?`<div class="alert"><span>${icbf.map(x=>esc(x.r.codigo)).join(', ')}: terminó el plazo de recuperación; falta ofrecer los objetos al ICBF (pestaña Rezago y disposición).</span></div>`:'')+
+    (()=>{const f=L.filter(x=>x.estado==='esal'||x.estado==='pasos');return f.length?`<div class="alert"><span>${f.map(x=>`${esc(x.r.codigo)}: ${esc(faltaRezago(x.r))}`).join(' · ')} (pestaña Rezago y disposición).</span></div>`:''})()+
     (pronto.length?`<div class="alert k"><span>Pronto: ${pronto.map(x=>`${esc(x.r.codigo)} ${x.estado==='recuperacion'?'termina la recuperación':'termina la espera del ICBF'} en ${x.dias} día(s)`).join(' · ')}.</span></div>`:'');
 }
 
 /* ---------- inventario antiguo: fecha real de llegada y rezago cumplido por fuera de la app ---------- */
 function llegadaReal(now){const v=($('#f_llegada')||{}).value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return now.toISOString();const d=new Date(v+'T12:00:00');return d<now?d.toISOString():now.toISOString()}
 /* envíos de 3 meses o más que no tienen un lote de rezago dentro de la app */
-const antiguos=()=>custodia().filter(p=>!enTransito(p)&&cumple3m(p)&&!p.rezagoId&&!(p.rezagoExterno&&p.rezagoExterno.acta)&&!(p.fueraDeCaja&&DANO.test(p.condicion||'')));
+const antiguos=()=>custodia().filter(p=>!enTransito(p)&&cumple3m(p)&&!p.rezagoId&&!(p.rezagoExterno&&p.rezagoExterno.acta&&p.rezagoExterno.soporte)&&!(p.fueraDeCaja&&DANO.test(p.condicion||'')));
 function abrirAntiguos(){
   const L=antiguos();if(!L.length){toast('No hay envíos de 3 meses o más sin rezago registrado');return}
   const sel=new Set(L.filter(p=>!openClaim(p)).map(p=>p.id));
   $('#mbody').innerHTML=`<h2>Inventario antiguo: subastar de una vez</h2>
-  <p class="meta">Para envíos que ya cumplieron el proceso de rezago antes de usar Custodia (publicación, plazo de recuperación y ofrecimiento al ICBF). Se registra el acta y pasan a Subastas: los que siguen cerrados quedan "por abrir y fotografiar".</p>
-  <div class="row2"><label class="f">Número del acta de rezago<input id="aa_acta"></label><label class="f">Fecha del acta<input id="aa_fecha" type="date"></label></div>
-  <label class="check"><input type="checkbox" id="aa_ok"> Confirmo que estos envíos ya se publicaron, pasó el plazo para que su dueño los recupere y se ofrecieron al ICBF sin que los recibiera.</label>
+  <p class="meta">Para envíos que ya cumplieron el proceso de rezago antes de usar Custodia (comité, acta, publicación en la web, aviso a la Procuraduría, plazo de recuperación y ofrecimiento al ICBF y a entidades sin ánimo de lucro). Se registra el acta con su soporte y pasan a Subastas: los que siguen cerrados quedan "por abrir y fotografiar".</p>
+  <div class="row2"><label class="f">Número del acta de rezago<input id="aa_acta"></label><label class="f">Fecha del acta<input id="aa_fecha" type="date" max="${new Date().toISOString().slice(0,10)}"></label></div>
+  <div class="row2"><label class="f">Soporte del acta (foto o PDF)<input id="aa_sop" type="file" accept="image/*,application/pdf"></label><label class="f">Enlace a la publicación en la web (opcional)<input id="aa_web" type="url" placeholder="https://"></label></div>
+  <label class="check"><input type="checkbox" id="aa_ok"> Confirmo que estos envíos cumplieron todo el procedimiento: se publicaron, pasó el plazo para que su dueño los recupere y se ofrecieron al ICBF y a entidades sin ánimo de lucro sin que los recibieran.</label>
   <div style="max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px">${L.map(p=>`<label class="check" style="margin:0;border-radius:0;border:0;border-bottom:1px solid var(--line)"><input type="checkbox" data-aa="${esc(p.id)}" ${sel.has(p.id)?'checked':''}> <span><b>${esc(p.codigo)}</b> · ${esc(p.objeto||p.descripcion||'')} · ${esc(sedeNom(p))}, ${esc(p.ubicacion)} · ${days(p.ingreso)} días${openClaim(p)?' · <b>se parece a un reclamo abierto</b>':''}</span></label>`).join('')}</div>
   <div class="bar" style="margin-top:12px"><button class="btn red" id="aa_go" type="button">Pasar a subasta</button><button class="btn alt" data-close>Cancelar</button></div>`;
   modal.style.display='grid';
   $('#aa_go').onclick=async e=>{const acta=$('#aa_acta').value.trim(),fecha=$('#aa_fecha').value,ids=[...document.querySelectorAll('[data-aa]:checked')].map(x=>x.dataset.aa);
-    if(!acta){toast('Escriba el número del acta de rezago');return}if(!$('#aa_ok').checked){toast('Confirme que el proceso de rezago ya se cumplió');return}if(!ids.length){toast('Elija al menos un envío');return}
-    const b=e.target;b.disabled=true;b.textContent='Pasando…';const now=new Date().toISOString();let n=0;
+    const sop=$('#aa_sop').files[0],web=$('#aa_web').value.trim();
+    if(!acta){toast('Escriba el número del acta de rezago');return}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||fecha>new Date().toISOString().slice(0,10)){toast('Escriba la fecha del acta (no puede ser futura)');return}
+    if(!sop){toast('Adjunte la foto o el PDF del acta');return}if(!/^image\//.test(sop.type)&&sop.type!=='application/pdf'){toast('El soporte debe ser una foto o un PDF');return}if(sop.size>15e6){toast('El soporte pesa más de 15 MB');return}
+    if(web&&!/^https:\/\/\S+$/.test(web)){toast('El enlace debe empezar por https://');return}
+    if(!$('#aa_ok').checked){toast('Confirme que el proceso de rezago ya se cumplió');return}if(!ids.length){toast('Elija al menos un envío');return}
+    /* La fecha del acta tiene que ser posterior a los 3 meses de cada envío */
+    const antes=ids.map(id=>S.paq.find(x=>x.id===id)).filter(p=>p&&Date.parse(fecha+'T23:59:59')<finRezago(p).getTime());
+    if(antes.length){toast(`El acta es anterior a los 3 meses de ${antes.length} envío(s): ${antes.slice(0,3).map(p=>p.codigo).join(', ')}${antes.length>3?'…':''}. Quítelos o revise la fecha`);return}
+    if(!canUpload()||!S.assets){toast('Solo el personal autorizado puede subir el soporte del acta');return}
+    const b=e.target;b.disabled=true;b.textContent='Subiendo el acta…';const now=new Date().toISOString();let n=0;
+    let soporte;try{soporte=(await S.assets.upload(sop)).id}catch(err){b.disabled=false;b.textContent='Pasar a subasta';toast('No se pudo subir el soporte del acta');return}
+    b.textContent='Pasando…';
     let sinF=0;
     for(const id of ids){const p=S.paq.find(x=>x.id===id);if(!p)continue;const sb=p.subasta||{},sug=p.fueraDeCaja&&fotosObjeto(p).length?sugerido(p):0;
-      const rz={acta:acta.slice(0,60),fecha:fecha||'',t:now,por:S.me||''};
+      const rz={acta:acta.slice(0,60),fecha,soporte,soporteTipo:sop.type,...(web?{web:web.slice(0,300)}:{}),t:now,por:S.me||''};
       /* Sin foto: queda el acta, pero no pasa a subasta hasta que tenga foto */
       if(sinFoto(p)){if(await write(()=>S.db.collection('paquetes').doc(id).update({rezagoExterno:rz,historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): falta la foto para pasar a subasta')})))sinF++;continue}
-      const upd={rezagoExterno:rz,subasta:{...sb,lote:sb.lote||loteDe(p),estado:p.fueraDeCaja?(sug?'lista':''):'por_abrir',...(sug?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:{t:now,por:S.me||''}},historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): pasa a subasta')};
+      /* Si ya estaba en Subastas (por ejemplo, al agregar el soporte de un acta registrada antes), conserva su estado y su precio */
+      const ya=sb.estado&&sb.estado!=='retirado',ap=!ya&&sug;
+      const upd={rezagoExterno:rz,subasta:{...sb,lote:sb.lote||loteDe(p),estado:ya?sb.estado:p.fueraDeCaja?(sug?'lista':''):'por_abrir',...(ap?{precioBase:sug,sugerido:sug,aprobado:{t:now,por:S.me||'',manual:true}}:{}),marcado:sb.marcado||{t:now,por:S.me||''}},historial:histAdd(p,'Rezago cumplido antes de Custodia (acta '+acta+'): pasa a subasta')};
       if(await write(()=>S.db.collection('paquetes').doc(id).update(upd)))n++}
     toast(n+' envío(s) pasaron a Subastas con el acta '+acta+(sinF?` · ${sinF} sin foto: agrégueles foto para subastarlos`:''));closeM();renderAll()};
 }
@@ -2327,12 +2371,13 @@ const precioBase=p=>+(p.subasta||{}).precioBase||sugerido(p);
 function legalSubasta(p){
   if(openClaim(p))return {ok:false,txt:'Tiene un reclamo abierto que puede ser suyo: no lo subaste.'};
   if(!cumple3m(p))return {ok:false,txt:'Aún no cumple 3 meses desde que llegó: se puede subastar desde el '+fdate(finRezago(p).toISOString())+'.'};
-  if(p.rezagoExterno&&p.rezagoExterno.acta)return {ok:true,txt:'Rezago cumplido antes de usar Custodia: acta '+p.rezagoExterno.acta+(p.rezagoExterno.fecha?' del '+fdate(p.rezagoExterno.fecha):'')+'.'};
+  if(p.rezagoExterno&&p.rezagoExterno.acta){const rz=p.rezagoExterno;
+    /* El rezago cumplido por fuera necesita el soporte del acta y una fecha posterior a los 3 meses del envío */
+    if(!rz.soporte)return {ok:false,txt:'Falta adjuntar el soporte del acta '+rz.acta+' (Inventario, «Subastar de una vez»).'};
+    if(!rz.fecha||Date.parse(rz.fecha+'T23:59:59')<finRezago(p).getTime())return {ok:false,txt:'La fecha del acta '+rz.acta+' debe ser posterior a los 3 meses del envío ('+fdate(finRezago(p).toISOString())+').'};
+    return {ok:true,txt:'Rezago cumplido antes de usar Custodia: acta '+rz.acta+' del '+fdate(rz.fecha)+', con soporte.'}}
   const r=p.rezagoId&&S.rez.find(x=>x.id===p.rezagoId);if(!r)return {ok:false,txt:'Falta declararlo en rezago (pestaña Rezago y disposición).'};
-  const ps=r.pasos||{},recOk=Date.now()>Date.parse(r.recuperacionHasta),lim=ps.icbf&&ps.icbf.limite;
-  if(!recOk)return {ok:false,txt:'Lote '+(r.codigo||'')+': el dueño aún puede recuperarlo hasta el '+fdate(r.recuperacionHasta)+'.'};
-  if(!lim)return {ok:false,txt:'Lote '+(r.codigo||'')+': falta ofrecerlo al ICBF.'};
-  if(Date.now()<=Date.parse(lim))return {ok:false,txt:'Lote '+(r.codigo||'')+': esperando la respuesta del ICBF hasta el '+fdate(lim)+'.'};
+  const falta=faltaRezago(r);if(falta)return {ok:false,txt:'Lote '+(r.codigo||'')+': '+falta+'.'};
   return {ok:true,txt:'Lote '+(r.codigo||'')+': plazos de rezago cumplidos.'};
 }
 const enlacesMercado=q=>{const t=String(q||'').trim();if(!t)return '';const ml='https://listado.mercadolibre.com.co/'+encodeURIComponent(norm(t).replace(/\s+/g,'-')),gg='https://www.google.com/search?tbm=shop&q='+encodeURIComponent(t+' Colombia');
@@ -2679,11 +2724,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-sb]'
   if(acc==='volver'){write(()=>S.db.collection('paquetes').doc(id).update({subasta:{...sb,estado:'',retirado:null},historial:histAdd(p,'Vuelve a la lista de subasta')}),'De vuelta en la subasta');return}
   if(acc==='vender'){const lg=legalSubasta(p);if(!lg.ok){toast(lg.txt);return}
     $('#mbody').innerHTML=`<h2>Venta en subasta · ${esc(p.codigo)}</h2><p class="meta">${esc(p.descripcion||p.objeto||'')} · precio base ${money(sb.precioBase)}</p>
-    <div class="row2"><label class="f">Valor final de venta ($)<input id="sv_v" type="number" inputmode="numeric" value="${+sb.precioBase||''}"></label><label class="f">Acta o lote de la subasta<input id="sv_a"></label></div>
+    <div class="row2"><label class="f">Precio de martillo ($)<input id="sv_v" type="number" inputmode="numeric" value="${+sb.precioBase||''}"></label><label class="f">Comisión de la página de subastas al vendedor ($)<input id="sv_c" type="number" inputmode="numeric" value="0"></label></div>
+    <p class="meta" style="margin:0">El martillo es lo que se adjudicó, sin el cargo que paga el comprador aparte. La comisión es lo que la página de subastas le descuenta a la transportadora; el cobro de Custodia va sobre la diferencia.</p>
+    <label class="f">Acta o lote de la subasta<input id="sv_a"></label>
     <label class="f">Nota<input id="sv_n" placeholder="Ej.: subasta pública del 15 de diciembre"></label>
     <div class="bar" style="margin-top:12px"><button class="btn red sm" id="sv_ok">Registrar venta</button><button class="btn alt sm" data-close>Cancelar</button></div>`;modal.style.display='grid';
-    $('#sv_ok').onclick=async()=>{const v=Math.round(+$('#sv_v').value),a=$('#sv_a').value.trim();if(!(v>0)){toast('Escriba el valor de venta');return}if(!a){toast('Escriba el acta o lote de la subasta');return}
-      if(await write(()=>S.db.collection('paquetes').doc(id).update({estado:'subastado',subasta:{...sb,estado:'subastado',venta:{valor:v,acta:a.slice(0,60),nota:$('#sv_n').value.trim().slice(0,200),fecha:now,por:S.me||''}},historial:histAdd(p,'Vendido en subasta por '+money(v)+', acta '+a)}),p.codigo+' vendido en '+money(v)))closeM()}}
+    $('#sv_ok').onclick=async()=>{const v=Math.round(+$('#sv_v').value),cm=Math.round(+$('#sv_c').value||0),a=$('#sv_a').value.trim();if(!(v>0)){toast('Escriba el precio de martillo');return}if(!(cm>=0)||cm>=v){toast('La comisión debe ser menor que el martillo');return}if(!a){toast('Escriba el acta o lote de la subasta');return}
+      if(await write(()=>S.db.collection('paquetes').doc(id).update({estado:'subastado',subasta:{...sb,estado:'subastado',venta:{valor:v,comision:cm,acta:a.slice(0,60),nota:$('#sv_n').value.trim().slice(0,200),fecha:now,por:S.me||''}},historial:histAdd(p,'Vendido en subasta por '+money(v)+', acta '+a)}),p.codigo+' vendido en '+money(v)))closeM()}}
 });
 $('#sb_tasar').addEventListener('click',async e=>{const b=e.target,faltan=S.paq.filter(p=>enSubasta(p)&&estadoSubasta(p)==='por_tasar').slice(0,10);
   if(!faltan.length){toast('No hay objetos por tasar');return}if(!S.sample){toast('IA no disponible en esta vista');return}

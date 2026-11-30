@@ -18,11 +18,11 @@ También conoces Martillo (`apps/subastas/`), adonde Custodia copia los lotes. L
 
 Custodia es la app de las bodegas de custodia de una transportadora en Colombia.
 - **Envíos:** registra cada envío con video y foto, lo ubica en un estante y lo cruza con los reclamos de los clientes.
-- **Plazo legal:** a los 3 meses de calendario desde la llegada, con el rezago declarado (Ley 1369 de 2009, art. 52), sin reclamo abierto y con plazo de recuperación e ICBF cumplidos, el objeto se abre con testigo y acta, se fotografía fuera de la caja y se tasa.
+- **Plazo legal:** a los 3 meses de calendario desde la llegada, con el rezago declarado (Ley 1369 de 2009, art. 52) y todo su procedimiento registrado (comité, acta, publicación web, Procuraduría, recuperación de 3 meses desde la publicación, ICBF y entidades sin ánimo de lucro: `faltaRezago`), sin reclamo abierto, el objeto se abre con testigo y acta, se fotografía fuera de la caja y se tasa.
 - **Precio:** el precio base es el 60 % (bueno) o el 50 % (usado) del valor de referencia.
 - **Publicación:** el personal publica el lote en Martillo.
 - **Fotos:** sin foto, ningún envío pasa a subasta.
-- **Liquidación mensual a la transportadora:** 10 % del valor recuperado, con mínimo de $8.000 y máximo de $150.000, más 15 % de lo neto vendido en subasta, con IVA.
+- **Liquidación mensual a la transportadora:** 10 % del valor recuperado, con mínimo de $8.000 y máximo de $150.000, más 10 % del neto vendido en subasta (martillo menos la comisión de la página de subastas) con el mismo tope de $150.000, con IVA. Hasta el 30 de noviembre de 2026 era el 15 % del bruto y sin tope.
 
 ## Lo que ya investigó el asesor de subastas (punto de partida, no verdad final)
 

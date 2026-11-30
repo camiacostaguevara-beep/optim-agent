@@ -101,7 +101,8 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 3. In Custodia a lot counts as "published" only after staff confirm it.
 
 **Rules the apps must keep**
-- **Legal hold:** auctioning requires 3 calendar months from `ingreso` plus a legal-hold record (`rezagoId` or `rezagoExterno.acta`), and no open claim.
+- **Legal hold:** auctioning requires 3 calendar months from `ingreso`, no open claim, and either a rezago lot whose whole procedure is recorded (`faltaRezago`: committee, acta, web publication, Procuraduría notice, recovery period of 3 months from publication, ICBF's 15 business days without Colombian holidays, then non-profits) or an external acta (`rezagoExterno`) with a support file and a date after the 3 months.
+- **Billing:** Custodia charges the courier 10 % of the net sale (hammer price minus the auction site's commission), capped like recovered shipments, so auctioning never pays more than returning the shipment.
 - **Photos:** every shipment and every auction lot must have a photo.
 - **Sealed bids:** the winner and the amount must never be in a document other bidders can read.
 - **Martillo standalone:** Martillo can also run as a static site, configured by `config.json`; the README documents its `apiUrl` payloads.

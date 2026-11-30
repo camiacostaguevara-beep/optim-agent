@@ -1,7 +1,7 @@
 # Custodia: buscador de envíos
 
 Copia de respaldo del artifact publicado en claude.ai
-(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1796012416-e0bf.
+(https://claude.ai/artifact/4DfAbYsxbJmyQFXj6wdyJW), versión 1796055868-25a8.
 
 App para la bodega de custodia de una transportadora en Colombia: búsqueda de
 envíos por descripción, registro con video, reclamos, inventario, conciliación
@@ -59,9 +59,16 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
   dañado, y pasa al siguiente. Al final, un resumen.
 - **Atribución al entregar**: cada entrega guarda cómo se encontró el envío
   (sugerido desde el historial); "tenía guía legible" no cuenta para el cobro.
-- **Liquidación mensual** (Tablero): envíos recuperados que cuentan y ventas
-  en subasta del mes, con porcentaje, mínimo y tope por envío e IVA
-  configurables (`config/cobro`); descarga en CSV.
+- **Liquidación mensual** (Tablero): envíos recuperados que cuentan (10 % del
+  valor declarado, mínimo $8.000, tope $150.000) y ventas en subasta del mes
+  (10 % del neto, con el mismo tope de $150.000 por objeto), más IVA. Todo es
+  configurable en `config/cobro`; descarga en CSV.
+  - El neto es el precio de martillo, sin el cargo que paga el comprador,
+    menos la comisión que cobra la página de subastas; al registrar la venta
+    se escriben los dos valores. Antes el cobro era el 15 % del valor bruto y
+    sin tope, y rematar podía pagarle a Custodia más que devolver el envío.
+  - Los artículos en consignación de clientes (`consignacion`) no entran en
+    este cobro.
 - **Estado del reclamo para el cliente**: el personal publica solo el estado
   de cada reclamo con número REC (en `publico/estados/reclamos`, sin nombres
   ni guías) y el cliente lo consulta en su pantalla con ese número.
@@ -76,8 +83,17 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
   La mediana queda como precio de referencia del lote.
 - **Aviso de lotes de rezago** en Inventario, Rezago y Subastas: lotes que
   cumplieron el plazo (recuperación y respuesta del ICBF) con paquetes por
-  abrir, lotes a los que les falta el ofrecimiento al ICBF y plazos que
-  vencen en 7 días o menos; botón "Abrir en lote" y aviso por WhatsApp.
+  abrir, lotes a los que les falta el ofrecimiento al ICBF, a entidades sin
+  ánimo de lucro o algún paso del procedimiento, y plazos que vencen en 7
+  días o menos; botón "Abrir en lote" y aviso por WhatsApp.
+- **Procedimiento completo antes de subastar** (Ley 1369 de 2009, art. 52;
+  Resoluciones MinTIC 1822 de 2018 y 2615 de 2022): un lote de rezago solo se
+  subasta con comité, acta, publicación en la web y aviso a la Procuraduría
+  registrados; con el plazo de recuperación vencido (3 meses completos desde
+  la publicación, antes 2 meses + 30 días); con los 15 días hábiles del ICBF
+  vencidos, contados sin festivos de Colombia; y con el paso nuevo "Ofrecido a
+  entidades sin ánimo de lucro, sin que ninguna lo pidiera". La interpretación
+  de los plazos hay que confirmarla con el abogado.
 - **Apertura en lote de todas las sedes a la vez**: se elige una sede o todas;
   cada sede puede trabajar al mismo tiempo y la app salta lo que otra sede ya
   abrió; resumen por sede.
@@ -96,7 +112,10 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
   a la bodega (y corregirla en la ficha, con soporte); los días cuentan desde
   ahí. Los envíos de 3 meses o más sin rezago en la app se pueden subastar de
   una vez registrando el acta del rezago ya cumplido por fuera
-  (`rezagoExterno`), con confirmación de publicación, plazo e ICBF.
+  (`rezagoExterno`). Se exigen la fecha del acta, que debe ser posterior a los
+  3 meses de cada envío, y su soporte (foto o PDF); el enlace a la publicación
+  en la web es opcional. Un acta registrada antes sin soporte bloquea la venta
+  hasta que se adjunte (el envío vuelve a aparecer en esta lista).
 - La admisión exige peso y medidas y marca si va en vinipel.
 - **Todo envío con foto**: el registro no se guarda si el video no deja
   ninguna foto. El Inventario avisa cuántos envíos no tienen foto y los lista
@@ -159,7 +178,7 @@ configura en Custodia como `https://<sitio>/#lote-{lote}`. Ver
   precio verificado por el personal o, si no hay, el punto medio del usado
   estimado. Flujo: por tasar → precio por aprobar → lista → vendida (valor
   final y acta) o retirada. "Registrar venta" solo se activa cuando el lote
-  de rezago cumplió el plazo de recuperación y el del ICBF, y si no hay un
+  de rezago cumplió todo el procedimiento (ver arriba), y si no hay un
   reclamo abierto que coincida. Confirmar con abogado que la subasta está
   permitida para rezagos postales.
 - Cada lote muestra la foto del objeto fuera de su caja al lado de la
