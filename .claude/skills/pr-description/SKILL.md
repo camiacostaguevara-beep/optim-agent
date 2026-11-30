@@ -1,6 +1,7 @@
 ---
 name: pr-description
 description: Redacta en español la descripción de un pull request de este repositorio, siguiendo la plantilla .github/pull_request_template.md, a partir del diff y de las pruebas que de verdad se corrieron. Úsala cuando se vaya a crear un PR o a actualizar la descripción de uno existente (por ejemplo, después de nuevos commits en la rama).
+allowed-tools: Read, Grep, Write, Bash(git fetch:*), Bash(git log:*), Bash(git diff:*)
 ---
 
 # Descripción de un PR
