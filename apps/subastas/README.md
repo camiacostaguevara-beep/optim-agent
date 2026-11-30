@@ -12,7 +12,7 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 - **Propiedad sin factura.** Casi nada de segunda mano tiene factura, así que no se exige. El vendedor elige una prueba, que solo ve el operador y nunca se copia al lote:
   - con factura: la foto de la factura o del soporte de compra;
   - sin factura: una foto del producto junto a un papel con el código que le da la página (`MRT-` y 4 cifras) y la fecha escritos a mano, más cómo lo obtuvo (compra sin factura, regalo, herencia, compra a otra persona, otro), el año aproximado y una frase opcional.
-  - En celulares y computadores el IMEI o número de serie es obligatorio; el panel recuerda revisar el IMEI en la consulta oficial.
+  - En celulares, tabletas y computadores el IMEI o número de serie es obligatorio (no en otros productos de «Celulares y tecnología», como una consola); el panel recuerda revisar el IMEI en la consulta oficial.
   - La declaración es bajo la gravedad de juramento.
   - En la pre-revisión, la IA recibe la prueba como última imagen y dice si ve el mismo producto con el código (`prueba_propiedad`: si, dudosa, no o sin_prueba). Sin prueba, o si no coincide, nunca sugiere aprobar.
 - **Dirección de recogida obligatoria.** El vendedor debe dar la dirección exacta (tipo de vía y números, barrio, ciudad, departamento), quién entrega, celular, horario, peso y tamaño, y autorizar que se envíen a la transportadora. Solo la ven el operador y la transportadora.
@@ -31,7 +31,7 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 - **Antecedentes.** En el panel, «Antecedentes» abre las consultas oficiales (Policía, Procuraduría, Contraloría), copia el número y guarda el resultado en `adjudicaciones/_antecedentes`, que solo lee el operador. Sin ese resultado no aparece el botón «Aprobar»; con anotaciones pide confirmación.
 - **Entrega.** La orden de recogida lleva nombre, celular y dirección de entrega del ganador, y el mensaje al ganador confirma esa dirección.
 - **Llegar al comprador** (panel, en cada lote).
-  - La página reconoce el segmento por el título y la categoría: una boquilla de trombón es «Música».
+  - La página reconoce el segmento primero por el título, luego por la categoría y al final por la descripción: una boquilla de trombón es «Música», una consola retro es «Videojuegos» aunque su descripción diga «batería».
   - Según si el producto es nuevo o usado, ordena dónde están sus compradores: aliados (Google Maps), grupos de Facebook, Marketplace, Instagram, TikTok y referencias de precio (MercadoLibre, Reverb).
   - Arma el mensaje de cada canal con el enlace al lote y el nombre del canal (`#lote-<id>~<canal>`), y avisa a los compradores inscritos que pidieron ese tema.
   - La página recuerda el canal por el que llegó cada visitante (`origen` en la inscripción, `src` en la oferta), y el bloque «Llegar al comprador» del panel muestra lotes publicados, inscripciones y ofertas por canal.

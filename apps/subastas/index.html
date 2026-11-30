@@ -1007,10 +1007,12 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
 /* ---------- llegar al comprador: a quién le sirve cada producto y dónde está ---------- */
 /* Cada segmento dice quién compra, qué buscar y con quién aliarse. La venta siempre se cierra en esta página: el vendedor solo ve que se vendió. */
 const SEGMENTOS=[
- {id:'musica',nombre:'Música',re:/(guitarr|bajo el|piano|teclad|bater[ií]a|viol[ií]n|chelo|cello|trompet|tromb[oó]n|saxof|clarinet|flaut|boquilla|amplificador|micr[oó]fono|pedal|ukelele|acorde[oó]n|instrumento|consola de audio|tiple|charango|percusi)/,
+ {id:'musica',nombre:'Música',re:/(guitarr|bajo el|piano|teclad|bater[ií]a (?:ac[uú]stica|electr[oó]nica|de m[uú]sica|musical)|viol[ií]n|chelo|cello|trompet|tromb[oó]n|saxof|clarinet|flaut|boquilla|amplificador|micr[oó]fono|pedal|ukelele|acorde[oó]n|instrumento|consola de audio|tiple|charango|percusi)/,
   comprador:'Músicos y estudiantes de música: bandas, orquestas, conservatorios, iglesias y profesores que buscan instrumentos y accesorios a buen precio.',busca:{nuevo:'instrumentos musicales',usado:'instrumentos musicales usados'},aliados:['escuelas de música','tiendas de instrumentos musicales','luthier'],tags:['musicoscolombia','instrumentosmusicales','musicaencolombia'],extra:[['Reverb (comunidad mundial de músicos, para comparar precios)','https://reverb.com/marketplace?query={q}']]},
  {id:'moda',nombre:'Ropa y calzado',cats:['Ropa y accesorios','Calzado'],re:/(camis|chaquet|vestid|jean|pantal|zapat|tenis|bols|blus|abrigo|chaleco)/,
   comprador:'Personas que buscan moda a buen precio y moda circular, sobre todo mujeres de 18 a 45 años, y revendedores de ropa de segunda.',busca:{nuevo:'ropa nueva marca',usado:'ropa de segunda'},aliados:['tiendas de ropa de segunda','bazar de ropa'],tags:['ropadesegunda','modacircular','ropausada'],extra:[]},
+ {id:'videojuegos',nombre:'Videojuegos',re:/(consola (?:retro|port[aá]til|de (?:video)?juegos)|videojuego|gamer|retro ?gaming|emulador|playstation|xbox|nintendo|game ?boy|joystick|control (?:de|para) (?:juego|consola))/,
+  comprador:'Gamers y coleccionistas de juegos retro, jóvenes y adultos de 25 a 45 años que crecieron con esas consolas, y papás que buscan un regalo.',busca:{nuevo:'consolas de videojuegos',usado:'consolas y videojuegos usados'},aliados:['tiendas de videojuegos','tiendas gamer'],tags:['gamerscolombia','retrogaming','videojuegoscolombia'],extra:[]},
  {id:'tecnologia',nombre:'Tecnología',cats:['Celulares y tecnología','Computadores y accesorios'],re:/(celular|iphone|samsung|xiaomi|port[aá]til|computador|tablet|ipad|consola|playstation|xbox|nintendo|aud[ií]fon|smartwatch|c[aá]mara)/,
   comprador:'Estudiantes, trabajadores independientes y técnicos que buscan equipos que funcionen, y revendedores de tecnología.',busca:{nuevo:'tecnología nueva',usado:'celulares y computadores usados'},aliados:['servicio técnico de celulares','tiendas de computadores'],tags:['tecnologiausada','celularesusados','gamerscolombia'],extra:[]},
  {id:'hogar',nombre:'Hogar',cats:['Electrodomésticos','Hogar y muebles'],re:/(nevera|lavadora|licuadora|microondas|estufa|horno|sof[aá]|mueble|mesa|silla|cama|colch[oó]n|olla|vajilla|l[aá]mpara)/,
@@ -1027,11 +1029,11 @@ const SEGMENTOS=[
   comprador:'Coleccionistas y compradores de alto valor que buscan piezas auténticas y verificadas.',busca:{nuevo:'artículos de colección',usado:'antigüedades y colección'},aliados:['joyerías','relojerías','casas de antigüedades'],tags:['coleccionistascolombia','relojes'],extra:[]},
  {id:'vehiculos',nombre:'Repuestos de vehículos',cats:['Repuestos y accesorios para vehículos'],re:/(repuesto|llanta|rin|casco de moto|autoparte)/,
   comprador:'Motociclistas, conductores y talleres mecánicos.',busca:{nuevo:'repuestos',usado:'repuestos usados'},aliados:['talleres mecánicos','tiendas de motos'],tags:['motoscolombia'],extra:[]},
- {id:'libros',nombre:'Libros y juegos',cats:['Libros, música y juegos'],re:/(libro|novela|juego de mesa|videojuego)/,
+ {id:'libros',nombre:'Libros y juegos',cats:['Libros, música y juegos'],re:/(libro|novela|juego de mesa)/,
   comprador:'Lectores, estudiantes y familias.',busca:{nuevo:'libros y juegos',usado:'libros usados'},aliados:['librerías de segunda'],tags:['librosusados'],extra:[]}];
 const OTROS={id:'otros',nombre:'Otros',comprador:'Compradores de oportunidades en su ciudad.',busca:{nuevo:'',usado:''},aliados:[],tags:['remates','oportunidades'],extra:[]};
-/* El título manda sobre la categoría: una boquilla de trombón en «Libros, música y juegos» es música */
-function segmentoDe(l){const t=norm([l.titulo,l.descripcion].join(' '));return SEGMENTOS.find(g=>g.re&&g.re.test(t))||SEGMENTOS.find(g=>(g.cats||[]).includes(l.categoria))||OTROS}
+/* El título manda sobre la categoría, y la categoría sobre la descripción: una boquilla de trombón en «Libros, música y juegos» es música, y la «batería» de una consola no la vuelve un instrumento */
+function segmentoDe(l){const pr=t=>{t=norm(t||'');return t&&SEGMENTOS.find(g=>g.re&&g.re.test(t))};return pr(l.titulo)||SEGMENTOS.find(g=>(g.cats||[]).includes(l.categoria))||pr(l.descripcion)||OTROS}
 /* Canal de origen: los enlaces que se comparten llevan #lote-<id>~<canal>; la página recuerda de dónde llegó la persona */
 function fuenteVisita(){const x=ls.get('martillo_src');return x&&x.canal&&Date.now()-Date.parse(x.t)<30*864e5?String(x.canal).slice(0,40):''}
 function canalesPara(l){const g=segmentoDe(l),usado=!/^nuevo/.test(norm(l.estado)),ciudad=l.ciudad||'Colombia',q=g.busca[usado?'usado':'nuevo']||l.titulo,enc=encodeURIComponent,base=String(l.titulo||'').split(/[,(]/)[0].trim();
@@ -1050,7 +1052,9 @@ function mensajeCanal(l,c){const ce=costoEnvio(l,l.precio_base,''),cie=cierreDe(
   const envio=!ce?'':ce.paga==='vendedor'?'Envío gratis.':`Envío a todo el país desde ${money(ce.min)}.`,cierre=r?`Cierra en ${r}.`:'';
   if(c.tipo==='aliado')return `Hola. Somos ${n}, una página de subastas en sobre cerrado. Tenemos «${l.titulo}» (${(l.estado||'').toLowerCase()}) con precio base de ${money(l.precio_base)}. Puede servirle a sus clientes: ${g.comprador.toLowerCase()} ¿Le podemos enviar los lotes de ${g.nombre.toLowerCase()} que entren? ${u}`;
   if(c.tipo==='red')return `${l.titulo} · ${l.estado||''} · base ${money(l.precio_base)}. ${envio} ${cierre} Oferte en sobre cerrado: ${u} ${(g.tags||[]).map(t=>'#'+t).join(' ')}`.replace(/\s+/g,' ').trim();
-  return `${l.titulo} (${(l.estado||'').toLowerCase()}). ${l.descripcion?String(l.descripcion).slice(0,180)+' ':''}Precio base ${money(l.precio_base)}. ${envio} ${cierre} Se vende al mejor postor en sobre cerrado en ${n}: ${u}`.replace(/\s+/g,' ').trim()}
+  return `${l.titulo} (${(l.estado||'').toLowerCase()}). ${l.descripcion?resumen(l.descripcion,180)+' ':''}Precio base ${money(l.precio_base)}. ${envio} ${cierre} Se vende al mejor postor en sobre cerrado en ${n}: ${u}`.replace(/\s+/g,' ').trim()}
+/* Corta en una frase o palabra completa, nunca a mitad de palabra */
+function resumen(t,max){t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=max)return t;const c=t.slice(0,max),f=c.lastIndexOf('. ');return f>max*.5?c.slice(0,f+1):c.slice(0,c.lastIndexOf(' ')).replace(/[,;:]$/,'')+'…'}
 /* Compradores ya inscritos que buscan esto y aceptaron avisos por WhatsApp */
 function interesados(l){const g=segmentoDe(l),usado=!/^nuevo/.test(norm(l.estado));return Object.entries(S.todosPostores).filter(([uid,p])=>p&&p.avisos&&(p.intereses||[]).includes(g.id)&&(!p.preferencia||p.preferencia==='ambos'||(p.preferencia==='usado')===usado)&&uid!==l.vendedor).map(([uid,p])=>({uid,p}))}
 const difusion=()=>((S.agPubs||{}).difusion||{}).lotes||{};
@@ -1205,8 +1209,10 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},V={cuadros:[],video:null,t
   $('#v_codigo').textContent=V.codigo+' · '+new Date().toLocaleDateString('es-CO');
   const tipoProp=()=>(d.querySelector('[name=v_prop]:checked')||{}).value||'sin_factura';
   d.querySelectorAll('[name=v_prop]').forEach(r=>r.onchange=()=>{const sin=tipoProp()==='sin_factura';$('#v_pr_sin').hidden=!sin;$('#v_pr_fac').hidden=sin;V.prueba=null;$('#v_verif_prev').innerHTML='';$('#v_verif').value='';$('#v_fact').value=''});
-  const exigeSerial=()=>/^(Celulares|Computadores)/.test($('#v_cat').value);
-  $('#v_cat').addEventListener('change',()=>{$('#v_serial').placeholder=exigeSerial()?'Obligatorio para esta categoría':'Opcional'});
+  /* IMEI o serial solo en celulares, tabletas y computadores: una consola o unos audífonos en «Celulares y tecnología» no lo traen */
+  const exigeSerial=()=>/^Computadores/.test($('#v_cat').value)||/^Celulares/.test($('#v_cat').value)&&/(celular|telefono|smartphone|iphone|galaxy|redmi|tablet|ipad)/.test(norm($('#v_titulo').value+' '+$('#v_desc').value));
+  const pintaSerial=()=>{$('#v_serial').placeholder=exigeSerial()?'Obligatorio para este producto':'Opcional'};
+  ['#v_cat','#v_titulo','#v_desc'].forEach(id=>{$(id).addEventListener('change',pintaSerial);$(id).addEventListener('input',pintaSerial)});
   /* La foto de prueba se reduce en el equipo y no se publica: solo la ve el operador */
   const tomarPrueba=async ev=>{const f=ev.target.files[0];if(!f)return;const cs=await cuadrosDeFotos([f]);if(!cs.length){toast('No pudimos abrir esa foto. Pruebe con JPG o PNG.');return}
     V.prueba=cs[0];const im=document.createElement('img');im.alt='Foto de prueba de propiedad';im.src=achicar(cs[0],240).toDataURL('image/jpeg',.7);$('#v_verif_prev').innerHTML='';$('#v_verif_prev').append(im,Object.assign(document.createElement('span'),{className:'nota',textContent:'Solo la ve el operador.'}))};
@@ -1425,7 +1431,7 @@ async function preRevisar(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{}
   if((+p.precio_base||0)>=(+S.cfg.altoValorDesde||Infinity)){res.motivos.push('alto valor: inspecciónelo en físico o por videollamada antes de publicar');if(res.sugerencia==='aprobar')res.sugerencia='revisar'}
   else if(res.prueba_propiedad==='no'||res.prueba_propiedad==='dudosa')res.motivos.push(pp.tipo==='factura'?'la factura no se lee o no corresponde: revísela':`no se ve claro el código ${pp.codigo} junto al producto: revise la foto de prueba`);
   if((!cuadroOk(pp.soporte)||res.prueba_propiedad==='no')&&res.sugerencia==='aprobar')res.sugerencia='revisar';
-  if(/celular|telefono|iphone|smartphone/.test(txt))res.motivos.push('si es un celular, verifique el IMEI en la consulta oficial antes de aprobar');
+  if(/celular|telefono|iphone|smartphone/.test(norm([p.titulo,p.descripcion].join(' '))))res.motivos.push('si es un celular, verifique el IMEI en la consulta oficial antes de aprobar');
   if((res.prohibido||pw)&&res.sugerencia==='aprobar')res.sugerencia='revisar';
   res.ia=conIA;res.fecha=new Date().toISOString();
   const g=await S.db.doc('agente_publicaciones/'+uid).get(),prev=(g.exists&&g.data())||{};
