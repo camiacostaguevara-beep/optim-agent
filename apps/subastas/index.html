@@ -324,7 +324,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
       <a href="#vender">Vender</a>
       <a href="#como">Cómo comprar</a>
       <a href="#condiciones">Condiciones</a>
-      <a href="#reclamar">¿Es suyo?</a>
+      <a href="#reclamar" class="solo-rezago">¿Es suyo?</a>
       <a href="#panel" id="ir_panel" hidden>Panel del operador</a>
     </nav>
     <button class="cuenta" id="cuenta" type="button">Inscribirme</button>
@@ -336,9 +336,9 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
     <div>
       <p class="eyebrow" id="eyebrow">Subasta en sobre cerrado</p>
       <h1 id="h_titulo"><span id="h_t1">Compre o venda,</span> <em id="h_t2">al mejor postor</em></h1>
-      <p class="lead" id="h_lead">Ofrezca en sobre cerrado por objetos no reclamados de empresas de mensajería y por productos nuevos o usados que venden personas de toda Colombia. ¿Tiene algo para vender? Grabe un video corto del producto: la página arma el anuncio y el operador lo revisa antes de publicarlo.</p>
+      <p class="lead" id="h_lead">Ofrezca en sobre cerrado por productos nuevos o usados que venden personas de toda Colombia. ¿Tiene algo para vender? Grabe un video corto del producto: la página arma el anuncio y el operador lo revisa antes de publicarlo.</p>
       <div class="caminos"><a class="btn" href="#lotes">Comprar: ver lotes</a><button class="btn alt" type="button" id="v_abrir_hero">Vender un producto</button><a class="btn alt" href="#lotes" id="ir_alto">Alto valor</a></div>
-      <div class="demo" id="aviso_demo" hidden>Está viendo lotes de ejemplo. El operador publica los lotes reales importando el catálogo que exporta Custodia.</div>
+      <div class="demo" id="aviso_demo" hidden>Está viendo lotes de ejemplo.</div>
     </div>
     <dl class="cartel" aria-label="Resumen de la subasta">
       <div><dt>Lotes</dt><dd id="c_lotes">–</dd></div>
@@ -353,7 +353,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
     <h2>Lotes</h2>
     <input id="f_q" type="search" placeholder="Buscar por objeto, marca o número de lote" aria-label="Buscar lotes">
     <select id="f_segmento" aria-label="Categoría de precio"><option value="">Todos los precios</option><option value="bajo">Menos de $300.000</option><option value="alto">Alto valor</option></select>
-    <select id="f_origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="rezago">Rezago de mensajería</option><option value="particular">Vendedores particulares</option></select>
+    <select id="f_origen" class="solo-rezago" aria-label="Origen"><option value="">Todos los orígenes</option><option value="rezago">Rezago de mensajería</option><option value="particular">Vendedores particulares</option></select>
     <select id="f_sede" aria-label="Ciudad o sede"><option value="">Todas las ciudades y sedes</option></select>
     <select id="f_estado" aria-label="Estado del objeto"><option value="">Cualquier estado</option></select>
     <select id="f_orden" aria-label="Orden">
@@ -411,7 +411,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
       <p class="eyebrow" style="margin-top:10px">Léalas antes de ofertar o vender</p>
     </div>
     <ul id="lista_cond">
-      <li>Los lotes marcados «Rezago de mensajería» provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">C.A.G</span> para su venta.</li>
+      <li class="solo-rezago">Los lotes marcados «Rezago de mensajería» provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">C.A.G</span> para su venta.</li>
       <li>Se venden en el estado en que se encuentran, con las fotos y la descripción publicadas. No tienen garantía de fabricante ni accesorios que no aparezcan en las fotos.</li>
       <li>La oferta es en sobre cerrado: nadie más ve su valor. Debe ser igual o mayor al precio base y puede subirla antes del cierre, nunca bajarla.</li>
       <li>Toda oferta es vinculante. Si gana y no paga en el plazo, el lote pasa a la segunda oferta más alta y su inscripción puede quedar suspendida.</li>
@@ -426,7 +426,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
       <li><b>Alto valor.</b> Los lotes desde $1.000.000 se inspeccionan antes de publicarse y solo pueden ofertar postores con verificación adicional (videollamada con su documento y, si la oferta es alta, soporte de fondos).</li>
       <li>El operador coordina el pago y la entrega: el comprador le paga al operador y el vendedor recibe el valor de venta menos la comisión cuando el comprador ha pagado y recibido el producto.</li>
       <li><b>Prohibido vender:</b> armas, municiones y explosivos (también réplicas y armas blancas); drogas y sustancias psicoactivas; medicamentos; licor sin estampilla o adulterado; animales vivos y productos de fauna silvestre; documentos de identidad, placas y títulos; productos falsificados y objetos robados o de origen dudoso.</li>
-      <li><b>Sin factura.</b> No exigimos factura para productos usados o regalados. Basta con una de estas dos pruebas, que solo ve el operador: la foto de la factura o soporte de compra, o una foto del producto junto a un papel con el código que le da la página escrito a mano. En celulares y computadores también pedimos el IMEI o el número de serie, y el operador revisa el IMEI en la consulta oficial antes de publicarlo.</li>
+      <li><b>Sin factura.</b> No exigimos factura para productos usados o regalados. Basta con una de estas dos pruebas, que solo ve el operador: la foto de la factura o soporte de compra, o una foto del producto junto a un papel con el código que le da la página escrito a mano. En celulares, computadores y drones también pedimos el IMEI o el número de serie, y el operador revisa el IMEI en la consulta oficial antes de publicarlo. Un dron se entrega desvinculado de cualquier cuenta del fabricante (por ejemplo DJI), para que el comprador lo active a su nombre; si no se puede desvincular, la venta se cancela sin costo para el comprador. Si el dron debe registrarse ante la Aerocivil (RAC 100), el comprador lo registra a su nombre.</li>
       <li><b>Recogida.</b> El vendedor debe dar la dirección exacta donde está el producto, quién lo entrega, un celular y un horario. Cuando el producto se vende, esos datos se envían a la transportadora que lo recoge. No se publican.</li>
       <li>El vendedor responde por lo que declara: que es el dueño, que el producto no es robado ni prohibido y que describió sus defectos. Si la declaración es falsa, el lote se retira, la inscripción se puede cancelar y, si hay un posible delito, se informa a las autoridades.</li>
       <li>Datos del vendedor (Ley 1581 de 2012): su nombre, documento y celular solo los ve el operador. El público ve el producto, sus fotos y video, y la ciudad.</li>
@@ -434,7 +434,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
   </div>
 </section>
 
-<section class="cond" id="reclamar" aria-labelledby="reclamar_t">
+<section class="cond solo-rezago" id="reclamar" aria-labelledby="reclamar_t">
   <div class="wrap">
     <div>
       <h2 id="reclamar_t">¿Es suyo?</h2>
@@ -453,7 +453,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
     <p class="eyebrow">Solo lo ve el operador</p>
     <h2 id="panel_t">Panel del operador</h2>
     <div class="bloques">
-      <div class="bloque ancho agente" id="agente">
+      <div class="bloque ancho agente solo-rezago" id="agente">
         <div class="fila"><h3 style="margin-right:auto">Agente de custodia</h3><span class="pill mute" id="ag_ia">IA: conectando…</span></div>
         <p>Revisa cada lote (plazo legal en los de rezago; foto, precio base y estado en todos), separa los rotos para reciclaje, compara los reclamos de dueños con los lotes y redacta los mensajes de WhatsApp. Nada se quita, adjudica ni entrega sin que usted lo confirme.</p>
         <div class="fila">
@@ -495,12 +495,12 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
         <div class="fila"><select id="pub_filtro" aria-label="Mostrar" style="width:auto"><option value="revision">En revisión</option><option value="aprobado">Publicadas</option><option value="rechazado">Rechazadas</option><option value="vendido">Vendidas</option><option value="">Todas</option></select><button class="btn sm" id="pub_todas" type="button">Pre-revisar las pendientes</button><span class="mono" id="pub_estado"></span></div>
         <div class="pubs" id="pub_lista"><p>Todavía no hay publicaciones.</p></div>
       </div>
-      <div class="bloque ancho">
+      <div class="bloque ancho solo-rezago">
         <div class="fila"><h3 style="margin-right:auto">Reclamos de dueños</h3><span id="rc_cuenta" class="pill mute"></span></div>
         <p>Personas que dicen ser dueñas de un objeto. El agente le muestra las 3 coincidencias más probables con su puntaje. Al cliente nunca se le dice qué lote coincide: se le pide una prueba.</p>
         <div id="rc_lista"><p>Todavía no hay reclamos.</p></div>
       </div>
-      <div class="bloque">
+      <div class="bloque solo-rezago">
         <h3>Publicar lotes</h3>
         <p>En Custodia → Subastas toque «Publicar en la página». Luego pegue aquí (Ctrl+V, o mantenga presionado y toque Pegar): los lotes quedan publicados con sus fotos. Un lote sin foto no se publica.</p>
         <textarea id="imp_pegar" rows="3" placeholder="Pegar lotes de Custodia" aria-label="Pegar lotes de Custodia"></textarea>
@@ -553,7 +553,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
 <footer>
   <div class="wrap">
     <span id="pie_op">C.A.G</span>
-    <span>Rezago de mensajería (Ley 1369 de 2009) y vendedores particulares · Datos personales: Ley 1581 de 2012</span>
+    <span><span class="solo-rezago">Rezago de mensajería (Ley 1369 de 2009) y </span>Vendedores particulares · Datos personales: Ley 1581 de 2012</span>
   </div>
 </footer>
 
@@ -591,7 +591,7 @@ function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;
 (()=>{let d='';const n=18;for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,r=17+1.6*Math.sin(a*n);d+=(i?'L':'M')+(20+r*Math.cos(a)).toFixed(2)+' '+(20+r*Math.sin(a)).toFixed(2)}$('#sello').setAttribute('d',d+'Z')})();
 
 /* ---------- estado ---------- */
-const S={cfg:{nombre:'C.A.G',lema:'Vende lo que ya no usas',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10,
+const S={cfg:{nombre:'C.A.G',lema:'Vende lo que ya no usas',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10,rezago:false,
     /* Envío que paga el comprador: tarifa fija por zona y tamaño, más seguro (referencia de mercado nov. 2026, a calibrar con la cotización real) */
     envioTarifas:{urbano:{sobre:8000,pequeno:10000,mediano:14000,grande:22000},nacional:{sobre:15000,pequeno:19000,mediano:28000,grande:42000}},seguroPct:2,seguroMin:650,
     /* Desde este valor de venta el envío es gratis para el comprador y lo asume el vendedor */
@@ -634,8 +634,10 @@ function fechaOk(v){return v&&!isNaN(new Date(v))?String(v).slice(0,30):''}
 function aplicarMarca(){const c=S.cfg;$('#marca').textContent=c.nombre||'C.A.G';$('#lema').textContent=c.lema||'';document.querySelectorAll('.op').forEach(e=>e.textContent=c.nombre||'C.A.G');
   $('#pie_op').textContent=(c.operador||c.nombre||'C.A.G')+(c.nit?' · NIT '+c.nit:'')+(c.correo?' · '+c.correo:'');
   if(c.correo)$('#cond_correo').textContent=c.correo;
-  const h=+c.plazoPagoHoras||48;$('#paso4').textContent=`Si gana, tiene ${h} horas para pagar y recoger el objeto en la sede indicada.`;$('#cond_pago').textContent=`Tiene ${h} horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.`;
-  $('#eyebrow').textContent=(S.diseno&&S.diseno.eyebrow)||(S.modo==='db'?'Subasta en sobre cerrado · rezago de mensajería y vendedores particulares':'Subasta en sobre cerrado · rezago y vendedores particulares');
+  /* Rezago de mensajería (lotes de Custodia): apagado por ahora; C.A.G trabaja solo con vendedores particulares. El código queda para volver a prenderlo con config.json → "rezago": true */
+  const rz=!!c.rezago;document.querySelectorAll('.solo-rezago').forEach(e=>e.hidden=!rz);if(!rz&&$('#f_origen').value){$('#f_origen').value=''}
+  const h=+c.plazoPagoHoras||48;$('#paso4').textContent=rz?`Si gana, tiene ${h} horas para pagar y recoger el objeto en la sede indicada.`:`Si gana, tiene ${h} horas para pagar. Se lo enviamos asegurado a la dirección que registró.`;$('#cond_pago').textContent=rz?`Tiene ${h} horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.`:`Tiene ${h} horas desde la notificación para pagar. El producto se envía asegurado a la dirección de entrega que registró.`;
+  $('#eyebrow').textContent=(S.diseno&&S.diseno.eyebrow)||(rz?'Subasta en sobre cerrado · rezago de mensajería y vendedores particulares':'Subasta en sobre cerrado · vendedores particulares');
   const pc=comision();$('#paso_v4').textContent=`El operador coordina el pago y la entrega. Usted recibe el valor de venta menos la comisión del ${pc} %.`;$('#cond_comision').textContent=`Comisión: el operador cobra el ${pc} % del precio de venta a los vendedores particulares. Si el producto no se vende, no se cobra nada.`}
 const comision=()=>{const n=+S.cfg.comisionPct;return Number.isFinite(n)&&n>=0&&n<=50?n:10};
 const neto=m=>Math.round((+m||0)*(1-comision()/100));
@@ -1107,7 +1109,7 @@ function renderCombinados(){const el=$('#cb_lista');if(!el||!S.admin)return;cons
   el.innerHTML=(C.length?`<div class="fila" style="align-items:flex-end"><label class="campo" style="flex:1 1 200px">Ciudad (todo el lote sale de una sola bodega)<select id="cb_ciudad">${Object.keys(ciudades).sort().map(c=>`<option${c===cb.ciudad?' selected':''}>${esc(c)}</option>`).join('')}</select></label><button class="btn sm" type="button" id="cb_auto">Armar automático (${Math.min(K.articulos,nv)})</button></div>
    <details${bod?'':' open'} style="margin:8px 0"><summary style="cursor:pointer;font-size:13px;font-weight:600">${bod?`Bodega de ${esc(cb.ciudad)}: ${esc(bod.nombre)} · ${esc(bod.direccion)}`:`Falta la bodega o punto de entrega de ${esc(cb.ciudad)}`}</summary>
     <p class="nota" style="margin:6px 0">Ahí llegan los productos (los trae la ruta o el vendedor) y de ahí sale un solo paquete al revendedor, o él lo retira. Solo la ve el operador; al ganador se le da en el mensaje.</p>
-    <div class="campos"><label class="campo">Nombre<input id="cb_bn" type="text" maxlength="60" value="${esc(bod&&bod.nombre||'')}" placeholder="Sede Custodia Norte"></label><label class="campo full">Dirección<input id="cb_bd" type="text" maxlength="120" value="${esc(bod&&bod.direccion||'')}" placeholder="Calle 80 # 45-10, Bogotá"></label><label class="campo">Horario<input id="cb_bh" type="text" maxlength="60" value="${esc(bod&&bod.horario||'')}" placeholder="Lunes a sábado, 8 a. m. a 5 p. m."></label><label class="campo">Celular<input id="cb_bc" type="tel" maxlength="20" value="${esc(bod&&bod.celular||'')}"></label></div>
+    <div class="campos"><label class="campo">Nombre<input id="cb_bn" type="text" maxlength="60" value="${esc(bod&&bod.nombre||'')}" placeholder="Bodega Norte"></label><label class="campo full">Dirección<input id="cb_bd" type="text" maxlength="120" value="${esc(bod&&bod.direccion||'')}" placeholder="Calle 80 # 45-10, Bogotá"></label><label class="campo">Horario<input id="cb_bh" type="text" maxlength="60" value="${esc(bod&&bod.horario||'')}" placeholder="Lunes a sábado, 8 a. m. a 5 p. m."></label><label class="campo">Celular<input id="cb_bc" type="tel" maxlength="20" value="${esc(bod&&bod.celular||'')}"></label></div>
     <div class="fila" style="margin-top:6px"><button class="btn sm" type="button" id="cb_bguardar">Guardar bodega</button></div></details>
    <div class="tabla"><table><thead><tr><th></th><th>Producto</th><th>Vendedor</th><th>Precio base</th><th>Cliente recibe</th><th>Dónde está</th><th>Estado</th></tr></thead><tbody>${enCiudad.map(({l,cerrado})=>{const v=S.todosPostores[l.vendedor]||{};return `<tr><td><input type="checkbox" data-cbsel="${esc(l.lote)}"${cb.sel.has(l.lote)?' checked':''} aria-label="Incluir ${esc(l.titulo)}"></td><td>${l.fotos[0]?`<img src="${esc(l.fotos[0])}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">`:''}${esc(l.titulo)}<br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(l.lote)}</span></td><td>${esc(v.nombre||'')}</td><td class="n">${money(l.precio_base)}</td><td class="n">${money(neto(l.precio_base))}</td><td>${l.enBodega?'<span class="pill ok">En bodega</span>':'<span class="pill mute">Donde el vendedor</span>'}<br><div class="fila" style="margin-top:4px"><button class="btn alt sm" type="button" data-cbbod="${esc(l.lote)}">${l.enBodega?'Quitar de bodega':'Recibido en bodega'}</button>${l.enBodega?'':`<button class="btn alt sm" type="button" data-cbinv="${esc(l.lote)}">Invitar a traerlo</button>`}</div></td><td>${cerrado?'<span class="pill warn">Cerró sin ofertas</span>':'<span class="pill mute">Abierto, sin ofertas</span>'}</td></tr>`}).join('')}</tbody></table></div>`
    :`<p>No hay productos de vendedores particulares sin ofertas de hasta ${money(K.maxBase)}.</p>`)
@@ -1650,12 +1652,12 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},DOM=()=>p.domicilio||p.ent
    <div id="v_pr_sin" class="campos">
     <div class="campo full" style="display:grid;gap:4px"><span>1. Escriba a mano en un papel este código y la fecha de hoy:</span><span class="codigo-v" id="v_codigo"></span></div>
     <label class="campo full">2. Foto del producto con el papel al lado (no se publica)<input id="v_verif" type="file" accept="image/*"></label>
-    <label class="campo">¿Cómo lo obtuvo?<select id="v_origen"><option value="">Elija una opción</option><option>Lo compré y no guardé la factura</option><option>Me lo regalaron</option><option>Herencia o familia</option><option>Lo compré usado a otra persona</option><option>Otro</option></select></label>
+    <label class="campo">¿Cómo lo obtuvo?<select id="v_origen"><option value="">Elija una opción</option><option>Lo compré y no guardé la factura</option><option>Me lo regalaron</option><option>Herencia o familia</option><option>Lo compré usado a otra persona</option><option>Lo compré en un saldo, liquidación o remate</option><option>Otro</option></select></label>
     <label class="campo">Año aproximado<input id="v_anio" type="text" inputmode="numeric" maxlength="4" placeholder="2023"></label>
     <label class="campo full">Cuéntenos en una frase cómo lo obtuvo (opcional)<input id="v_hist" type="text" maxlength="200"></label>
    </div>
    <div id="v_pr_fac" hidden><label class="campo">Foto de la factura o soporte de compra (no se publica)<input id="v_fact" type="file" accept="image/*"></label></div>
-   <label class="campo" id="v_serial_l">IMEI o número de serie<input id="v_serial" type="text" maxlength="40" placeholder="Obligatorio en celulares y computadores"></label>
+   <label class="campo" id="v_serial_l">IMEI o número de serie<input id="v_serial" type="text" maxlength="40" placeholder="Obligatorio en celulares, computadores y drones"></label>
    <div class="verif fila" id="v_verif_prev"></div>
   </fieldset>
   <fieldset class="prop"><legend>Dirección exacta de recogida (obligatoria)</legend>
@@ -1694,7 +1696,7 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},DOM=()=>p.domicilio||p.ent
   const tipoProp=()=>(d.querySelector('[name=v_prop]:checked')||{}).value||'sin_factura';
   d.querySelectorAll('[name=v_prop]').forEach(r=>r.onchange=()=>{const sin=tipoProp()==='sin_factura';$('#v_pr_sin').hidden=!sin;$('#v_pr_fac').hidden=sin;V.prueba=null;$('#v_verif_prev').innerHTML='';$('#v_verif').value='';$('#v_fact').value=''});
   /* IMEI o serial solo en celulares, tabletas y computadores: una consola o unos audífonos en «Celulares y tecnología» no lo traen */
-  const exigeSerial=()=>/^Computadores/.test($('#v_cat').value)||/^Celulares/.test($('#v_cat').value)&&/(celular|telefono|smartphone|iphone|galaxy|redmi|tablet|ipad)/.test(norm($('#v_titulo').value+' '+$('#v_desc').value));
+  const exigeSerial=()=>/^Computadores/.test($('#v_cat').value)||/^Celulares/.test($('#v_cat').value)&&/(celular|telefono|smartphone|iphone|galaxy|redmi|tablet|ipad)/.test(norm($('#v_titulo').value+' '+$('#v_desc').value))||/(\bdron|\bdrone|\bdji\b|mavic)/.test(norm($('#v_titulo').value));
   const pintaSerial=()=>{$('#v_serial').placeholder=exigeSerial()?'Obligatorio para este producto':'Opcional'};
   ['#v_cat','#v_titulo','#v_desc'].forEach(id=>{$(id).addEventListener('change',pintaSerial);$(id).addEventListener('input',pintaSerial)});
   /* La foto de prueba se reduce en el equipo y no se publica: solo la ve el operador */

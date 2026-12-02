@@ -8,6 +8,13 @@
 - La IA que llena el anuncio sigue viendo las fotos originales; las que se suben y se publican son las del fondo C.A.G. La prueba de propiedad no se toca.
 - Los archivos de la IA (`ia/ort.min.js`, `ia/ort-wasm*.wasm`, `ia/u2netp.json`, unos 27 MB) no se guardan en git: se bajan con `ia/descargar.sh` y se publican con la página.
 
+**Separada de Custodia (diciembre de 2026):** por ahora C.A.G trabaja solo con vendedores particulares. Si Custodia se le vende a una transportadora, ofrecerle además esta página de subastas podría verse como conflicto de interés, así que las dos apps quedan separadas.
+- Con `rezago: false` (en `config.json` y por defecto), la página oculta todo lo de mensajería y Custodia: el filtro de origen, la condición de rezago (Ley 1369 de 2009), la sección «¿Es suyo?» y su enlace, y en el panel el agente de custodia, «Publicar lotes» (pegar o importar lo que exporta Custodia) y «Reclamos de dueños». El texto de portada, el de pago y el pie hablan solo de vendedores particulares y envío asegurado.
+- El código sigue ahí: `"rezago": true` en `config.json` vuelve a mostrar todo, sin cambiar nada más. El texto de portada de la página publicada viene de `config/diseno.lead`.
+- En Custodia se quitó el enlace guardado a C.A.G (`config/subasta.url`, que era `https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z#lote-{lote}`) y las menciones a Martillo; su exportación de lotes queda genérica para cualquier sitio de subastas.
+
+**Drones y productos sin factura:** en «¿Cómo lo obtuvo?» hay la opción «Lo compré en un saldo, liquidación o remate». En drones (título con dron, DJI o Mavic) el número de serie es obligatorio, como en celulares y computadores. Las condiciones dicen que un dron se entrega desvinculado de cualquier cuenta del fabricante (si no se puede, la venta se cancela sin costo para el comprador) y que, si debe registrarse ante la Aerocivil (RAC 100), lo registra el comprador a su nombre.
+
 **App para tiendas:** `app/` empaqueta esta página para Android y iPhone con Capacitor; GitHub Actions construye el APK de prueba. Ver [app/README.md](app/README.md).
 
 

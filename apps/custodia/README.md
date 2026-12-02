@@ -28,13 +28,15 @@ interfaz, pero sin datos.
   sin guardar los datos borrados). Los archivos que la cuenta no pudo borrar
   quedan ocultos y un administrador termina de borrarlos desde el Tablero.
 
-## Sitio de subastas aparte (Martillo)
+## Sitio de subastas aparte
+
+**Separada de C.A.G (diciembre de 2026):** Custodia ya no nombra ni enlaza a C.A.G (antes Martillo, `apps/subastas`), para que venderle Custodia a una transportadora no se vea como conflicto de interés con la página de subastas. El enlace de lotes (`config/subasta.url`) quedó vacío; la transportadora pone el de la página de subastas que elija.
 
 La transportadora no subasta directamente. Los lotes listos se exportan desde
 Subastas con el botón «Publicar en la página» (uno por lote, o «Publicar
-listos en la página» para todos): Custodia copia los lotes con sus fotos y
-abre el Panel del operador del sitio de subastas con marca propia, Martillo
-(`apps/subastas`), donde se pegan y quedan publicados. Solo se publican los
+listos en la página» para todos): Custodia copia los lotes con sus fotos
+(formato `custodia-lotes`, o el .zip) para el sitio de subastas que use la
+transportadora, donde se publican. Solo se publican los
 que cumplen el rezago, con precio aprobado y foto del objeto; si falta algo,
 el botón dice qué y ofrece corregir la fecha de llegada, registrar el acta o
 agregar la foto (con un reclamo abierto solo avisa que no se subaste).

@@ -96,6 +96,8 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
   - Each user's own subtree: `ganados/{self}` (read only), `postores/{self}`, `ofertas/{self}`, `publicaciones/{self}` and `reclamos/{self}`.
 - Martillo was also edited from another session. Before republishing, read the live version (`Artifact` read) and merge; never overwrite it with an older local copy.
 
+**Separated for now (December 2026):** C.A.G works only with private sellers (`rezago: false` hides the courier, rezago and Custodia features; the code stays and `"rezago": true` brings them back), and Custodia no longer names or links C.A.G. Selling Custodia to a courier while offering it the auction page could look like a conflict of interest. The connection below is how it works when re-enabled.
+
 **How the apps connect:** two artifacts cannot share a database.
 1. Custodia → Subastas → «Publicar en la página» copies a `custodia-lotes` JSON (lots with their photos as data URLs).
 2. The operator pastes it into Martillo's `#panel`, which uploads the photos to its own asset store.
