@@ -32,7 +32,7 @@ En un Mac con Xcode, `npm run ios` y `npx cap open ios` hacen lo mismo para iPho
 
 ## Qué falta antes de subirla a las tiendas
 
-1. **Un servidor para los datos.** Dentro de claude.ai la página usa la base de datos, las fotos y la IA de claude.ai. En la app no existen: hoy muestra el catálogo de `catalogo.json` y resuelve inscripciones y ofertas por WhatsApp. Para que la app muestre los lotes reales, inscriba y reciba ofertas, la página necesita su propio servidor en `config.json` → `apiUrl` (ver el README de `apps/subastas`).
+1. **Un servidor para los datos.** Dentro de claude.ai la página usa la base de datos, las fotos y la IA de claude.ai. En la app no existen: sin servidor, la app muestra el catálogo de `catalogo.json` y resuelve inscripciones y ofertas por WhatsApp. El puente a Firebase (`../puente`) le da todo eso: con `puente/firebase-web.json` y el puente construido, `preparar-web.mjs` lo incluye en la app (ver [puente/README.md](../puente/README.md)).
 2. **Empresa y cuentas.**
    - **Google Play:** cuenta de desarrollador de Google Play (pago único de US$25). Las cuentas personales nuevas deben hacer una prueba cerrada con al menos 12 personas durante 14 días antes de publicar.
    - **App Store:** Apple Developer Program (US$99 al año) y un Mac con Xcode.
