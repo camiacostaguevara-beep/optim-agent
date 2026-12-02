@@ -100,6 +100,8 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 
 **Separated for now (December 2026):** C.A.G works only with private sellers (`rezago: false` hides the courier, rezago and Custodia features; the code stays and `"rezago": true` brings them back), and Custodia no longer names or links C.A.G. Selling Custodia to a courier while offering it the auction page could look like a conflict of interest. The connection below is how it works when re-enabled.
 
+**Own server (`apps/subastas/puente/`):** a bridge that implements `window.claude.use(...)` on Firebase so the same `index.html` runs on its own domain and in the Capacitor app: Firestore (`update` must deep-merge field by field, like claude.ai), Auth (anonymous session, Google for keeping the account and for the operator via the `reclamarAdmin` function and `ADMIN_CORREOS`), Storage (`/_blob/<id>` maps to `blobs/<id>`), and the `ia` callable function that calls Claude server-side with a daily quota. `firestore.rules`/`storage.rules` mirror the 20 artifact rules; keep them in sync when the artifact rules change. Test with the Firebase emulators (`npm run emular`, project `demo-cag`, `IA_SIMULADA=1`); `www/`, `dist/`, `firebase-web.json` and `.env` files are not committed.
+
 **How the apps connect:** two artifacts cannot share a database.
 1. Custodia → Subastas → «Publicar en la página» copies a `custodia-lotes` JSON (lots with their photos as data URLs).
 2. The operator pastes it into Martillo's `#panel`, which uploads the photos to its own asset store.

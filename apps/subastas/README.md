@@ -15,6 +15,8 @@
 
 **Drones y productos sin factura:** en «¿Cómo lo obtuvo?» hay la opción «Lo compré en un saldo, liquidación o remate». En drones (título con dron, DJI o Mavic) el número de serie es obligatorio, como en celulares y computadores. Las condiciones dicen que un dron se entrega desvinculado de cualquier cuenta del fabricante (si no se puede, la venta se cancela sin costo para el comprador) y que, si debe registrarse ante la Aerocivil (RAC 100), lo registra el comprador a su nombre.
 
+**Servidor propio (puente a Firebase):** `puente/` hace que esta misma página corra fuera de claude.ai, en un dominio propio y en la app, con Firebase: base de datos, cuentas, fotos y la IA en una función del servidor, con las mismas 20 reglas de acceso. Ver [puente/README.md](puente/README.md).
+
 **App para tiendas:** `app/` empaqueta esta página para Android y iPhone con Capacitor; GitHub Actions construye el APK de prueba. Ver [app/README.md](app/README.md).
 
 
