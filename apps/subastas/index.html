@@ -1,4 +1,4 @@
-<title>Martillo Remates</title>
+<title>C.A.G · Vende lo que ya no usas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -315,8 +315,8 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#lotes" aria-label="Inicio">
-      <svg class="seal" id="sello_svg" viewBox="0 0 40 40" aria-hidden="true"><path id="sello"/><text x="20" y="25.5" text-anchor="middle">M</text></svg><img class="logo" id="logo" alt="" hidden>
-      <span><b id="marca">Martillo</b><small id="lema">Remates de objetos no reclamados</small></span>
+      <svg class="seal" id="sello_svg" viewBox="0 0 40 40" aria-hidden="true"><path id="sello"/><text x="20" y="24.5" text-anchor="middle" style="font-size:11px;letter-spacing:.02em">CAG</text></svg><img class="logo" id="logo" alt="" hidden>
+      <span><b id="marca">C.A.G</b><small id="lema">Vende lo que ya no usas</small></span>
     </a>
     <nav class="menu" aria-label="Secciones">
       <a href="#lotes">Lotes</a>
@@ -410,7 +410,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
       <p class="eyebrow" style="margin-top:10px">Léalas antes de ofertar o vender</p>
     </div>
     <ul id="lista_cond">
-      <li>Los lotes marcados «Rezago de mensajería» provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">Martillo</span> para su venta.</li>
+      <li>Los lotes marcados «Rezago de mensajería» provienen de envíos no reclamados que cumplieron el plazo de rezago de la Ley 1369 de 2009. El operador postal los entregó a <span class="op">C.A.G</span> para su venta.</li>
       <li>Se venden en el estado en que se encuentran, con las fotos y la descripción publicadas. No tienen garantía de fabricante ni accesorios que no aparezcan en las fotos.</li>
       <li>La oferta es en sobre cerrado: nadie más ve su valor. Debe ser igual o mayor al precio base y puede subirla antes del cierre, nunca bajarla.</li>
       <li>Toda oferta es vinculante. Si gana y no paga en el plazo, el lote pasa a la segunda oferta más alta y su inscripción puede quedar suspendida.</li>
@@ -551,7 +551,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
 
 <footer>
   <div class="wrap">
-    <span id="pie_op">Martillo Remates</span>
+    <span id="pie_op">C.A.G</span>
     <span>Rezago de mensajería (Ley 1369 de 2009) y vendedores particulares · Datos personales: Ley 1581 de 2012</span>
   </div>
 </footer>
@@ -587,7 +587,7 @@ function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;
 (()=>{let d='';const n=18;for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,r=17+1.6*Math.sin(a*n);d+=(i?'L':'M')+(20+r*Math.cos(a)).toFixed(2)+' '+(20+r*Math.sin(a)).toFixed(2)}$('#sello').setAttribute('d',d+'Z')})();
 
 /* ---------- estado ---------- */
-const S={cfg:{nombre:'Martillo',lema:'Remates de objetos no reclamados',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10,
+const S={cfg:{nombre:'C.A.G',lema:'Vende lo que ya no usas',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10,
     /* Envío que paga el comprador: tarifa fija por zona y tamaño, más seguro (referencia de mercado nov. 2026, a calibrar con la cotización real) */
     envioTarifas:{urbano:{sobre:8000,pequeno:10000,mediano:14000,grande:22000},nacional:{sobre:15000,pequeno:19000,mediano:28000,grande:42000}},seguroPct:2,seguroMin:650,
     /* Desde este valor de venta el envío es gratis para el comprador y lo asume el vendedor */
@@ -627,8 +627,8 @@ function normalLote(x){if(!x||!x.lote)return null;return {lote:String(x.lote).sl
 function fechaOk(v){return v&&!isNaN(new Date(v))?String(v).slice(0,30):''}
 
 /* ---------- textos de marca ---------- */
-function aplicarMarca(){const c=S.cfg;$('#marca').textContent=c.nombre||'Martillo';$('#lema').textContent=c.lema||'';document.querySelectorAll('.op').forEach(e=>e.textContent=c.nombre||'Martillo');
-  $('#pie_op').textContent=(c.operador||c.nombre||'Martillo')+(c.nit?' · NIT '+c.nit:'')+(c.correo?' · '+c.correo:'');
+function aplicarMarca(){const c=S.cfg;$('#marca').textContent=c.nombre||'C.A.G';$('#lema').textContent=c.lema||'';document.querySelectorAll('.op').forEach(e=>e.textContent=c.nombre||'C.A.G');
+  $('#pie_op').textContent=(c.operador||c.nombre||'C.A.G')+(c.nit?' · NIT '+c.nit:'')+(c.correo?' · '+c.correo:'');
   if(c.correo)$('#cond_correo').textContent=c.correo;
   const h=+c.plazoPagoHoras||48;$('#paso4').textContent=`Si gana, tiene ${h} horas para pagar y recoger el objeto en la sede indicada.`;$('#cond_pago').textContent=`Tiene ${h} horas desde la notificación para pagar. El objeto se recoge en la sede del lote con su documento de identidad.`;
   $('#eyebrow').textContent=(S.diseno&&S.diseno.eyebrow)||(S.modo==='db'?'Subasta en sobre cerrado · rezago de mensajería y vendedores particulares':'Subasta en sobre cerrado · rezago y vendedores particulares');
@@ -815,7 +815,7 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
   if(e==='codigo')return pedirCodigo(()=>ofertar(code));
   if(e==='pendiente'||e==='rechazado')return miCuenta();
   /* Alto valor: solo postores con verificación adicional (identidad por videollamada y soporte de fondos) */
-  if(S.modo==='db'&&esAltoValor(l)&&!(S.aprobacion&&S.aprobacion.altoValor)){const d0=$('#dlg');d0.innerHTML=`<div class="cuerpo"><h2>Lote de alto valor</h2><p style="margin:0">Para ofertar en lotes desde ${money(S.cfg.altoValorDesde)} el operador hace una verificación adicional: una videollamada corta con su documento y, si la oferta es alta, un soporte de que puede pagarla. Escríbale para pedirla.</p><div class="acciones">${S.cfg.whatsapp?`<a class="btn sm" href="https://wa.me/${esc(telCO(S.cfg.whatsapp))}?text=${encodeURIComponent('Hola. Quiero la verificación para ofertar en lotes de alto valor en '+(S.cfg.nombre||'Martillo')+'.')}" target="_blank" rel="noopener">Pedir verificación</a>`:''}<button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d0.querySelector('[data-cerrar]').onclick=()=>d0.close();if(!d0.open)d0.showModal();return}
+  if(S.modo==='db'&&esAltoValor(l)&&!(S.aprobacion&&S.aprobacion.altoValor)){const d0=$('#dlg');d0.innerHTML=`<div class="cuerpo"><h2>Lote de alto valor</h2><p style="margin:0">Para ofertar en lotes desde ${money(S.cfg.altoValorDesde)} el operador hace una verificación adicional: una videollamada corta con su documento y, si la oferta es alta, un soporte de que puede pagarla. Escríbale para pedirla.</p><div class="acciones">${S.cfg.whatsapp?`<a class="btn sm" href="https://wa.me/${esc(telCO(S.cfg.whatsapp))}?text=${encodeURIComponent('Hola. Quiero la verificación para ofertar en lotes de alto valor en '+(S.cfg.nombre||'C.A.G')+'.')}" target="_blank" rel="noopener">Pedir verificación</a>`:''}<button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d0.querySelector('[data-cerrar]').onclick=()=>d0.close();if(!d0.open)d0.showModal();return}
   /* Sin sus ofertas cargadas, guardar reemplazaría las de otros lotes */
   if(S.modo==='db'&&!S.miasListas)return toast('Cargando sus ofertas. Intente de nuevo en un momento.');
   const d=$('#dlg'),min=minimo(l),mia=S.mias[l.lote];
@@ -851,7 +851,7 @@ function ofertar(code){const l=lotes().find(x=>x.lote===code);if(!l)return;if(!a
 function guardarLocal(of){const m=ls.get('martillo_ofertas')||{};m[of.lote]=of;ls.set('martillo_ofertas',m);S.mias=m}
 
 function recibo(l,of,manual){const d=$('#dlg'),p=S.modo==='db'?S.postor:ls.get('martillo_postor');
-  const texto=`Oferta para ${S.cfg.nombre||'Martillo'}\nLote: ${l.lote} (${l.titulo})\nOferta: ${money(of.monto)} COP\nCódigo: ${of.codigo}\nFecha: ${new Date(of.t).toLocaleString('es-CO')}\nPostor: ${p&&p.nombre||''} · ${p&&p.tipo||''} ${p&&p.documento||''} · ${p&&p.celular||''}`;
+  const texto=`Oferta para ${S.cfg.nombre||'C.A.G'}\nLote: ${l.lote} (${l.titulo})\nOferta: ${money(of.monto)} COP\nCódigo: ${of.codigo}\nFecha: ${new Date(of.t).toLocaleString('es-CO')}\nPostor: ${p&&p.nombre||''} · ${p&&p.tipo||''} ${p&&p.documento||''} · ${p&&p.celular||''}`;
   const wa=String(S.cfg.whatsapp||'').replace(/\D/g,'');
   d.innerHTML=`<div class="cuerpo"><h2>${manual?'Falta un paso':'Oferta sellada'}</h2>
   <div class="recibo"><span class="eyebrow">Código de su oferta</span><span class="codigo">${esc(of.codigo)}</span><span>${esc(l.lote)} · <b>${money(of.monto)}</b></span><span class="sub" style="margin:0">${esc(new Date(of.t).toLocaleString('es-CO'))}</span></div>
@@ -972,7 +972,7 @@ function pintarBarraGrupo(){const el=$('#grupo_barra');if(!el)return;const sel=g
 function abrirGrupo(){const K=GR(),d=$('#dlg');let L=grupoSel().map(x=>lotes().find(l=>l.lote===x)).filter(Boolean);const ciudad=(L[0]&&L[0].ciudad)||'';
   const pinta=()=>{const r=+(($('#g_reb')||{}).value||0),retiro=($('#g_ent')||{}).value==='retiro',k=cuentasGrupo(L,r),lg=loteGrupo('G',ciudad,k.items),ce=L.length?costoCombinado(lg,k.precio,ciudadComprador(),'',retiro):null;
     $('#g_items').innerHTML=L.map(l=>{const it=k.items.find(i=>i.lote===l.lote);return `<div class="gi">${l.fotos[0]?`<img src="${esc(l.fotos[0])}" alt="">`:'<span></span>'}<div><b>${esc(l.titulo)}</b><br><span style="color:var(--muted);font-size:13px">${esc(l.lote)} · base ${money(l.precio_base)}${r?` → usted propone ${money(it.precio)}`:''}</span></div><button class="btn alt sm" type="button" data-gq="${esc(l.lote)}">Quitar</button></div>`}).join('')||'<p>No hay artículos.</p>';
-    $('#g_res').innerHTML=L.length?`Suman ${money(k.suma)}${r?`; con ${k.r} % menos, ${money(k.acordado)}`:''}. Por comprar en grupo, ${esc(S.cfg.nombre||'Martillo')} le descuenta ${k.dp} %: <b>${money(k.precio)}</b>${ce?` + ${esc(textoEnvio(ce))} = <b>${money(k.precio+ce.total)}</b>`:''}.`:'';
+    $('#g_res').innerHTML=L.length?`Suman ${money(k.suma)}${r?`; con ${k.r} % menos, ${money(k.acordado)}`:''}. Por comprar en grupo, ${esc(S.cfg.nombre||'C.A.G')} le descuenta ${k.dp} %: <b>${money(k.precio)}</b>${ce?` + ${esc(textoEnvio(ce))} = <b>${money(k.precio+ce.total)}</b>`:''}.`:'';
     $('#g_falta').textContent=L.length<K.minArticulos?`Agregue al menos ${K.minArticulos} artículos (lleva ${L.length}).`:'';
     $('#g_filtro').innerHTML=filtroGrupo(L,k).map(x=>`<li class="${x.ok?'ok':'no'}">${esc(x.t)}</li>`).join('')};
   d.innerHTML=`<form novalidate><h2>Mi grupo de compra</h2><p class="sub">Junte varios artículos de ${esc(ciudad||'una ciudad')} y proponga un precio. A cada vendedor le llega su parte; los que acepten se le venden juntos, en un solo paquete.</p>
@@ -1013,7 +1013,7 @@ function firmarPropuesta(k,acepta){const x=propuestasMias()[k];if(!x)return;cons
   const guardar=async r=>{await guardarMisPubs({...S.misPubs,[x.pid]:{...p,respuestas:{...(p.respuestas||{}),[k]:r}}})};
   if(!acepta){d.innerHTML=`<div class="cuerpo"><h2>No aceptar la propuesta</h2><p style="margin:0">Su producto sigue publicado a su precio base de ${money(x.precio_base)}.</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cancelar</button><button class="btn" type="button" id="pf_no">No acepto</button></div></div>`;
     d.querySelector('[data-cerrar]').onclick=()=>d.close();$('#pf_no').onclick=async()=>{await guardar({acepta:false,fecha:t});d.close();toast('Respuesta guardada.')};if(!d.open)d.showModal();return}
-  const texto=`Yo, ${yo.nombre||''}, ${yo.tipo||'CC'} ${yo.documento||''}, acepto vender mi producto «${x.titulo}» (lote ${x.lote}) por ${money(x.precio)}, ${x.rebaja} % menos que su precio base de ${money(x.precio_base)}, y recibir ${money(x.neto)} después de la comisión del ${comision()} %. ${x.parcial?'La venta se hace aunque otros vendedores del grupo no acepten.':'La venta solo se hace si aceptan todos los vendedores del grupo.'} Las demás condiciones de venta no cambian. Esta aceptación en ${S.cfg.nombre||'Martillo'} es mi firma electrónica según sus condiciones y la Ley 527 de 1999. Propuesta ${x.gid}.`;
+  const texto=`Yo, ${yo.nombre||''}, ${yo.tipo||'CC'} ${yo.documento||''}, acepto vender mi producto «${x.titulo}» (lote ${x.lote}) por ${money(x.precio)}, ${x.rebaja} % menos que su precio base de ${money(x.precio_base)}, y recibir ${money(x.neto)} después de la comisión del ${comision()} %. ${x.parcial?'La venta se hace aunque otros vendedores del grupo no acepten.':'La venta solo se hace si aceptan todos los vendedores del grupo.'} Las demás condiciones de venta no cambian. Esta aceptación en ${S.cfg.nombre||'C.A.G'} es mi firma electrónica según sus condiciones y la Ley 527 de 1999. Propuesta ${x.gid}.`;
   d.innerHTML=`<form novalidate><h2>Aceptar la propuesta</h2><p class="sub">Lea el texto. Al confirmar, queda firmado electrónicamente con su sesión, la fecha y los últimos 4 dígitos de su documento.</p><pre class="copiable" style="white-space:pre-wrap">${esc(texto)}</pre>
   <label class="campo">Últimos 4 dígitos de su documento<input id="pf_doc" inputmode="numeric" maxlength="4" autocomplete="off"></label>
   <label class="check"><input id="pf_ok" type="checkbox"> <span>Leí el texto y lo acepto.</span></label><p class="error" id="pf_err" hidden></p>
@@ -1066,9 +1066,9 @@ async function cerrarGrupo(uid,gid){const g=(((S.todasOfertas[uid]||{}).grupos)|
 $('#gr_lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.admin)return;
   if(b.dataset.gcerrar){const [uid,gid]=b.dataset.gcerrar.split('|');if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Cerrar la venta?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Cerrar venta'}},4000);return}ADM(b,()=>cerrarGrupo(uid,gid))}
   else if(b.dataset.gav){const [uid,gid,lote]=b.dataset.gav.split('|'),l=todosLotes().find(x=>x.lote===lote)||{},v=S.todosPostores[l.vendedor]||{},g=(((S.todasOfertas[uid]||{}).grupos)||{})[gid]||{},i=(g.items||[]).find(x=>x.lote===lote)||{};
-    dlgMensaje('Avisar al vendedor',`Hola ${v.nombre||''}. Un comprador ofrece ${money(i.precio)} por su producto «${l.titulo||''}» en ${S.cfg.nombre||'Martillo'} (${g.rebaja||0} % menos que su precio base). Usted recibiría ${money(neto(i.precio))}. Entre a la página, en «Mis productos», para aceptar o no: ${S.cfg.url||''}#vender`,telCO(v.celular))}
+    dlgMensaje('Avisar al vendedor',`Hola ${v.nombre||''}. Un comprador ofrece ${money(i.precio)} por su producto «${l.titulo||''}» en ${S.cfg.nombre||'C.A.G'} (${g.rebaja||0} % menos que su precio base). Usted recibiría ${money(neto(i.precio))}. Entre a la página, en «Mis productos», para aceptar o no: ${S.cfg.url||''}#vender`,telCO(v.celular))}
   else if(b.dataset.gcopia){const [uid,gid,lote]=b.dataset.gcopia.split('|'),l=todosLotes().find(x=>x.lote===lote)||{},v=S.todosPostores[l.vendedor]||{},r=((((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]||{}).respuestas||{})[gid+'~'+lote]||{};
-    dlgMensaje('Copia de la aceptación',`Hola ${v.nombre||''}. Esta es la copia de lo que aceptó en ${S.cfg.nombre||'Martillo'} el ${fecha(r.fecha)}:\n\n«${r.texto||''}»\n\nHuella SHA-256: ${r.hash||''}\n\nSi usted no lo aceptó, respóndanos hoy mismo y no hacemos la venta.`,telCO(v.celular))}
+    dlgMensaje('Copia de la aceptación',`Hola ${v.nombre||''}. Esta es la copia de lo que aceptó en ${S.cfg.nombre||'C.A.G'} el ${fecha(r.fecha)}:\n\n«${r.texto||''}»\n\nHuella SHA-256: ${r.hash||''}\n\nSi usted no lo aceptó, respóndanos hoy mismo y no hacemos la venta.`,telCO(v.celular))}
   else if(b.dataset.cbord){const a=S.adjud[b.dataset.cbord];if(a&&a.grupo){const g=(((S.todasOfertas[a.postor]||{}).grupos)||{})[a.lote]||{};verOrdenesCombinado(loteGrupo(a.lote,g.ciudad,(a.componentes||[]).map(x=>((g.items||[]).find(i=>i.lote===x))).filter(Boolean)))}}});
 
 /* ---------- lotes combinados para revendedores ---------- */
@@ -1104,7 +1104,7 @@ function renderCombinados(){const el=$('#cb_lista');if(!el||!S.admin)return;cons
   +(k?`<div class="gr ${falta||rep.length||!bod?'warn':'ok'}" style="margin-top:8px"><b>${sel.length} artículo(s) · suman ${money(k.suma)}</b><ul>
      <li>Los clientes reciben ${money(k.clientes)}: cada uno su precio base menos la comisión del ${comision()} %, igual que si se hubiera vendido solo.</li>
      <li>Precio base del lote: <b>${money(k.precio)}</b>, la suma de los precios de los clientes. <label>Descuento opcional para revendedores <input id="cb_d" type="number" min="0" max="${comision()}" step="1" value="${k.d}" style="width:64px"> %</label> (normalmente 0; si se da, sale de la comisión y no puede pasar del ${comision()} %).</li>
-     <li>${esc(S.cfg.nombre||'Martillo')} gana ${money(k.gana)} (${k.suma?Math.round(k.gana/k.suma*1000)/10:0} % de la suma).</li>
+     <li>${esc(S.cfg.nombre||'C.A.G')} gana ${money(k.gana)} (${k.suma?Math.round(k.gana/k.suma*1000)/10:0} % de la suma).</li>
      <li>Logística: ${k.paradas?`una ruta con ${k.paradas} parada(s) por ${money(k.ruta)}`:'todo está en bodega, sin ruta'}${sel.length-k.paradas?` (${sel.length-k.paradas} ya en bodega)`:''}, y ${k.plan.cajas.length} caja(s) ${k.plan.cajas.map(t=>TAM_TXT[t]||t).join(', ')} de ${String(k.plan.peso_kg).replace('.',',')} kg.</li>
      <li>El revendedor paga, con seguro: ${money(k.retiro)} si lo retira en la bodega, ${money(k.urbano)} con envío en la misma ciudad o ${money(k.nacional)} a otra. Con ${sel.length} envíos sueltos eran ${money(k.antesU)} y ${money(k.antesN)}.</li>
      <li>Valor de mercado estimado: ${money(k.mercado)} (el precio base es cerca del ${Math.round((+K.factorMercado||0.65)*100)} % del mercado). Si el revendedor vende todo a ese valor y gasta el 10 % en venderlo, gana cerca del ${k.margenRetiro} % si lo retira, del ${k.margenUrbano} % en la misma ciudad y del ${k.margenNacional} % en otra.</li>
@@ -1157,7 +1157,7 @@ async function adjudicarCombinado(l,uid,t,monto,op={}){const C=l.componentes||[]
   await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({componentes:C.map(c=>c.lote),entrega:retiro?'retiro':'envio',despacho,...(ce?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total,paga:'comprador',ruta:ce.ruta,despacho:ce.despacho}}:{})});
   return {despacho}}
 /* Dos mensajes para la transportadora: la ruta de recolección hacia la bodega y el despacho de un solo paquete al ganador */
-function textosCombinado(l){const a=S.adjud[l.lote]||{},n=S.cfg.nombre||'Martillo',paradas=(l.componentes||[]).map(c=>S.adjud[c.lote]&&S.adjud[c.lote].recogida).filter(Boolean),b=(a.despacho&&(a.despacho.desde||a.despacho.bodega))||{};
+function textosCombinado(l){const a=S.adjud[l.lote]||{},n=S.cfg.nombre||'C.A.G',paradas=(l.componentes||[]).map(c=>S.adjud[c.lote]&&S.adjud[c.lote].recogida).filter(Boolean),b=(a.despacho&&(a.despacho.desde||a.despacho.bodega))||{};
   const ruta=paradas.length?`Ruta de recolección · ${n}\nLote combinado ${l.lote} · ${paradas.length} parada(s)\nLlevar todo a: ${b.nombre||''}${b.direccion?' · '+b.direccion:''}${b.celular?' · '+b.celular:''}\n\n`+paradas.map((o,i)=>{const r=o.recogida||{};return `${i+1}. ${o.lote} · ${o.titulo}\n   Recoger en: ${direccionTexto(r)}\n   Entrega: ${r.contacto||''} · ${r.celular||''} · ${r.horario||''}\n   Paquete: ${TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg${r.indicaciones?'\n   Indicaciones: '+r.indicaciones:''}`}).join('\n')+`\n\nReferencia: ${l.lote}`:'';
   const d=a.despacho||{},cajas=(d.cajas||[]).map(t=>TAM_TXT[t]||t);
   const desp=d.tipo==='retiro'?`El ganador retira el lote ${l.lote} en ${b.nombre||'la bodega'}${b.direccion?' ('+b.direccion+')':''}: no hay despacho.`
@@ -1182,7 +1182,7 @@ $('#cb_lista').addEventListener('click',e=>{const b=e.target.closest('button');i
     ADM(b,()=>S.db.doc('adjudicaciones/_logistica').set({...(S.logistica||{}),bodegas:{...((S.logistica||{}).bodegas||{}),[claveCiudad(S.cb.ciudad)]:{...x,ciudad:S.cb.ciudad}}}).then(()=>toast('Bodega guardada.')))}
   else if(b.dataset.cbbod){const l=todosLotes().find(x=>x.lote===b.dataset.cbbod);if(l)ADM(b,()=>S.db.doc('lotes/'+idSeguro(l.lote)).update({enBodega:!l.enBodega}))}
   else if(b.dataset.cbinv){const l=todosLotes().find(x=>x.lote===b.dataset.cbinv);if(!l)return;const v=S.todosPostores[l.vendedor]||{},bo=bodegaDe(l.ciudad);if(!bo)return toast('Primero registre la bodega de '+(l.ciudad||'la ciudad')+'.');
-    dlgMensaje('Invitar a traer el producto',`Hola ${v.nombre||''}. Su producto «${l.titulo}» sigue publicado en ${S.cfg.nombre||'Martillo'}. Si lo deja en ${bo.nombre} (${bo.direccion}${bo.horario?', '+bo.horario:''}), lo seguimos ofreciendo y, cuando se venda, sale de inmediato: no tiene que esperar la recogida. Lleve su documento; le damos un recibo. Le pagamos igual: su precio base menos la comisión.`,telCO(v.celular))}
+    dlgMensaje('Invitar a traer el producto',`Hola ${v.nombre||''}. Su producto «${l.titulo}» sigue publicado en ${S.cfg.nombre||'C.A.G'}. Si lo deja en ${bo.nombre} (${bo.direccion}${bo.horario?', '+bo.horario:''}), lo seguimos ofreciendo y, cuando se venda, sale de inmediato: no tiene que esperar la recogida. Lleve su documento; le damos un recibo. Le pagamos igual: su precio base menos la comisión.`,telCO(v.celular))}
   else if(b.dataset.cbord){const l=todosLotes().find(x=>x.lote===b.dataset.cbord);if(l)verOrdenesCombinado(l)}
   else if(b.dataset.cbsep){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Separar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Separar'}},4000);return}ADM(b,()=>separarCombinado(b.dataset.cbsep))}});
 
@@ -1281,13 +1281,13 @@ $('#ag_reciclaje').onclick=async()=>{const u=S.agUltimo;if(!u)return;
   if(!S.downloads)return toast('Esta vista no permite descargar archivos.');
   try{await S.downloads.save({filename:'reciclaje-'+new Date().toISOString().slice(0,10)+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('No se descargó el archivo.')}};
 $('#ag_catalogo').onclick=()=>{const L=lotes().filter(abierto);if(!L.length)return toast('No hay lotes abiertos para anunciar.');const c=S.subasta.cierre||S.cfg.cierre;const url=/^https:\/\//.test(String(S.cfg.url||''))?S.cfg.url:'';
-  const t=`${S.cfg.nombre||'Martillo'}: lotes en subasta\n\n`+L.slice(0,30).map(l=>`• ${l.lote} · ${l.titulo}${l.estado?' ('+l.estado+')':''}${l.origen==='particular'?' · particular'+(l.ciudad?' en '+l.ciudad:''):''} · base ${money(l.precio_base)}`).join('\n')+(L.length>30?`\n…y ${L.length-30} lotes más`:'')+`\n\n${c?'Cierra: '+fecha(c)+'\n':''}Oferta en sobre cerrado: nadie ve su valor.${url?'\nInscríbase y oferte aquí: '+url:''}\n\nSi no quiere recibir estos mensajes, responda NO.`;
+  const t=`${S.cfg.nombre||'C.A.G'}: lotes en subasta\n\n`+L.slice(0,30).map(l=>`• ${l.lote} · ${l.titulo}${l.estado?' ('+l.estado+')':''}${l.origen==='particular'?' · particular'+(l.ciudad?' en '+l.ciudad:''):''} · base ${money(l.precio_base)}`).join('\n')+(L.length>30?`\n…y ${L.length-30} lotes más`:'')+`\n\n${c?'Cierra: '+fecha(c)+'\n':''}Oferta en sobre cerrado: nadie ve su valor.${url?'\nInscríbase y oferte aquí: '+url:''}\n\nSi no quiere recibir estos mensajes, responda NO.`;
   dlgMensaje('Mensaje de catálogo',t,'')};
 function msgGanador(c){const a=S.adjud[c];if(!a)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||(a.grupo?{titulo:a.titulo||'grupo de artículos',ciudad:a.ciudad||''}:{titulo:'',sede:''}),o=((S.todasOfertas[a.postor]||{}).lotes||{})[c]||(a.grupo?{codigo:a.codigo||''}:{}),h=+S.cfg.plazoPagoHoras||48,ce=(a.recogida&&a.recogida.cobro)||a.cobro;
-  if(ce&&ce.paga==='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto)}. El envío es gratis. Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${lineaEntrega(p)}`,telCO(p.celular));return}
+  if(ce&&ce.paga==='vendedor'){dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'C.A.G'}.\n\nTotal a pagar: ${money(a.monto)}. El envío es gratis. Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${lineaEntrega(p)}`,telCO(p.celular));return}
   if(ce&&ce.total&&ce.paga!=='vendedor'){const b=a.entrega==='retiro'?bodegaDe(l.ciudad):null,ent=a.entrega==='retiro'?`Retírelo en ${b?`${b.nombre}: ${b.direccion}${b.horario?' ('+b.horario+')':''}`:'nuestra bodega de '+(l.ciudad||'la ciudad')}, con su documento, cuando le avisemos que llegaron todos los artículos.`:lineaEntrega(p);
-    dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTotal a pagar: ${money(a.monto+ce.total)} (oferta ${money(a.monto)} + ${a.entrega==='retiro'?(ce.tarifa?'recolección '+money(ce.tarifa)+' + ':''):'envío '+money(ce.tarifa)+' + '}seguro ${money(ce.seguro)}). Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${ent}`,telCO(p.celular));return}
-  dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'Martillo'}.\n\nTiene ${h} horas para pagar y recoger el objeto${l.sede?' en '+l.sede:''} con su documento de identidad.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje para coordinar el pago.`,telCO(p.celular))}
+    dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'C.A.G'}.\n\nTotal a pagar: ${money(a.monto+ce.total)} (oferta ${money(a.monto)} + ${a.entrega==='retiro'?(ce.tarifa?'recolección '+money(ce.tarifa)+' + ':''):'envío '+money(ce.tarifa)+' + '}seguro ${money(ce.seguro)}). Tiene ${h} horas para pagar.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\n${ent}`,telCO(p.celular));return}
+  dlgMensaje('Mensaje al ganador',`Hola ${p.nombre||''}. Su oferta de ${money(a.monto)} por el lote ${c} (${l.titulo}) ganó en ${S.cfg.nombre||'C.A.G'}.\n\nTiene ${h} horas para pagar y recoger el objeto${l.sede?' en '+l.sede:''} con su documento de identidad.${o.codigo?'\nCódigo de su oferta: '+o.codigo:''}\n\nResponda este mensaje para coordinar el pago.`,telCO(p.celular))}
 
 /* Reclamos de dueños: el cliente solo llena su información; la comparación y los datos de los lotes los ve el operador */
 function pintarMiReclamo(){const r=S.miReclamo,e=$('#rc_mio');e.textContent=r?(r.estado==='cerrado'?'Su reclamo fue cerrado. Si cree que es un error, escriba al operador.':'Su reclamo está en revisión. Le escribimos por WhatsApp.'):'';$('#rc_abrir').textContent=r&&r.estado!=='cerrado'?'Actualizar mi reclamo':'Reclamar un objeto'}
@@ -1311,7 +1311,7 @@ function reclamar(){const d=$('#dlg'),prev=S.miReclamo||ls.get('martillo_reclamo
     if(x.nombre.length<5)return falla('Escriba su nombre completo.');if(x.celular.replace(/\D/g,'').length<10)return falla('El celular debe tener al menos 10 dígitos.');if(x.descripcion.length<20)return falla('Describa el objeto con más detalle.');if(!$('#r_datos').checked)return falla('Debe autorizar el uso de sus datos.');
     x.fecha=new Date().toISOString();x.estado='abierto';const b=$('#r_ok');b.disabled=true;b.textContent='Enviando…';
     try{if(S.modo==='db'){await S.db.doc('reclamos/'+S.uid).set(x);d.close();toast('Reclamo enviado. El operador le escribe por WhatsApp.')}
-      else{ls.set('martillo_reclamo',x);dlgMensaje('Envíe su reclamo',`Reclamo de objeto para ${S.cfg.nombre||'Martillo'}\nNombre: ${x.nombre}\nCelular: ${x.celular}\nGuía: ${x.guia||'no tengo'}\nObjeto: ${x.descripcion}\nEnvío: ${[x.fechaEnvio,x.ciudades].filter(Boolean).join(' · ')}`,telCO(S.cfg.whatsapp))}}
+      else{ls.set('martillo_reclamo',x);dlgMensaje('Envíe su reclamo',`Reclamo de objeto para ${S.cfg.nombre||'C.A.G'}\nNombre: ${x.nombre}\nCelular: ${x.celular}\nGuía: ${x.guia||'no tengo'}\nObjeto: ${x.descripcion}\nEnvío: ${[x.fechaEnvio,x.ciudades].filter(Boolean).join(' · ')}`,telCO(S.cfg.whatsapp))}}
     catch(e){b.disabled=false;b.textContent='Enviar reclamo';falla('No se pudo enviar. Revise su conexión e intente de nuevo.')}};
   if(!d.open)d.showModal();$('#r_nombre').focus()}
 $('#rc_abrir').onclick=reclamar;
@@ -1331,7 +1331,7 @@ function renderReclamos(){const el=$('#rc_lista');const ids=Object.keys(S.reclam
     ${co.length?`<div class="gr ${alta?'seal':'warn'}"><b>Coincidencias del agente ${a.ia?'(IA)':'(reglas)'}</b><ul>${co.map(c=>{const l=todosLotes().find(x=>x.lote===c.lote);return `<li><b class="mono">${esc(c.puntaje)}</b> · <a href="#lote-${esc(idSeguro(c.lote))}">${esc(c.lote)}</a> ${esc(l?l.titulo:'')} — <span style="color:var(--muted)">${esc(c.razon)}</span>${c.puntaje>85&&S.lotesDb&&S.lotesDb.some(x=>x.lote===c.lote)?` <button class="btn alt sm" type="button" data-quitar="${esc(c.lote)}">Quitar lote</button>`:''}</li>`}).join('')}</ul>${alta?'<p style="margin:6px 0 0;font-size:13px">Coincidencia alta: verifique el objeto en físico y pida prueba al cliente (guía, factura o foto) antes de entregar. Puede quitar el lote de la web mientras verifica.</p>':''}</div>`:''}
     ${cerr?'':`<div class="fila"><button class="btn sm" type="button" data-rccomp="${esc(i)}">${co.length?'Comparar de nuevo':'Comparar con lotes'}</button><button class="btn alt sm" type="button" data-rcmsg="${esc(i)}">Respuesta por WhatsApp</button><button class="btn alt sm" type="button" data-rccerrar="${esc(i)}">Cerrar reclamo</button></div>`}</div></section>`}).join(''):'<p>Todavía no hay reclamos.</p>';
   pintarRevision()}
-function msgReclamo(uid){const r=S.reclamos[uid];if(!r)return;const a=S.agRec[uid],top=a&&a.coincidencias&&a.coincidencias[0],n=S.cfg.nombre||'Martillo';
+function msgReclamo(uid){const r=S.reclamos[uid];if(!r)return;const a=S.agRec[uid],top=a&&a.coincidencias&&a.coincidencias[0],n=S.cfg.nombre||'C.A.G';
   const t=top&&top.puntaje>=60?`Hola ${r.nombre}. Revisamos su reclamo en ${n} y encontramos un objeto que podría ser suyo.\n\nPara verificarlo, envíenos por aquí una prueba de que es suyo: el número de guía, la factura o una foto del objeto antes del envío. Cuando lo confirmemos le decimos cómo recogerlo con su documento.`:`Hola ${r.nombre}. Recibimos su reclamo en ${n}. Por ahora no encontramos un objeto que coincida con su descripción. Seguimos revisando los lotes nuevos y le escribimos si aparece.`;
   dlgMensaje('Respuesta al cliente',t,telCO(r.celular))}
 
@@ -1441,7 +1441,7 @@ function canalesPara(l){const g=segmentoDe(l),usado=!/^nuevo/.test(norm(l.estado
   for(const [n,u] of g.extra)add('ext_'+C.length,n,'referencia',u.replace('{q}',enc(base)),'Referencia de precios y de compradores especializados.');
   return {segmento:g,usado,canales:C}}
 function enlaceCanal(l,canal){const u=enlaceLote(l);return u?u+'~'+canal:''}
-function mensajeCanal(l,c){const ce=costoEnvio(l,l.precio_base,''),cie=cierreDe(l),r=cie&&restante(cie),u=enlaceCanal(l,c.id),n=S.cfg.nombre||'Martillo',g=segmentoDe(l);
+function mensajeCanal(l,c){const ce=costoEnvio(l,l.precio_base,''),cie=cierreDe(l),r=cie&&restante(cie),u=enlaceCanal(l,c.id),n=S.cfg.nombre||'C.A.G',g=segmentoDe(l);
   const envio=!ce?'':ce.paga==='vendedor'?'Envío gratis.':`Envío a todo el país desde ${money(ce.min)}.`,cierre=r?`Cierra en ${r}.`:'';
   if(c.tipo==='aliado')return `Hola. Somos ${n}, una página de subastas en sobre cerrado. Tenemos «${l.titulo}» (${(l.estado||'').toLowerCase()}) con precio base de ${money(l.precio_base)}. Puede servirle a sus clientes: ${g.comprador.toLowerCase()} ¿Le podemos enviar los lotes de ${g.nombre.toLowerCase()} que entren? ${u}`;
   if(c.tipo==='red')return `${l.titulo} · ${l.estado||''} · base ${money(l.precio_base)}. ${envio} ${cierre} Oferte en sobre cerrado: ${u} ${(g.tags||[]).map(t=>'#'+t).join(' ')}`.replace(/\s+/g,' ').trim();
@@ -1457,7 +1457,7 @@ function llegarAlComprador(lote){const l=todosLotes().find(x=>x.lote===lote);if(
   if(!enlaceLote(l))toast('Escriba el enlace público de la página en «Diseño de la página» para que los mensajes lleven el enlace al lote.');
   d.innerHTML=`<div class="cuerpo"><h2>Llegar al comprador</h2><p class="sub">${esc(lote)} · ${esc(l.titulo)} · ${esc(P.usado?'usado':'nuevo')} · ${esc(P.segmento.nombre)}</p>
   <div class="gr ok"><b>Quién lo compra</b><p class="nota" style="margin:4px 0 0">${esc(P.segmento.comprador)}</p></div>
-  ${I.length?`<div class="gr ok"><b>Compradores inscritos que buscan esto (${I.length})</b><ul>${I.map(({uid,p})=>`<li>${esc(p.nombre)} · ${esc((p.entrega&&p.entrega.ciudad)||p.ciudad||'')} <a class="btn alt sm" href="https://wa.me/${esc(telCO(p.celular))}?text=${encodeURIComponent(`Hola ${p.nombre.split(' ')[0]}. Entró a ${S.cfg.nombre||'Martillo'} algo que le puede interesar: ${l.titulo}, base ${money(l.precio_base)}. ${enlaceCanal(l,'aviso')}\nSi no quiere recibir más avisos, responda NO.`)}" target="_blank" rel="noopener">Avisar por WhatsApp</a></li>`).join('')}</ul></div>`:'<p class="nota">Todavía no hay compradores inscritos que pidan avisos de esto.</p>'}
+  ${I.length?`<div class="gr ok"><b>Compradores inscritos que buscan esto (${I.length})</b><ul>${I.map(({uid,p})=>`<li>${esc(p.nombre)} · ${esc((p.entrega&&p.entrega.ciudad)||p.ciudad||'')} <a class="btn alt sm" href="https://wa.me/${esc(telCO(p.celular))}?text=${encodeURIComponent(`Hola ${p.nombre.split(' ')[0]}. Entró a ${S.cfg.nombre||'C.A.G'} algo que le puede interesar: ${l.titulo}, base ${money(l.precio_base)}. ${enlaceCanal(l,'aviso')}\nSi no quiere recibir más avisos, responda NO.`)}" target="_blank" rel="noopener">Avisar por WhatsApp</a></li>`).join('')}</ul></div>`:'<p class="nota">Todavía no hay compradores inscritos que pidan avisos de esto.</p>'}
   <b>Dónde buscar compradores${P.usado?' (producto usado: primero comunidades y compraventa)':' (producto nuevo: primero redes y tiendas)'}</b>
   ${P.canales.map(c=>`<div class="ia"><div class="fila"><b style="margin-right:auto">${esc(c.nombre)}</b>${hechos[c.id]?`<span class="pill ok">Publicado ${esc(fecha(hechos[c.id]))}</span>`:''}</div><p class="nota">${esc(c.para)}</p>
     <div class="fila"><a class="btn alt sm" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir</a>${c.tipo!=='referencia'?`<button class="btn alt sm" type="button" data-copiar="${esc(c.id)}">Copiar mensaje</button><button class="btn sm" type="button" data-hecho="${esc(c.id)}">Marcar publicado</button>`:''}</div></div>`).join('')}
@@ -1504,7 +1504,7 @@ async function blobDe(u){u=String(u||'');const m=u.match(/^data:(image\/jpeg);ba
 
 const PROMPT_VENTA=`Eres un asistente que arma anuncios para una subasta en Colombia. Las imágenes son cuadros de un video que grabó el vendedor de su propio producto. Describe SOLO lo que se ve; si algo no se ve (por ejemplo la marca), déjalo vacío. No inventes características, medidas ni accesorios. Escribe en español de Colombia, claro y sencillo, sin emojis. Responde SOLO JSON con este formato: {"titulo":"máximo 70 caracteres","descripcion":"2 a 4 frases: qué es, qué se ve que incluye y en qué estado está","categoria":"una de: ${CATEGORIAS.join(' | ')}","estado":"Nuevo o Usado","defectos":"defectos visibles, o 'ninguno visible'","marca":"","color":"","precio_sugerido":0,"razon_precio":"máximo 15 palabras"}. precio_sugerido es un precio base prudente para subasta en pesos colombianos (entero, más bajo que el de un usado en tienda); pon 0 si no lo puedes estimar. Si el producto parece prohibido (armas, drogas, medicamentos, licor, animales, documentos), pon categoria "Otros" y en defectos escribe "posible artículo prohibido".`;
 
-function planBVenta(soloLectura){const n=S.cfg.nombre||'Martillo';
+function planBVenta(soloLectura){const n=S.cfg.nombre||'C.A.G';
   const t=`Hola. Quiero vender un producto en ${n}.\nNombre:\nDocumento:\nCelular:\nCiudad donde está el producto:\nQué es (marca y color):\nEstado (nuevo o usado) y defectos:\nPrecio base que pido:\n\nDeclaro que soy mayor de edad y dueño del producto, que no es robado, falsificado ni prohibido, y que describí sus defectos. Adjunto el video en este chat.`;
   dlgMensaje('Vender por WhatsApp',t,telCO(S.cfg.whatsapp));const pre=$('#dlg pre');
   if(pre)pre.insertAdjacentHTML('beforebegin',`<p style="margin:0">${soloLectura?'Su acceso a esta página es de solo lectura, así que no puede subir el producto aquí.':'Esta vista no está conectada para recibir productos.'} Complete este mensaje, adjunte el video del producto y envíelo por WhatsApp al operador. Él lo publica después de revisarlo.</p>`)}
@@ -1665,7 +1665,7 @@ function formVenta(){const d=$('#dlg'),p=S.postor||{},DOM=()=>p.domicilio||p.ent
     finally{if(b.isConnected){b.disabled=false;b.textContent='Enviar a revisión'}}};
   if(!d.open)d.showModal()}
 
-const textoVideoWA=p=>`Hola. Le envío el video de mi producto para ${S.cfg.nombre||'Martillo'}.\nProducto: ${p.titulo}\nCódigo: ${p.pid}\n(Adjunto el video en este chat.)`;
+const textoVideoWA=p=>`Hola. Le envío el video de mi producto para ${S.cfg.nombre||'C.A.G'}.\nProducto: ${p.titulo}\nCódigo: ${p.pid}\n(Adjunto el video en este chat.)`;
 function gracias(p){const d=$('#dlg'),t=textoVideoWA(p),wa='https://wa.me/'+telCO(S.cfg.whatsapp)+'?text='+encodeURIComponent(t);
   d.innerHTML=`<div class="cuerpo"><h2>Enviado a revisión</h2><div class="recibo"><span class="eyebrow">Código de su producto</span><span class="codigo">${esc(p.pid)}</span><span>${esc(p.titulo)} · base <b>${money(p.precio_base)}</b></span></div>
   <p style="margin:0">El operador lo revisa antes de publicarlo. Verá el estado en «Mis productos» y le escribimos por WhatsApp.</p>
@@ -1699,7 +1699,7 @@ $('#v_abrir').onclick=vender;$('#v_abrir_hero').onclick=vender;
 
 /* ---------- herramienta de ventas: compartir y mejorar el anuncio ---------- */
 function enlaceLote(l){const u=String(S.cfg.url||'');return /^https:\/\//.test(u)?u.replace(/#.*$/,'')+'#lote-'+idSeguro(l.lote):''}
-function compartir(l){const n=S.cfg.nombre||'Martillo',c=cierreDe(l),r=c&&restante(c),u=enlaceLote(l);
+function compartir(l){const n=S.cfg.nombre||'C.A.G',c=cierreDe(l),r=c&&restante(c),u=enlaceLote(l);
   const t=`${l.titulo}\nPrecio base: ${money(l.precio_base)} COP\n${c?(r?`Cierra: ${fecha(c)} (faltan ${r})`:'La subasta ya cerró')+'\n':''}${l.origen==='particular'?'Vendedor particular'+(l.ciudad?' en '+l.ciudad:''):'Objeto de rezago de mensajería'} · oferta en sobre cerrado en ${n}.\n${u?'Véalo y oferte aquí: '+u:'Busque el lote '+l.lote+' en la página de '+n+'.'}`;
   dlgMensaje('Compartir '+l.lote,t,'');if(!u&&S.admin){const pre=$('#dlg pre');if(pre)pre.insertAdjacentHTML('afterend','<p class="nota">Para que el mensaje lleve el enlace directo al lote, escriba el enlace público de la página en «Diseño de la página».</p>')}}
 async function mejorarAnuncio(x,onAceptar){const d=$('#dlg2'),cerrar=()=>d.close(),aviso=m=>{d.innerHTML=`<div class="cuerpo"><h2>Mejorar anuncio</h2><p style="margin:0">${esc(m)}</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=cerrar};
@@ -1763,10 +1763,10 @@ async function crearRecogida(l,compradorUid,t,op={}){const pub=l.vendedor&&l.pid
   if(ce&&op.combinado)ce.paga='comprador';
   const orden={estado:r?'por_enviar':'falta_direccion',lote:l.lote,titulo:l.titulo,recogida:r,vendedor:{nombre:v.nombre||'',celular:v.celular||''},destino:{ciudad:(c.entrega&&c.entrega.ciudad)||c.ciudad||'',...(c.entrega&&c.entrega.direccion?{direccion:direccionTexto(c.entrega),nombre:c.nombre||'',celular:c.celular||''}:{})},transportadora:tr?tr.nombre:'',creada:t,valor_declarado:monto,...(op.combinado?{combinado:op.combinado}:{}),...(ce&&ce.zona?{cobro:{zona:ce.zona,tarifa:ce.tarifa,seguro:ce.seguro,total:ce.total,paga:ce.paga}}:{})};
   if(op.destino)orden.destino=op.destino;if(op.cobro)orden.cobro=op.cobro;
-  if(r&&tr&&/^https:\/\//.test(String(tr.api||''))){try{const res=await fetch(tr.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'orden_recogida',remitente:S.cfg.nombre||'Martillo',lote:l.lote,producto:l.titulo,recogida:r,destino:orden.destino,operador:{whatsapp:S.cfg.whatsapp||''}})});
+  if(r&&tr&&/^https:\/\//.test(String(tr.api||''))){try{const res=await fetch(tr.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'orden_recogida',remitente:S.cfg.nombre||'C.A.G',lote:l.lote,producto:l.titulo,recogida:r,destino:orden.destino,operador:{whatsapp:S.cfg.whatsapp||''}})});
       if(res.ok){orden.estado='enviada';orden.enviada={via:'api',fecha:new Date().toISOString()}}else orden.errorApi='HTTP '+res.status}catch(e){orden.errorApi='sin conexión con la API'}}
   await S.db.doc('adjudicaciones/'+idSeguro(l.lote)).update({recogida:orden});return orden}
-function textoOrden(o){const r=o.recogida||{},n=S.cfg.nombre||'Martillo';
+function textoOrden(o){const r=o.recogida||{},n=S.cfg.nombre||'C.A.G';
   return `Solicitud de recogida · ${n}\nLote: ${o.lote} · ${o.titulo}\nPaquete: ${TAM_TXT[tamanoClave(r.tamano)]||r.tamano||'—'} · ${String(r.peso_kg||'—').replace('.',',')} kg${r.medidas_cm?' · '+r.medidas_cm.join(' × ')+' cm':''}\nRecoger en: ${direccionTexto(r)}\nEntrega: ${r.contacto||''} · ${r.celular||''}\nHorario: ${r.horario||''}${r.indicaciones?'\nIndicaciones: '+r.indicaciones:''}\n${o.destino&&o.destino.direccion?`Entregar a: ${o.destino.nombre} · ${o.destino.celular}\nDirección de entrega: ${o.destino.direccion}`:`Destino: ${o.destino&&o.destino.ciudad?'comprador en '+o.destino.ciudad+'; ':''}coordinar con ${n}${S.cfg.whatsapp?' al '+S.cfg.whatsapp:''}.`}${o.valor_declarado?'\nValor declarado: '+money(o.valor_declarado):''}${o.cobro?(o.cobro.paga==='vendedor'?'\nEnvío: gratis para el comprador; lo asume el vendedor ('+money(o.cobro.total)+'). Sin contra entrega.':'\nEnvío cobrado al comprador: '+money(o.cobro.tarifa)+' + seguro '+money(o.cobro.seguro)+' (sin contra entrega: ya está pago).'):''}\nReferencia: ${o.lote}${o.combinado?`\nParte del lote combinado ${o.combinado}: va al mismo comprador que los demás artículos.`:''}`}
 function verOrden(lote){const a=S.adjud[lote],o=a&&a.recogida;if(!o)return;const tr=transportadora(),d=$('#dlg');
   if(o.estado==='falta_direccion'){d.innerHTML=`<div class="cuerpo"><h2>Falta la dirección de recogida</h2><p style="margin:0">El lote ${esc(lote)} se publicó sin datos de recogida. Pídalos al vendedor y regístrelos en «Recogidas para transportadoras».</p><div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal();return}
@@ -1866,7 +1866,7 @@ function rechazarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{})[pid
 function msgVendedor(uid,pid,tipo,lote,motivo,loteObj){
   if(!uid&&lote){const l0=todosLotes().find(x=>x.lote===lote);if(!l0)return;uid=l0.vendedor;pid=l0.pid}
   const p=((S.todasPubs[uid]||{}).productos||{})[pid]||{},v=S.todosPostores[uid]||{},d=((S.todasDec[uid]||{}).productos||{})[pid]||{};
-  tipo=tipo||d.estado||'revision';lote=lote||d.lote||'';const l=loteObj||(lote&&todosLotes().find(x=>x.lote===lote)),n=S.cfg.nombre||'Martillo',tit=p.titulo||(l&&l.titulo)||'su producto',pc=comision(),hola=`Hola${v.nombre?' '+v.nombre:''}.`;let t;
+  tipo=tipo||d.estado||'revision';lote=lote||d.lote||'';const l=loteObj||(lote&&todosLotes().find(x=>x.lote===lote)),n=S.cfg.nombre||'C.A.G',tit=p.titulo||(l&&l.titulo)||'su producto',pc=comision(),hola=`Hola${v.nombre?' '+v.nombre:''}.`;let t;
   if(tipo==='aprobado'){const c=l&&cierreDe(l),u=l?enlaceLote(l):'';t=`${hola} Su producto «${tit}» fue aprobado y ya está en subasta en ${n} como lote ${lote}, con precio base ${money(l?l.precio_base:p.precio_base)}.${c?`\nCierra: ${fecha(c)}.`:''}${u?`\n\nCompártalo para conseguir más ofertas: ${u}`:''}\n\nCuando se venda le escribimos para coordinar la entrega y el pago (valor de venta menos la comisión del ${pc} %).`}
   else if(tipo==='rechazado')t=`${hola} Revisamos su producto «${tit}» en ${n} y por ahora no lo podemos publicar.\nMotivo: ${motivo||d.motivo||'no cumple las condiciones para vendedores'}\n\nSi lo puede corregir (por ejemplo, con un video más claro), súbalo de nuevo desde la página.`;
   else if(tipo==='vendido'){const m=+(S.adjud[lote]||{}).monto||+d.monto||0,ev=((S.adjud[lote]||{}).recogida||{}).cobro||d.envio;t=`${hola} Buenas noticias: su producto «${tit}» (lote ${lote}) se vendió en ${n} por ${money(m)}.\nComisión del ${pc} %: ${money(m-neto(m))}.${ev&&ev.paga==='vendedor'?` Envío gratis para el comprador, a su cargo: ${money(ev.total)}.`:''} Usted recibe ${money(netoVendedor(m,ev))}.\n\nLe escribimos para coordinar la entrega del producto. Le pagamos cuando el comprador haya pagado y recibido el producto.`}
@@ -1906,7 +1906,7 @@ function aplicarDiseno(raw){const d=raw?limpiarDiseno(raw):null,B=S.cfgBase||S.c
   $('#h_t1').textContent=d&&d.titulo||HERO.t1;$('#h_t2').textContent=d&&d.resalte||HERO.t2;$('#h_lead').textContent=d&&d.lead||HERO.lead;
   aplicarMarca();render()}
 function leerForm(){return limpiarDiseno({nombre:$('#d_nombre').value,lema:$('#d_lema').value,url:$('#d_url').value,whatsapp:$('#d_wa').value,acento:DF.color?$('#d_hex').value.trim():'',modo:$('#d_modo').value,logo:DF.logo,eyebrow:$('#d_eyebrow').value,titulo:$('#d_t1').value,resalte:$('#d_t2').value,lead:$('#d_lead').value,comisionPct:$('#d_comision').value===''?'':+$('#d_comision').value})}
-function previa(x){x=x||leerForm();$('#d_prev_nombre').textContent=x.nombre||S.cfg.nombre||'Martillo';$('#d_prev_lema').textContent=x.lema||'';const im=$('#d_prev_logo');if(x.logo){im.src=x.logo;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
+function previa(x){x=x||leerForm();$('#d_prev_nombre').textContent=x.nombre||S.cfg.nombre||'C.A.G';$('#d_prev_lema').textContent=x.lema||'';const im=$('#d_prev_logo');if(x.logo){im.src=x.logo;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
   const av=[];if(x.acento){const m=avisoContraste(x.acento);if(m)av.push(m)}const u=$('#d_url').value.trim();if(u&&!/^https:\/\//.test(u))av.push('El enlace público debe empezar por https://.');
   const a=$('#d_aviso');a.textContent=av.join(' ');a.hidden=!av.length;return av}
 function cargarFormDiseno(){if(!S.admin)return;const d=S.disenoGuardado||{},set=(id,v)=>{$(id).value=v??''};

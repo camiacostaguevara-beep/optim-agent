@@ -7,7 +7,7 @@ The repository holds two unrelated things:
 1. **`optim_agent/`**: a Python package where an LLM coding-agent CLI (claude, codex or opencode) acts as the sampler/pruner of an Optuna-style black-box optimization study. Everything else at the top level serves it: tests, examples, scripts, docs, benchmarks, paper, plugins.
 2. **`apps/`**: two self-contained single-file HTML apps that run as claude.ai artifacts. Neither uses the Python package.
    - `apps/custodia/`: Custodia, a courier custody-warehouse app.
-   - `apps/subastas/`: Martillo, an auction site.
+   - `apps/subastas/`: Martillo, an auction site, branded **C.A.G** («Vende lo que ya no usas») since December 2026. `apps/subastas/app/` packages it as an Android/iOS app with Capacitor 8 (`.github/workflows/app-android.yml` builds a debug APK); its `www/`, `android/`, `ios/` and `node_modules/` are generated and gitignored.
 
 ## Python package
 
@@ -114,6 +114,7 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 - **Martillo standalone:** Martillo can also run as a static site, configured by `config.json`; the README documents its `apiUrl` payloads.
 
 **What stays out of the repository**
+- Generated app builds: `apps/subastas/app/www`, `android`, `ios`, `node_modules`.
 - Model binaries in `apps/custodia/ia/`: they are downloaded by `ia/descargar.sh` and checked against SHA256SUMS.
 - Real photos in `apps/subastas/fotos/` (gitignored).
 - User media.

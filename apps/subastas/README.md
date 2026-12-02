@@ -1,4 +1,9 @@
-# Martillo: sitio de subastas
+# C.A.G: sitio de subastas (antes Martillo)
+
+**Marca:** C.A.G · «Vende lo que ya no usas» (diciembre de 2026). El nombre se cambió por el posible choque con «El Martillo» del Banco Popular. En la página publicada, el nombre y el lema vienen del editor de diseño (`config/diseno`); en el sitio propio y en la app, de `config.json`. Los nombres internos (carpeta `apps/subastas`, claves `martillo_*` del navegador) no cambian.
+
+**App para tiendas:** `app/` empaqueta esta página para Android y iPhone con Capacitor; GitHub Actions construye el APK de prueba. Ver [app/README.md](app/README.md).
+
 
 Página aparte, con marca propia, donde se rematan los objetos que Custodia saca de los envíos en rezago. La transportadora no subasta directamente: entrega los lotes y Martillo publica, recibe inscripciones y ofertas, y adjudica.
 
