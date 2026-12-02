@@ -1,50 +1,6 @@
 {
-  "empresa": "Lotes de ejemplo",
-  "ejemplo": true,
-  "generado": "2026-11-29T15:00:00-05:00",
+  "empresa": "C.A.G",
+  "ejemplo": false,
   "moneda": "COP",
-  "lotes": [
-    {
-      "lote": "LOTE-CST-1042",
-      "titulo": "Equipo facial galvánico ageLOC Galvanic Spa",
-      "descripcion": "Equipo de cuidado facial de mano, blanco con cabezal metálico. Enciende. Sin caja original, sin cargador ni geles.",
-      "estado": "Usado",
-      "marca": "Nu Skin",
-      "color": "Blanco",
-      "sede": "Bodega Bogotá",
-      "precio_base": 180000,
-      "precio_base_texto": "$180.000",
-      "moneda": "COP",
-      "fotos": [],
-      "enlace": ""
-    },
-    {
-      "lote": "LOTE-CST-0877",
-      "titulo": "Licuadora de 10 velocidades",
-      "descripcion": "Licuadora negra con vaso de vidrio de 1,25 L. Probada en bodega: los 10 niveles funcionan. Rayones leves en la base.",
-      "estado": "Usado",
-      "marca": "Oster",
-      "color": "Negro",
-      "sede": "Bodega Medellín",
-      "precio_base": 90000,
-      "precio_base_texto": "$90.000",
-      "moneda": "COP",
-      "fotos": [],
-      "enlace": ""
-    },
-    {
-      "lote": "LOTE-CST-0913",
-      "titulo": "Chaqueta de jean talla M",
-      "descripcion": "Chaqueta de jean azul clásica, talla M. Sin manchas ni rotos visibles. Llegó sin etiqueta de tienda.",
-      "estado": "Bueno",
-      "marca": "",
-      "color": "Azul",
-      "sede": "Bodega Cali",
-      "precio_base": 45000,
-      "precio_base_texto": "$45.000",
-      "moneda": "COP",
-      "fotos": [],
-      "enlace": ""
-    }
-  ]
+  "lotes": []
 }
