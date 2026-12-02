@@ -104,7 +104,7 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 **Rules the apps must keep**
 - **Legal hold:** auctioning requires 3 calendar months from `ingreso`, no open claim, and either a rezago lot whose whole procedure is recorded (`faltaRezago`: committee, acta, web publication, Procuraduría notice, recovery period of 3 months from publication, ICBF's 15 business days without Colombian holidays, then non-profits) or an external acta (`rezagoExterno`) with a support file and a date after the 3 months.
 - **Billing:** Custodia charges the courier 10 % of the net sale (hammer price minus the auction site's commission), capped like recovered shipments, so auctioning never pays more than returning the shipment.
-- **Photos:** every shipment and every auction lot must have a photo.
+- **Photos:** every shipment and every auction lot must have a photo. In Martillo, every photo a seller uploads gets the C.A.G background (product cut out on-device with u2netp, or the whole photo framed when the cut-out is unreliable); the AI form-filler still sees the originals and the ownership proof is never processed.
 - **Private sellers in Martillo:** no invoice is required. Ownership is proven with an invoice photo or a photo of the item next to a handwritten one-time code; that proof is visible only to the operator and is never copied into the published lot.
 - **Pickup and shipping in Martillo:** private sellers must give an exact pickup address. On award, a pickup order goes into the admin-only `adjudicaciones/<lote>` and to the default carrier, by API or with one tap by WhatsApp or email. The address never reaches a public lot. Below `envioGratisDesde` ($300.000) the buyer pays shipping and insurance from `envioTarifas`; from that value shipping is free for the buyer and deducted from the seller's payout. Either way it is shown before sealing the bid, and there is no cash on delivery. Packages are limited by `limites` (30 kg, 120 cm per side, 200 cm combined; volumetric weight = L×W×H/5000). Lots from `altoValorDesde` ($1.000.000) are "Alto valor": only bidders with `aprobados/<id>.altoValor` may bid.
 - **Martillo participants:** buyers register with full name, cédula, Colombian mobile and a mandatory delivery address. Sellers must give a home address (`domicilio`), shown only to the operator and offered as the default pickup address. Both authorize a background check, which the operator records in the admin-only `adjudicaciones/_antecedentes` before «Aprobar» appears. Outreach («Llegar al comprador») only publishes in places and messages people who opted in; it never collects people's data from other platforms, and sellers never see channels.
@@ -115,7 +115,7 @@ There is no build or test tooling: each app is one `index.html` with inline JS. 
 
 **What stays out of the repository**
 - Generated app builds: `apps/subastas/app/www`, `android`, `ios`, `node_modules`.
-- Model binaries in `apps/custodia/ia/`: they are downloaded by `ia/descargar.sh` and checked against SHA256SUMS.
+- Model binaries in `apps/custodia/ia/` and `apps/subastas/ia/`: they are downloaded by each folder's `descargar.sh` and checked against SHA256SUMS. Martillo publishes `ia/` with the page (pass it in `files` when republishing) for the C.A.G photo background.
 - Real photos in `apps/subastas/fotos/` (gitignored).
 - User media.
 

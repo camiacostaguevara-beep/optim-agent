@@ -28,6 +28,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm install --no-audit --no-fund
+      - run: bash ../ia/descargar.sh
       - run: node preparar-web.mjs
       - run: npx cap add android
       - run: node iconos-android.mjs

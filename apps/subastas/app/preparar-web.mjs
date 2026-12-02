@@ -13,6 +13,8 @@ const pie=`<script>if('serviceWorker' in navigator&&!window.Capacitor&&location.
 writeFileSync(join(www,'index.html'),cabeza+frag+pie);
 for(const f of ['config.json','catalogo.json','manifest.webmanifest','sw.js'])if(existsSync(join(src,f)))cpSync(join(src,f),join(www,f));
 cpSync(join(src,'iconos'),join(www,'iconos'),{recursive:true});
+// IA del fondo C.A.G (motor y modelo): solo si se descargaron con ia/descargar.sh
+if(existsSync(join(src,'ia','u2netp.json')))cpSync(join(src,'ia'),join(www,'ia'),{recursive:true,filter:p=>!/(descargar\.sh|SHA256SUMS|\.gitignore|\.onnx)$/.test(p)});
 // Fotos reales: solo si existen en este equipo (la carpeta fotos/ no se sube al repositorio)
 if(existsSync(join(src,'fotos')))cpSync(join(src,'fotos'),join(www,'fotos'),{recursive:true});
 console.log('www listo:',www);

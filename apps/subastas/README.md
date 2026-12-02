@@ -2,6 +2,12 @@
 
 **Marca:** C.A.G · «Vende lo que ya no usas» (diciembre de 2026). El nombre se cambió por el posible choque con «El Martillo» del Banco Popular. En la página publicada, el nombre y el lema vienen del editor de diseño (`config/diseno`); en el sitio propio y en la app, de `config.json`. Los nombres internos (carpeta `apps/subastas`, claves `martillo_*` del navegador) no cambian.
 
+**Fondo C.A.G en las fotos de los vendedores:** cuando un vendedor sube fotos o un video, cada foto pasa por la IA de recorte en su propio equipo (U²-Net pequeño con onnxruntime-web, la misma de Custodia). El producto queda recortado, con sombra, sobre un fondo crema con «CAG» repetido suave, el logo grande detrás y el sello CAG en la esquina; la foto queda cuadrada, de 1200 px.
+- Si el recorte sale irregular o la IA no carga, la foto completa va enmarcada sobre el mismo fondo.
+- El vendedor puede tocar cada miniatura para cambiar entre el producto recortado y la foto completa.
+- La IA que llena el anuncio sigue viendo las fotos originales; las que se suben y se publican son las del fondo C.A.G. La prueba de propiedad no se toca.
+- Los archivos de la IA (`ia/ort.min.js`, `ia/ort-wasm*.wasm`, `ia/u2netp.json`, unos 27 MB) no se guardan en git: se bajan con `ia/descargar.sh` y se publican con la página.
+
 **App para tiendas:** `app/` empaqueta esta página para Android y iPhone con Capacitor; GitHub Actions construye el APK de prueba. Ver [app/README.md](app/README.md).
 
 
