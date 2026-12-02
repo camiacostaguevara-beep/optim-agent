@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**Language:** always answer the user in Spanish, including status updates and summaries; code, commits and docs keep their current language.
+
 The repository holds two unrelated things:
 
 1. **`optim_agent/`**: a Python package where an LLM coding-agent CLI (claude, codex or opencode) acts as the sampler/pruner of an Optuna-style black-box optimization study. Everything else at the top level serves it: tests, examples, scripts, docs, benchmarks, paper, plugins.
