@@ -52,6 +52,8 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
 - **Entrega.** La orden de recogida lleva nombre, celular y dirección de entrega del ganador, y el mensaje al ganador confirma esa dirección.
 - **Llegar al comprador** (panel, en cada lote).
   - La página reconoce el segmento primero por el título, luego por la categoría y al final por la descripción: una boquilla de trombón es «Música», una consola retro es «Videojuegos» aunque su descripción diga «batería».
+  - **Drones y fotografía:** drones (DJI, Mavic, FPV), GoPro, estabilizadores, cámaras réflex o sin espejo, lentes y trípodes. Compradores: videógrafos de bodas y eventos, fotógrafos de inmobiliarias y hoteles, productoras, creadores de contenido y empresas que inspeccionan cultivos u obras. Aliados: escuelas de pilotos de drones, tiendas de fotografía y productoras.
+  - Los mensajes para grupos, Marketplace y redes terminan con lo que da confianza, igual que la página: compradores y vendedores verificados con cédula, el vendedor cobra cuando el comprador ya recibió, envío asegurado y sin contra entrega, y en alto valor, que el producto se revisó antes de publicarse.
   - Según si el producto es nuevo o usado, ordena dónde están sus compradores: aliados (Google Maps), grupos de Facebook, Marketplace, Instagram, TikTok y referencias de precio (MercadoLibre, Reverb).
   - Arma el mensaje de cada canal con el enlace al lote y el nombre del canal (`#lote-<id>~<canal>`), y avisa a los compradores inscritos que pidieron ese tema.
   - La página recuerda el canal por el que llegó cada visitante (`origen` en la inscripción, `src` en la oferta), y el bloque «Llegar al comprador» del panel muestra lotes publicados, inscripciones y ofertas por canal.
