@@ -90,12 +90,13 @@ const listo = (async () => {
   // Sesión: anónima al entrar, para que cada persona tenga su id (inscripción, ofertas) sin pedir nada
   let usuario = await new Promise(ok => {const q = onAuthStateChanged(auth, u => {q(); ok(u);});});
   if (!usuario) usuario = (await signInAnonymously(auth)).user;
-  const claims = (await usuario.getIdTokenResult()).claims;
-  estado = {fb, auth, fns, usuario, admin: claims.admin === true};
+  const claims = (await usuario.getIdTokenResult(true)).claims; // fresco: trae los permisos que el operador acaba de dar
+  estado = {fb, auth, fns, usuario, admin: claims.admin === true, autorizado: claims.autorizado === true};
   const ia = httpsCallable(fns, 'ia', {timeout: 120000});
   return {
     db: hacerDb(fs),
-    user: {id: async () => usuario.uid, canEdit: async () => estado.admin, isOwner: async () => estado.admin, can: async () => true},
+    user: {id: async () => usuario.uid, canEdit: async () => estado.admin, isOwner: async () => estado.admin,
+      can: async p => (p === 'duenos.read' ? estado.admin || estado.autorizado : true)},
     assets: {upload: async b => {const id = idAleatorio();
       try {await uploadBytes(sRef(storage, 'blobs/' + id), b, {contentType: b.type || 'application/octet-stream', customMetadata: {uid: usuario.uid}});}
       catch (e) {throw error(e);} return {id, url: '/_blob/' + id};}},
@@ -123,6 +124,8 @@ async function entrar() {
 }
 async function salir() {await signOut(estado.auth); location.reload();}
 async function entrarConToken(t) {await signInWithCustomToken(estado.auth, t); location.reload();}
+// El operador deja que una persona inscrita vea los datos de los dueños (o se lo quita)
+async function autorizar(uid, si) {await listo; return (await httpsCallable(estado.fns, 'autorizar')({uid, autorizado: !!si})).data;}
 
 function pintarCuenta() {
   if (window.Capacitor || !estado) return; // en la app se sigue con la sesión anónima (Google pide un complemento nativo)
@@ -134,4 +137,4 @@ function pintarCuenta() {
   document.body.appendChild(b);
 }
 
-window.puente = {listo, entrar, salir, entrarConToken};
+window.puente = {listo, entrar, salir, entrarConToken, autorizar};

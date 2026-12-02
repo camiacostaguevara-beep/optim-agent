@@ -13,6 +13,12 @@
 - El código sigue ahí: `"rezago": true` en `config.json` vuelve a mostrar todo, sin cambiar nada más. El texto de portada de la página publicada viene de `config/diseno.lead`.
 - En Custodia se quitó el enlace guardado a C.A.G (`config/subasta.url`, que era `https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z#lote-{lote}`) y las menciones a Martillo; su exportación de lotes queda genérica para cualquier sitio de subastas.
 
+**Datos del dueño de cada lote (diciembre de 2026):** ningún producto sale sin los datos completos de su dueño, y esos datos solo los ven el operador y las personas que él autoriza.
+- «Aprobar y publicar» no publica si al dueño le falta el nombre completo, el número de documento, el celular, la dirección de domicilio o la dirección de recogida. La tarjeta de revisión lo avisa («Dueño: faltan datos») y dice qué falta.
+- Al publicar, la ficha del dueño (nombre, documento, celular, correo, domicilio y dirección de recogida) se guarda en `adjudicaciones/_duenos`, que solo lee el operador. Los lotes publicados antes toman los datos de la inscripción del vendedor la primera vez que el operador abre el panel.
+- El operador ve «Dueño: <nombre>» en cada tarjeta y el bloque «Dueño» con todos los datos en el detalle del lote. En un lote combinado ve el dueño de cada artículo. El lote público nunca los lleva.
+- **Autorizados:** con el servidor propio (`puente/`), la tabla de inscripciones tiene «Autorizar datos de dueños». La persona autorizada ve el bloque «Dueño» en el detalle de cada lote y no ve nada más del panel. «Quitar acceso a datos de dueños» se lo quita. En claude.ai las reglas no permiten ese permiso intermedio: solo ven los datos el operador y quien tenga permiso de edición de la página.
+
 **Drones y productos sin factura:** en «¿Cómo lo obtuvo?» hay la opción «Lo compré en un saldo, liquidación o remate». En drones (título con dron, DJI o Mavic) el número de serie es obligatorio, como en celulares y computadores. Las condiciones dicen que un dron se entrega desvinculado de cualquier cuenta del fabricante (si no se puede, la venta se cancela sin costo para el comprador) y que, si debe registrarse ante la Aerocivil (RAC 100), lo registra el comprador a su nombre.
 
 **Servidor propio (puente a Firebase):** `puente/` hace que esta misma página corra fuera de claude.ai, en un dominio propio y en la app, con Firebase: base de datos, cuentas, fotos y la IA en una función del servidor, con las mismas 20 reglas de acceso. Ver [puente/README.md](puente/README.md).

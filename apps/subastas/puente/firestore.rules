@@ -7,6 +7,8 @@ service cloud.firestore {
     function dentro() { return request.auth != null; }
     function admin() { return dentro() && request.auth.token.admin == true; }
     function yo(id) { return dentro() && request.auth.uid == id; }
+    // Personas que el operador autoriza a ver los datos de los dueños (función autorizar)
+    function autorizado() { return dentro() && request.auth.token.autorizado == true; }
 
     // Lectura pública, solo el operador escribe
     match /lotes/{id}      { allow read: if true; allow write: if admin(); }
@@ -16,7 +18,8 @@ service cloud.firestore {
     match /config/{id}     { allow read: if true; allow write: if admin(); }
 
     // Solo el operador
-    match /adjudicaciones/{id}       { allow read, write: if admin(); }
+    // adjudicaciones/_duenos (nombre, documento, celular y direcciones del dueño de cada lote) también lo leen los autorizados
+    match /adjudicaciones/{id}       { allow read: if admin() || (id == '_duenos' && autorizado()); allow write: if admin(); }
     match /agente_reclamos/{id}      { allow read, write: if admin(); }
     match /agente_publicaciones/{id} { allow read, write: if admin(); }
 

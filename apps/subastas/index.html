@@ -244,6 +244,11 @@ fieldset.prop legend{font-weight:600;padding:0 4px}
 .gitems img{width:48px;height:48px;object-fit:cover;border-radius:8px}.filtro{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.filtro li::before{content:"✓ ";color:var(--ok);font-weight:700}.filtro li.no{color:var(--seal)}.filtro li.no::before{content:"✗ ";color:var(--seal)}
 .propuesta{margin-top:8px;padding:10px;border-radius:10px;background:var(--warn-soft);color:var(--ink)}
 .lote ol.comp{margin:8px 0 0;padding-left:22px;font-size:14px;line-height:1.5}
+/* Datos del dueño: solo el operador y las personas que él autoriza */
+.dueno{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px dashed var(--seal);background:var(--seal-soft);font-size:13.5px}
+.dueno b{display:block;margin-bottom:4px}.dueno dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}.dueno dt{color:var(--muted)}.dueno dd{margin:0;overflow-wrap:anywhere}
+.dueno.warn{border-color:var(--warn);background:var(--warn-soft)}.dueno ol{margin:4px 0 0;padding-left:18px}
+.dueno-mini{margin:0 14px;font-size:12.5px;color:var(--seal);font-weight:600}.lote.completo .dueno-mini{display:none}
 /* ---------- Diseño 2026: vitrina en cuadrícula, tonos cálidos, móvil primero ---------- */
 :root{--bg:#FAF7F2;--panel:#FFFFFF;--panel-2:#F3EEE6;--ink:#1C1917;--muted:#6B635B;--line:#E7E1D8;--seal:#9F1D2B;--seal-ink:#FFFFFF;--seal-soft:#FBE9EA;--ok:#1F7A4D;--ok-soft:#E3F3EA;--warn:#B45309;--warn-soft:#FEF3C7;--info:#1D4ED8;--info-soft:#E0E7FF;
   --r-sm:8px;--r-md:12px;--r-lg:16px;--sh-1:0 1px 2px rgba(28,25,23,.06);--sh-2:0 4px 12px -2px rgba(28,25,23,.08);--sh-3:0 12px 28px -8px rgba(28,25,23,.18);--shadow:var(--sh-1);
@@ -516,6 +521,7 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
       </div>
       <div class="bloque ancho">
         <div class="fila"><h3 style="margin-right:auto">Inscripciones</h3><span id="ins_cuenta" class="pill mute"></span></div>
+        <p class="nota" id="ins_nota"></p>
         <div class="tabla"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Contacto</th><th>Entrega o ciudad</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody id="ins_tabla"></tbody></table></div>
       </div>
       <div class="bloque ancho">
@@ -614,7 +620,7 @@ const S={cfg:{nombre:'C.A.G',lema:'Vende lo que ya no usas',operador:'',correo:'
   modo:'manual',db:null,user:null,uid:null,admin:false,puedeEscribir:true,
   postor:null,aprobacion:null,mias:{},
   todosPostores:{},todasAprob:{},todasOfertas:{},adjud:{},ganados:{},assetsP:null,downloads:null,
-  reclamos:{},agRec:{},miReclamo:null,sample:null,agUltimo:null,
+  reclamos:{},agRec:{},miReclamo:null,duenos:{},autorizados:{},verDuenos:false,sample:null,agUltimo:null,
   misPubs:{},misPubsListas:false,misDec:null,todasPubs:{},todasDec:{},agPubs:{},ofertasListas:false,diseno:null,disenoGuardado:null,disenoBorrador:null,temaForzado:false};
 
 /* Todos los lotes (panel) y los que se muestran al público: solo con foto */
@@ -704,10 +710,32 @@ function tarjeta(l,det){const f=l.fotos||[];const id='lote-'+idSeguro(l.lote);co
     :`<div class="sinfoto"><div><b>${esc(l.lote)}</b>Foto en preparación</div></div>`;
   const fotosHtml=det?fotos:fotos.replace(`data-ver="${esc(l.lote)}" data-i="0"`,`data-detalle="${esc(l.lote)}"`),rl=relojDe(l);
   const ficha=(cb?[['Artículos',String(C.length)],['Suman',money(C.reduce((s,c)=>s+c.precio_base,0))],...(l.descuentoPct?[['Descuento',l.descuentoPct+' %']]:[]),['Ciudad',l.ciudad],['Entrega','Un solo paquete desde nuestra bodega, o retiro allí']]:part?[['Estado',l.estado],['Categoría',l.categoria],['Marca',l.marca],['Color',l.color],['Ciudad',l.ciudad],['Entrega','La coordina el operador']]:[['Estado',l.estado],['Marca',l.marca],['Color',l.color],['Se recoge en',l.sede]]).filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  return `<article class="lote${det?' completo':''}"${det?'':` id="${id}"`}><div class="fotos">${fotosHtml}${rl}${vid}${vref}</div><div class="texto"><div class="fila"><span class="num">${esc(l.lote)}</span>${og}</div><h3>${det?esc(l.titulo):`<button type="button" data-detalle="${esc(l.lote)}">${esc(l.titulo)}</button>`}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}${cb&&C.length?`<ol class="comp">${C.map(c=>`<li>${esc(c.titulo)} · <span class="mono">${money(c.precio_base)}</span>${c.estado?' · '+esc(c.estado.toLowerCase()):''}</li>`).join('')}</ol>`:''}<dl class="ficha">${ficha}</dl></div>${sobre(l)}${det?'':`<button class="btn alt sm verdet" type="button" data-detalle="${esc(l.lote)}">Ver detalles</button>`}</article>`}
+  return `<article class="lote${det?' completo':''}"${det?'':` id="${id}"`}><div class="fotos">${fotosHtml}${rl}${vid}${vref}</div><div class="texto"><div class="fila"><span class="num">${esc(l.lote)}</span>${og}</div><h3>${det?esc(l.titulo):`<button type="button" data-detalle="${esc(l.lote)}">${esc(l.titulo)}</button>`}</h3>${l.descripcion?`<p>${esc(l.descripcion)}</p>`:''}${cb&&C.length?`<ol class="comp">${C.map(c=>`<li>${esc(c.titulo)} · <span class="mono">${money(c.precio_base)}</span>${c.estado?' · '+esc(c.estado.toLowerCase()):''}</li>`).join('')}</ol>`:''}<dl class="ficha">${ficha}</dl>${det?bloqueDueno(l):''}</div>${det?'':miniDueno(l)}${sobre(l)}${det?'':`<button class="btn alt sm verdet" type="button" data-detalle="${esc(l.lote)}">Ver detalles</button>`}</article>`}
 /* Cuenta regresiva sobre la foto: neutra, ámbar en las últimas 24 h, lacre en la última hora */
 function relojDe(l){const res=S.resultados[l.lote],c=cierreDe(l);if(res)return '<span class="reloj fin">Adjudicado</span>';if(!c)return '';const ms=new Date(c)-Date.now();
   if(ms<=0)return '<span class="reloj fin">Cerrado</span>';const cls=ms<36e5?' ultima':ms<864e5?' pronto':'';return `<time class="reloj${cls}" datetime="${esc(c)}">${esc(restante(c))}</time>`}
+/* ---------- dueño de cada lote: nombre, documento, celular y direcciones ----------
+   Se guardan en adjudicaciones/_duenos (solo operador). Con el servidor propio (puente) el operador puede autorizar a otras personas a leerlos. */
+function fichaDueno(p,recogida,uid){p=p||{};return {uid:uid||'',nombre:String(p.nombre||''),tipo:String(p.tipo||''),documento:String(p.documento||''),celular:String(p.celular||''),correo:String(p.correo||''),
+  domicilio:p.domicilio&&p.domicilio.direccion?direccionTexto(p.domicilio):'',recogida:recogida&&recogida.direccion?direccionTexto(recogida):'',fecha:new Date().toISOString()}}
+function faltaDueno(p,recogida){p=p||{};const f=[];if(String(p.nombre||'').trim().split(/\s+/).length<2)f.push('nombre completo');if(String(p.documento||'').replace(/\D/g,'').length<5)f.push('número de documento');
+  if(String(p.celular||'').replace(/\D/g,'').length<10)f.push('celular');if(!(p.domicilio&&p.domicilio.direccion))f.push('dirección de domicilio');if(!(recogida&&recogida.direccion))f.push('dirección de recogida');return f}
+function duenoDe(l){const d=S.duenos[l.lote];if(d)return d;const p=S.admin&&l.vendedor&&S.todosPostores[l.vendedor];return p?fichaDueno(p,null,l.vendedor):null}
+function datosDueno(d){return `<dl>${[['Nombre',d.nombre],['Documento',(d.tipo+' '+d.documento).trim()],['Celular',d.celular],['Correo',d.correo],['Domicilio',d.domicilio],['Recogida',d.recogida]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+function bloqueDueno(l){if(!S.verDuenos)return '';const nota='<p class="nota" style="margin:6px 0 0">Solo lo ven el operador y las personas que él autoriza.</p>';
+  if(l.tipo==='combinado'){const C=(l.componentes||[]).map(c=>({c,d:S.duenos[c.lote]})).filter(x=>x.d||S.admin);if(!C.length)return '';
+    return `<div class="dueno"><b>Dueños de los artículos</b><ol>${C.map(({c,d})=>`<li>${esc(c.titulo)}: ${d?esc([d.nombre,(d.tipo+' '+d.documento).trim(),d.celular,d.recogida||d.domicilio].filter(Boolean).join(' · ')):'sin datos del dueño'}</li>`).join('')}</ol>${nota}</div>`}
+  if(l.origen!=='particular')return '';const d=duenoDe(l);
+  if(!d)return S.admin?'<div class="dueno warn"><b>Dueño: sin datos</b><p class="nota" style="margin:0">Este lote no tiene los datos del dueño. Pídale que se inscriba con nombre completo, documento, celular y dirección, y vuelva a publicar el producto desde su cuenta.</p></div>':'';
+  return `<div class="dueno"><b>Dueño</b>${datosDueno(d)}${nota}</div>`}
+function miniDueno(l){if(!S.verDuenos||l.origen!=='particular')return '';const d=duenoDe(l);return d?`<div class="dueno-mini">Dueño: ${esc(d.nombre)}</div>`:(S.admin?'<div class="dueno-mini">Dueño: sin datos</div>':'')}
+async function guardarDuenos(nuevos){const g=await S.db.doc('adjudicaciones/_duenos').get(),prev=(g.exists&&g.data())||{};await S.db.doc('adjudicaciones/_duenos').set({...prev,lotes:{...(prev.lotes||{}),...nuevos},actualizado:new Date().toISOString()})}
+/* Los lotes publicados antes de esta regla toman los datos de la inscripción del vendedor */
+let sincDuenos=false;
+async function sincronizarDuenos(){if(!S.admin||sincDuenos||!S.adjudListas||!Object.keys(S.todosPostores).length)return;
+  const nuevos={};for(const l of todosLotes())if(l.origen==='particular'&&l.vendedor&&!S.duenos[l.lote]&&S.todosPostores[l.vendedor]){const pub=((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid];nuevos[l.lote]=fichaDueno(S.todosPostores[l.vendedor],pub&&pub.recogida,l.vendedor)}
+  if(!Object.keys(nuevos).length)return;sincDuenos=true;try{await guardarDuenos(nuevos)}catch(e){}finally{sincDuenos=false}}
+function tarjetaDueno(uid,p){const f=faltaDueno(S.todosPostores[uid],p.recogida);return f.length?`<div class="gr warn"><b>Dueño: faltan datos</b><ul><li>No se puede publicar hasta que el vendedor complete: ${esc(f.join(', '))}.</li></ul></div>`:''}
 function verLote(code){const l=lotes().find(x=>x.lote===code);if(!l)return;const d=$('#dlg');
   d.innerHTML=`<div class="cuerpo detalle"><div class="fila"><span class="num" style="margin-right:auto">${esc(l.lote)}</span><button class="btn alt sm" type="button" data-cerrar>Cerrar</button></div>${tarjeta(l,true)}</div>`;
   d.querySelector('[data-cerrar]').onclick=()=>d.close();if(!d.open)d.showModal()}
@@ -880,11 +908,12 @@ async function api(cuerpo){const u=String(S.cfg.apiUrl||'');if(!/^https:\/\//.te
 function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
   const ids=Object.keys(P).sort((a,b)=>String(P[b].fecha).localeCompare(String(P[a].fecha)));
   const pend=ids.filter(i=>!(A[i]&&A[i].estado)).length;$('#ins_cuenta').textContent=`${ids.length} inscritos · ${pend} por revisar`;
+  $('#ins_nota').textContent=puedeAutorizar()?'Los datos completos de los dueños (nombre, documento, celular y direcciones) los ven usted y las personas que autorice aquí. Nadie más.':'Los datos completos de los dueños solo los ve usted y quien tenga permiso de edición de esta página. Para autorizar a otras personas sin darles el panel se necesita el servidor propio (puente a Firebase).';
   $('#ins_tabla').innerHTML=ids.length?ids.map(i=>{const p=P[i],a=A[i]||{},an=(S.antecedentes||{})[i];const est=a.estado==='aprobado'?'<span class="pill ok">Aprobado</span>':a.estado==='rechazado'?'<span class="pill seal">Rechazado</span>':'<span class="pill warn">Por revisar</span>';
     const roles=Object.keys(p.roles||{}).map(r=>r==='comprar'?'comprador':'vendedor').join(' y ')||'—',en=p.entrega&&p.entrega.direccion?direccionTexto(p.entrega):p.domicilio&&p.domicilio.direccion?direccionTexto(p.domicilio):(p.ciudad||'');
     const ant=an?`<span class="pill ${an.resultado==='sin_anotaciones'?'ok':'seal'}">${an.resultado==='sin_anotaciones'?'Antecedentes sin anotaciones':'Antecedentes con anotaciones'}</span>`:'<span class="pill mute">Antecedentes sin revisar</span>';
     const aprobar=a.estado!=='aprobado'?(an?`<button class="btn ${an.resultado==='sin_anotaciones'?'':'alt'} sm" type="button" data-aprob="${esc(i)}"${an.resultado==='sin_anotaciones'?'':' data-dudoso="1"'}>${an.resultado==='sin_anotaciones'?'Aprobar':'Aprobar de todos modos'}</button>`:''):`<button class="btn ${a.altoValor?'alt':''} sm" type="button" data-alto="${esc(i)}">${a.altoValor?'Quitar alto valor':'Habilitar alto valor'}</button>`;
-    return `<tr><td>${esc(p.nombre)}<br><span style="color:var(--muted)">${esc(roles)}${p.origen?' · llegó por '+esc(p.origen):''}</span></td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(en)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}<br>${ant}</td><td><div class="fila"><button class="btn alt sm" type="button" data-antec="${esc(i)}">Antecedentes</button>${aprobar}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
+    return `<tr><td>${esc(p.nombre)}<br><span style="color:var(--muted)">${esc(roles)}${p.origen?' · llegó por '+esc(p.origen):''}</span></td><td class="n">${esc(p.tipo)} ${esc(p.documento)}</td><td>${esc(p.celular)}<br><span style="color:var(--muted)">${esc(p.correo)}</span></td><td>${esc(en)}</td><td class="n">${esc(fecha(p.fecha))}</td><td>${est}<br>${ant}</td><td><div class="fila"><button class="btn alt sm" type="button" data-antec="${esc(i)}">Antecedentes</button>${aprobar}${a.estado!=='rechazado'?`<button class="btn alt sm" type="button" data-rech="${esc(i)}">Rechazar</button>`:''}${puedeAutorizar()?`<button class="btn alt sm" type="button" data-autoriza="${esc(i)}">${S.autorizados[i]?'Quitar acceso a datos de dueños':'Autorizar datos de dueños'}</button>`:''}</div>${S.autorizados[i]?'<span class="pill seal">Ve datos de dueños</span>':''}</td></tr>`}).join(''):`<tr><td colspan="7" style="color:var(--muted)">Todavía no hay inscripciones.</td></tr>`;
   const porLote={};for(const [uid,doc] of Object.entries(S.todasOfertas))for(const o of Object.values((doc&&doc.lotes)||{})){if(!o||!o.lote)continue;(porLote[o.lote]=porLote[o.lote]||[]).push({...o,uid})}
   const L=todosLotes();const codes=[...new Set([...L.filter(l=>!l.enCombinado).map(l=>l.lote),...Object.keys(porLote)])];
   $('#of_lista').innerHTML=codes.map(c=>{const l=L.find(x=>x.lote===c)||{lote:c,titulo:'(lote retirado)',precio_base:0,fotos:[]};const res=S.adjud[c]||S.resultados[c];const fin=cierreDe(l);
@@ -902,6 +931,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.antec)verAntecedentes(b.dataset.antec);
   else if(b.dataset.alto){const a=S.todasAprob[b.dataset.alto]||{};ADM(b,()=>S.db.doc('aprobados/'+b.dataset.alto).set({...a,altoValor:!a.altoValor,altoValorFecha:t}))}
   else if(b.dataset.rech)ADM(b,()=>S.db.doc('aprobados/'+b.dataset.rech).set({estado:'rechazado',fecha:t,motivo:'No pudimos verificar sus datos.'}));
+  else if(b.dataset.autoriza){const u=b.dataset.autoriza,si=!S.autorizados[u];ADM(b,async()=>{await window.puente.autorizar(u,si);toast(si?'Autorizado. La persona debe recargar la página para ver los datos.':'Acceso quitado.')})}
   else if(b.dataset.adj){if(b.dataset.confirma!=='1'){b.dataset.confirma='1';b.textContent='¿Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.confirma='';b.textContent='Adjudicar'}},4000);return}
     ADM(b,()=>adjudicar(b.dataset.adj,b.dataset.uid,+b.dataset.monto,t))}
   else if(b.dataset.anular)ADM(b,()=>anular(b.dataset.anular));
@@ -1376,6 +1406,8 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
   S.db=db;S.user=user;S.uid=uid;S.modo='db';S.mias={};S.miasListas=false;
   S.admin=user?!!(await user.canEdit().catch(()=>false)):false;
   const w=user?await user.can('data.write').catch(()=>null):null;S.puedeEscribir=w!==false;
+  const vd=user&&!S.admin?await user.can('duenos.read').catch(()=>false):false;S.verDuenos=S.admin||vd===true;
+  if(S.verDuenos&&!S.admin)db.doc('adjudicaciones/_duenos').onSnapshot(s=>{S.duenos=(s.exists&&s.data()&&s.data().lotes)||{};render()},()=>{});
   aplicarMarca();
   const t=setTimeout(()=>{if(S.lotesDb===null){S.lotesDb=[];render()}},10000);
   const err=()=>{};
@@ -1393,10 +1425,10 @@ async function conectar(){if(!window.claude||typeof window.claude.use!=='functio
     db.doc('ganados/'+uid).onSnapshot(s=>{S.ganados={};S.estadoGrupos=(s.exists&&s.data()&&s.data().grupos)||{};for(const g of Object.values((s.exists&&s.data()&&s.data().lotes)||{}))if(g&&g.lote)S.ganados[g.lote]=g;render()},err)}
   if(S.admin){$('#panel').hidden=false;$('#ir_panel').hidden=false;
     S.assetsP=window.claude.use('assets');S.assetsP.catch(()=>{});window.claude.use('downloads').then(d=>S.downloads=d).catch(()=>{});
-    db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel()},err);
+    db.collection('postores').onSnapshot(s=>{S.todosPostores={};s.docs.forEach(d=>S.todosPostores[d.id]=d.data());renderPanel();render();sincronizarDuenos()},err);
     db.collection('aprobados').onSnapshot(s=>{S.todasAprob={};s.docs.forEach(d=>S.todasAprob[d.id]=d.data());renderPanel()},err);
     db.collection('ofertas').onSnapshot(s=>{S.ofertasListas=true;S.todasOfertas={};s.docs.forEach(d=>S.todasOfertas[d.id]=d.data());renderPanel();programarGrupos()},err);
-    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};S.transportadoras={lista:[]};S.antecedentes={};S.logistica={};S.firmas={};s.docs.forEach(d=>{const x=d.data();if(d.id==='_logistica'){S.logistica=x||{};return}if(d.id==='_firmas'){S.firmas=(x&&x.firmas)||{};return}if(d.id==='_transportadoras'){S.transportadoras={lista:Array.isArray(x&&x.lista)?x.lista:[],pred:+(x&&x.pred)||0};return}if(d.id==='_antecedentes'){S.antecedentes=(x&&x.postores)||{};return}if(x&&x.lote)S.adjud[x.lote]=x});renderPanel();renderRecogidas()},err);
+    db.collection('adjudicaciones').onSnapshot(s=>{S.adjud={};S.transportadoras={lista:[]};S.antecedentes={};S.logistica={};S.firmas={};s.docs.forEach(d=>{const x=d.data();if(d.id==='_logistica'){S.logistica=x||{};return}if(d.id==='_firmas'){S.firmas=(x&&x.firmas)||{};return}if(d.id==='_transportadoras'){S.transportadoras={lista:Array.isArray(x&&x.lista)?x.lista:[],pred:+(x&&x.pred)||0};return}if(d.id==='_antecedentes'){S.antecedentes=(x&&x.postores)||{};return}if(d.id==='_duenos'){S.duenos=(x&&x.lotes)||{};return}if(d.id==='_autorizados'){S.autorizados=(x&&x.usuarios)||{};return}if(x&&x.lote)S.adjud[x.lote]=x});S.adjudListas=true;renderPanel();renderRecogidas();render();sincronizarDuenos()},err);
     db.collection('reclamos').onSnapshot(s=>{S.reclamos={};s.docs.forEach(d=>S.reclamos[d.id]=d.data());renderReclamos()},err);
     db.collection('agente_reclamos').onSnapshot(s=>{S.agRec={};s.docs.forEach(d=>S.agRec[d.id]=d.data());renderReclamos()},err);
     db.collection('publicaciones').onSnapshot(s=>{S.todasPubs={};s.docs.forEach(d=>S.todasPubs[d.id]=d.data());renderPubs()},err);
@@ -1840,7 +1872,7 @@ function tarjetaPub({uid,p,d,e,a}){const v=S.todosPostores[uid]||{},apr=(S.todas
    <div style="display:grid;gap:8px;align-content:start"><p style="margin:0">${esc(p.descripcion)}</p><dl class="ficha">${ficha}</dl>
    <p class="nota">Vendedor: ${esc(v.nombre||'sin inscripción')} · ${esc(((v.tipo||'')+' '+(v.documento||'')).trim())} · ${esc(v.celular||'')} ${apr?'<span class="pill ok">Inscripción aprobada</span>':'<span class="pill warn">Inscripción sin aprobar</span>'}${p.ia?' · anuncio llenado con IA':''}</p>
    ${e==='rechazado'&&d.motivo?`<p class="nota">Motivo del rechazo: ${esc(d.motivo)}</p>`:''}${l?`<p class="cifras">${contarOfertas(d.lote)} oferta(s) · ${c?(r?'cierra en '+esc(r):'cerrado'):'sin cierre'}</p>`:''}
-   ${tarjetaPropiedad(p,a)}${tarjetaRecogida(p)}${ag}<div class="fila">${botones}<button class="btn alt sm" type="button" data-pubmsg="${id}" ${k}>Mensaje al vendedor</button></div></div></div></section>`}
+   ${tarjetaDueno(uid,p)}${tarjetaPropiedad(p,a)}${tarjetaRecogida(p)}${ag}<div class="fila">${botones}<button class="btn alt sm" type="button" data-pubmsg="${id}" ${k}>Mensaje al vendedor</button></div></div></div></section>`}
 /* ---------- antecedentes: el operador consulta las fuentes oficiales y registra el resultado (solo él lo ve) ---------- */
 const FUENTES_ANTEC=[['Policía Nacional (antecedentes judiciales)','https://antecedentes.policia.gov.co:7005/WebJudicial/'],['Procuraduría (antecedentes disciplinarios)','https://www.procuraduria.gov.co/'],['Contraloría (responsables fiscales)','https://www.contraloria.gov.co/']];
 function verAntecedentes(uid){const p=S.todosPostores[uid]||{},an=(S.antecedentes||{})[uid],d=$('#dlg');
@@ -1858,6 +1890,7 @@ const lineaEntrega=p=>p&&p.entrega&&p.entrega.direccion?`Se lo enviamos a: ${dir
 /* ---------- recogidas para transportadoras ---------- */
 /* La orden vive en «adjudicaciones/<lote>» (solo el operador la lee); la lista de transportadoras en «adjudicaciones/_transportadoras» */
 function transportadora(){const T=(S.transportadoras&&S.transportadoras.lista)||[];return T[(S.transportadoras&&S.transportadoras.pred)||0]||T[0]||null}
+const puedeAutorizar=()=>!!(window.puente&&typeof window.puente.autorizar==='function');
 function direccionTexto(r){return [r.direccion,r.complemento,r.barrio?'barrio '+r.barrio:'',r.ciudad,r.departamento].filter(Boolean).join(', ')}
 async function crearRecogida(l,compradorUid,t,op={}){const pub=l.vendedor&&l.pid?((S.todasPubs[l.vendedor]||{}).productos||{})[l.pid]:null,r=pub&&pub.recogida||null,v=S.todosPostores[l.vendedor]||{},c=S.todosPostores[compradorUid]||{},tr=transportadora();
   const monto=+op.monto||+((S.adjud[l.lote]||{}).monto)||+(((S.todasOfertas[compradorUid]||{}).lotes||{})[l.lote]||{}).monto||0,ce=costoEnvio(l,monto,c.ciudad||'',zonaEnvio(l,c.ciudad||'')||'nacional');
@@ -1943,7 +1976,10 @@ $('#pub_todas').onclick=e=>ADM(e.currentTarget,async()=>{const L=listaPubs().fil
 async function marcarDecision(uid,pid,obj){const g=await S.db.doc('decisiones/'+uid).get(),prev=(g.exists&&g.data())||{};
   await S.db.doc('decisiones/'+uid).set({...prev,productos:{...(prev.productos||{}),[pid]:obj}})}
 /* Aprobar: copia fotos y video al almacén del operador (para que todos los visitantes los vean) y crea el lote */
-async function aprobarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{})[pid];if(!p)return;const st=$('#pub_estado'),assets=await almacenFotos(),t=new Date().toISOString(),fotos=[];
+async function aprobarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{})[pid];if(!p)return;const st=$('#pub_estado');
+  /* Ningún producto sale sin los datos completos de su dueño */
+  const falta=faltaDueno(S.todosPostores[uid],p.recogida);if(falta.length){st.textContent='No se publicó: al dueño le falta '+falta.join(', ')+'. Pídale que complete su inscripción.';toast('Faltan datos del dueño.');return}
+  const assets=await almacenFotos(),t=new Date().toISOString(),fotos=[];
   st.textContent='Copiando fotos al lote…';
   for(const u of (p.cuadros||[]).filter(cuadroOk).slice(0,8)){try{const r=await assets.upload(await blobDe(u));if(r&&r.id)fotos.push('/_blob/'+r.id)}catch(e){if(/^\/_blob\//.test(u))fotos.push(u)}}
   if(!fotos.length)throw new Error('sin fotos');
@@ -1953,6 +1989,7 @@ async function aprobarPub(uid,pid){const p=((S.todasPubs[uid]||{}).productos||{}
   const lote=normalLote({lote:code,titulo:p.titulo,descripcion:desc,estado:p.estado,marca:p.marca,color:p.color,sede:'',ciudad:(p.recogida&&p.recogida.ciudad)||p.ciudad,categoria:p.categoria,precio_base:p.precio_base,fotos,video,videoRef:p.videoRef,origen:'particular',vendedor:uid,pid,tamano:tamanoClave(p.recogida&&p.recogida.tamano),peso_real_kg:p.recogida&&p.recogida.peso_kg});
   lote.importado=t;lote.aprobado=t;st.textContent='Publicando…';
   await S.db.doc('lotes/'+idSeguro(code)).set(lote);
+  await guardarDuenos({[code]:fichaDueno(S.todosPostores[uid],p.recogida,uid)});
   await marcarDecision(uid,pid,{estado:'aprobado',lote:code,fecha:t});
   /* Las fotos pequeñas guardadas en el documento del vendedor se cambian por las del lote para liberar espacio */
   if((p.cuadros||[]).some(u=>/^data:/.test(u))){try{const g=await S.db.doc('publicaciones/'+uid).get(),doc=(g.exists&&g.data())||{},pr=(doc.productos||{})[pid];if(pr)await S.db.doc('publicaciones/'+uid).set({...doc,productos:{...doc.productos,[pid]:{...pr,cuadros:fotos}}})}catch(e){}}

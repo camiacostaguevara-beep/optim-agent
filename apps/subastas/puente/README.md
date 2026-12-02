@@ -9,7 +9,7 @@ La página de C.A.G (`apps/subastas/index.html`) se hizo para correr dentro de c
 | `assets` (fotos y videos, `/_blob/<id>`) | Cloud Storage, en `blobs/<id>`. La página sigue guardando `/_blob/<id>` y el puente lo traduce a la dirección del archivo. |
 | `sample` (la IA) | La función `ia`, que llama a Claude desde el servidor. La clave de Claude nunca llega a la página ni al teléfono. |
 | `downloads` | Descarga normal del navegador. |
-| Reglas de acceso (20) | `firestore.rules` y `storage.rules`, con las mismas reglas. |
+| Reglas de acceso (20) | `firestore.rules` y `storage.rules`, con las mismas reglas. Además, los autorizados por el operador leen `adjudicaciones/_duenos` (datos del dueño de cada lote) y nada más del operador. |
 
 ## Qué hay en esta carpeta
 
@@ -18,7 +18,7 @@ La página de C.A.G (`apps/subastas/index.html`) se hizo para correr dentro de c
 | `fuente.js` | El puente. `preparar.mjs` lo empaqueta con Firebase en `dist/puente.js`. |
 | `preparar.mjs` | Arma `www/` (la página completa con el puente) para Firebase Hosting. |
 | `firestore.rules`, `storage.rules` | Quién puede leer y escribir qué, igual que en claude.ai. |
-| `functions/` | Funciones del servidor: `ia` (la IA, con límite diario) y `reclamarAdmin` (da el permiso de operador a los correos de `ADMIN_CORREOS`). |
+| `functions/` | Funciones del servidor: `ia` (la IA, con límite diario), `reclamarAdmin` (da el permiso de operador a los correos de `ADMIN_CORREOS`) y `autorizar` (el operador deja que una persona inscrita vea los datos de los dueños, o se lo quita). |
 | `firebase.json` | Configuración de Firebase y de los emuladores para probar sin cuenta. |
 | `cors.json` | Permite que la página lea las fotos de Storage (para el collage de los lotes combinados y para copiar fotos al aprobar). |
 | `firebase-web.ejemplo.json` | Modelo de `firebase-web.json`, donde va la configuración web de su proyecto. |
@@ -77,10 +77,11 @@ npm run emular          # http://127.0.0.1:5002
 ```
 Usa el proyecto de prueba `demo-cag` y no toca nada en internet. Para que la IA responda un ejemplo fijo sin clave, cree `functions/.env.local` con `IA_SIMULADA=1` y `functions/.secret.local` con `ANTHROPIC_API_KEY=prueba`.
 
-Así se probó (diciembre de 2026). Con todos los emuladores (base de datos, cuentas, archivos, funciones y hosting) pasaron 26 de 26 comprobaciones:
+Así se probó (diciembre de 2026). Con todos los emuladores (base de datos, cuentas, archivos, funciones y hosting) pasaron 40 de 40 comprobaciones:
 - **Vendedor:** una vendedora se inscribe y sube la foto, que sale con el fondo C.A.G. La IA del servidor llena el anuncio, la vendedora lo envía y las fotos quedan en Storage.
 - **Operador:** entra con el permiso de operador, aprueba los antecedentes y a la vendedora, pre-revisa con la IA y publica. La foto se copia y el lote no lleva ni la dirección ni el nombre.
 - **Comprador:** un comprador nuevo ve el lote con su foto y escribe su oferta. No puede leer la oferta de otro ni las adjudicaciones, no puede listar inscripciones, y sin inscribirse no puede usar la IA.
+- **Datos del dueño:** se guardan al publicar y el operador los ve en el detalle. Un comprador sin autorización no los ve ni puede leerlos. El operador lo autoriza desde la tabla de inscripciones, y entonces ve nombre, documento, celular y dirección, pero nada más del operador. Al quitar la autorización, deja de leerlos.
 - **Uso de la IA:** se cuentan los usos de cada día.
 - **`update`:** cambia el estado de la recogida y conserva la dirección.
 

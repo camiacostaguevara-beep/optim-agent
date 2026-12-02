@@ -2,10 +2,11 @@
 //  - ia: la IA que llena anuncios y pre-revisa publicaciones (lo que en claude.ai es «sample»).
 //    La clave de la API de Claude vive aquí, como secreto; nunca llega al teléfono ni a la página.
 //  - reclamarAdmin: da el permiso de operador a las cuentas de Google que estén en ADMIN_CORREOS.
+//  - autorizar: el operador deja que una persona inscrita vea los datos de los dueños (o se lo quita).
 import {onCall, HttpsError} from 'firebase-functions/v2/https';
 import {defineSecret, defineString, defineInt} from 'firebase-functions/params';
 import {initializeApp} from 'firebase-admin/app';
-import {getFirestore} from 'firebase-admin/firestore';
+import {getFirestore, FieldValue} from 'firebase-admin/firestore';
 import {getAuth} from 'firebase-admin/auth';
 import Anthropic from '@anthropic-ai/sdk';
 
@@ -94,4 +95,19 @@ export const reclamarAdmin = onCall(async req => {
   if (auth.token.admin === true) return {admin: true};
   await getAuth().setCustomUserClaims(auth.uid, {admin: true});
   return {admin: true, nuevo: true};
+});
+
+export const autorizar = onCall(async req => {
+  const auth = req.auth;
+  if (!auth || auth.token.admin !== true) throw new HttpsError('permission-denied', 'Solo el operador autoriza.');
+  const uid = String((req.data && req.data.uid) || ''), si = !!(req.data && req.data.autorizado);
+  if (!/^[\w-]{6,128}$/.test(uid)) throw new HttpsError('invalid-argument', 'Falta la persona.');
+  let u;
+  try { u = await getAuth().getUser(uid); } catch (e) { throw new HttpsError('not-found', 'Esa persona no tiene cuenta.'); }
+  const claims = {...(u.customClaims || {})};
+  if (si) claims.autorizado = true; else delete claims.autorizado;
+  await getAuth().setCustomUserClaims(uid, claims);
+  const p = await getFirestore().doc('postores/' + uid).get();
+  await getFirestore().doc('adjudicaciones/_autorizados').set({usuarios: {[uid]: si ? {nombre: (p.exists && p.data().nombre) || '', fecha: new Date().toISOString(), por: auth.uid} : FieldValue.delete()}}, {merge: true});
+  return {autorizado: si};
 });
