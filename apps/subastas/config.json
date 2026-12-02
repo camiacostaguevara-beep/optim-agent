@@ -55,6 +55,9 @@
     "maxArticulos": 10,
     "maxRebaja": 20,
     "descuentoPagina": 5,
-    "horasRespuesta": 48
+    "horasRespuesta": 48,
+    "minTotal": 50000,
+    "maxActivas": 3,
+    "maxRetiradasSemana": 2
   }
 }
