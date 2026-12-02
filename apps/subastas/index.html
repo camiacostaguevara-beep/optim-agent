@@ -1554,7 +1554,9 @@ async function fondoCAG(img,mk){const S2=1200,out=document.createElement('canvas
   /* logo CAG grande detrás del producto */
   const L=S2*.7,lx=(S2-L)/2,ly=S2*.1;g.save();g.globalAlpha=.07;g.fillStyle='#9F1D2B';g.beginPath();g.roundRect?g.roundRect(lx,ly,L,L,L*.22):g.rect(lx,ly,L,L);g.fill();
   g.globalAlpha=.16;g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.round(L*.36)}px Fraunces, Georgia, serif`;g.fillText('CAG',S2/2,ly+L*.47);g.fillRect(S2/2-L*.15,ly+L*.66,L*.3,L*.022);g.restore();
-  const ok=mk&&mk.box&&mk.frac>.02&&mk.frac<.95&&mk.llena>=.42;
+  /* Solo se recorta si el producto queda completo dentro de la foto: si la máscara toca un borde, el recorte saldría cortado en recto o con pedazos del fondo, y va enmarcada */
+  const caja=mk&&mk.box,adentro=caja&&caja.x>.01&&caja.y>.01&&caja.x+caja.w<.99&&caja.y+caja.h<.99;
+  const ok=adentro&&mk.frac>.02&&mk.frac<.95&&mk.llena>=.42;
   if(ok){const b=mk.box,ow=b.w*img.width,oh=b.h*img.height,e=Math.min(S2*.66/ow,S2*.62/oh),dw=ow*e,dh=oh*e,dx=(S2-dw)/2,dy=S2*.87-dh;
     g.save();g.fillStyle='rgba(60,30,20,.22)';g.filter='blur(18px)';g.beginPath();g.ellipse(S2/2,S2*.875,dw*.42,Math.max(10,dh*.045),0,0,Math.PI*2);g.fill();g.restore();
     const t=document.createElement('canvas');t.width=Math.max(1,Math.round(dw));t.height=Math.max(1,Math.round(dh));const tg=t.getContext('2d');
