@@ -17,7 +17,6 @@
   "codigosSha256": [],
   "comisionPct": 10,
   "plazoRezagoMeses": 3,
-  "rezago": false,
   "url": "",
   "envioTarifas": {
     "urbano": {
