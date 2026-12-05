@@ -524,6 +524,16 @@ dialog:has(.detalle){width:min(860px,calc(100vw - 24px))}
         <div id="of_lista"></div>
         <p id="of_nota" class="mono" style="font-size:12px;color:var(--muted)" hidden>Se adjudica después del cierre. No se pueden adjudicar ofertas de postores sin aprobar, por debajo de la base ni con hora posterior al cierre. La hora la registra el equipo del postor: si una oferta le parece sospechosa, confírmela con él antes de adjudicar.</p>
       </div>
+      <div class="bloque ancho" id="pag_bloque">
+        <div class="fila"><h3 style="margin-right:auto">Cobros en línea</h3><span id="pag_pill" class="pill mute">Sin pasarelas</span></div>
+        <p>El ganador paga con un botón en su lote (PSE, Nequi, tarjetas y más): Wompi, Mercado Pago o ePayco. Aquí solo van datos públicos. Las llaves privadas nunca se escriben en la página: el secreto de integridad de Wompi se pide al crear el cobro y se olvida al recargar; los enlaces de Mercado Pago y ePayco se crean en el panel de cada pasarela (link de pago) o con el servidor de la página (<span class="mono">apiUrl</span>). En cada lote adjudicado, «Cobro» arma los enlaces y se los muestra al ganador.</p>
+        <div class="campos">
+          <div class="campo full"><span>Pasarelas activas</span><div class="fila"><label class="check"><input id="pg_wompi" type="checkbox"> <span>Wompi</span></label><label class="check"><input id="pg_mercadopago" type="checkbox"> <span>Mercado Pago</span></label><label class="check"><input id="pg_epayco" type="checkbox"> <span>ePayco</span></label></div></div>
+          <label class="campo">Llave pública de Wompi<input id="pg_wllave" type="text" maxlength="80" placeholder="pub_prod_…" autocomplete="off"></label>
+          <label class="campo">Volver a esta página después de pagar (https, opcional)<input id="pg_red" type="text" placeholder="https://…"></label>
+        </div>
+        <div class="fila"><button class="btn" id="pg_guardar" type="button">Guardar cobros</button><span id="pg_estado" class="mono"></span></div>
+      </div>
       <div class="bloque ancho" id="dis_bloque">
         <div class="fila"><h3 style="margin-right:auto">Diseño de la página</h3><span id="dis_pill" class="pill mute">Diseño original</span></div>
         <p>Los cambios se ven en vivo en toda la página mientras escribe, solo en su pantalla. Toque Guardar para que los vean todos los visitantes, o Descartar para volver a lo guardado.</p>
@@ -570,6 +580,11 @@ const money=n=>'$'+Math.round(+n||0).toLocaleString('es-CO');
 const fecha=d=>{try{return new Date(d).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
 const fotoOk=u=>{u=String(u||'');return /^https:\/\//.test(u)||/^\/_blob\/[\w.~%-]+$/.test(u)&&!u.includes('..')||/^[\w./-]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes('..')&&!u.startsWith('/')};
 const idSeguro=s=>String(s||'').replace(/[^A-Za-z0-9_-]/g,'-').slice(0,120);
+/* Pasarelas de pago. Un enlace de pago solo se acepta y se muestra si es https y del dominio de su pasarela */
+const PASARELAS={wompi:{n:'Wompi',h:/^checkout\.wompi\.co$/},mercadopago:{n:'Mercado Pago',h:/(^|\.)(mercadopago\.com\.co|mercadopago\.com|mpago\.la|mpago\.li)$/},epayco:{n:'ePayco',h:/(^|\.)(epayco\.co|epayco\.com|epayco\.me|payco\.co|payco\.link)$/}};
+function enlacePagoOk(k,u){try{const x=new URL(String(u||''));return x.protocol==='https:'&&!!PASARELAS[k]&&PASARELAS[k].h.test(x.hostname)}catch(e){return false}}
+function limpiarPagos(p){p=p&&typeof p==='object'?p:{};const ll=String(p.wompiLlavePublica||'').trim(),r=String(p.redireccion||'').trim(),llOk=/^pub_(test|prod)_[A-Za-z0-9]{8,}$/.test(ll);
+  return {pasarelas:[...new Set((Array.isArray(p.pasarelas)?p.pasarelas:[]).filter(k=>PASARELAS[k]&&(k!=='wompi'||llOk)))],wompiLlavePublica:llOk?ll:'',redireccion:/^https:\/\/[^\s<>"']+$/.test(r)?r.slice(0,300):''}}
 const videoOk=u=>{u=String(u||'');return /^https:\/\//.test(u)||/^\/_blob\/[\w.~%-]+$/.test(u)};
 /* Video de referencia del modelo (YouTube): se guarda solo el enlace normalizado; nunca se descarga ni se copia el video */
 const ytId=u=>{u=String(u||'').trim();const m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/);return m?m[1]:''};
@@ -592,6 +607,8 @@ function restante(fin){const ms=new Date(fin)-Date.now();if(!(ms>0))return null;
 
 /* ---------- estado ---------- */
 const S={cfg:{nombre:'C.A.G',lema:'Vende lo que ya no usas',operador:'',correo:'',whatsapp:'',cierre:'',apiUrl:'',incrementoPct:5,plazoPagoHoras:48,codigosSha256:[],url:'',plazoRezagoMeses:3,comisionPct:10,rezago:false,
+    /* Cobros en línea: solo datos públicos. Las llaves privadas y el secreto de integridad nunca van en la página */
+    pagos:{pasarelas:[],wompiLlavePublica:'',redireccion:''},
     /* Envío que paga el comprador: tarifa fija por zona y tamaño, más seguro (referencia de mercado nov. 2026, a calibrar con la cotización real) */
     envioTarifas:{urbano:{sobre:8000,pequeno:10000,mediano:14000,grande:22000},nacional:{sobre:15000,pequeno:19000,mediano:28000,grande:42000}},seguroPct:2,seguroMin:650,
     /* Desde este valor de venta el envío es gratis para el comprador y lo asume el vendedor */
@@ -687,7 +704,7 @@ function filtros(){const L=lotes();const sedes=[...new Set(L.map(l=>l.sede||l.ci
 
 function sobre(l){const mia=S.mias[l.lote],res=S.resultados[l.lote],ab=abierto(l),c=cierreDe(l),r=c&&restante(c);
   let estado='';
-  if(res){estado=S.ganados[l.lote]||(res.postor&&res.postor===S.uid)?`<span class="pill ok">Usted ganó este lote</span><p class="cierra">Le contactaremos para el pago. Tiene ${+S.cfg.plazoPagoHoras||48} horas.</p>`:`<span class="pill mute">Adjudicado</span>`}
+  if(res){const gw=S.ganados[l.lote];estado=gw||(res.postor&&res.postor===S.uid)?`<span class="pill ok">Usted ganó este lote</span>${gw&&gw.grupo?'<p class="cierra">El pago de su grupo está en «Mis grupos».</p>':gw&&gw.pago?bloquePago(gw.pago):`<p class="cierra">Le contactaremos para el pago. Tiene ${+S.cfg.plazoPagoHoras||48} horas.</p>`}`:`<span class="pill mute">Adjudicado</span>`}
   else if(!ab)estado=`<span class="pill mute">Cerrado</span>`;
   else estado=`<p class="cierra cuando">${c?`Cierra en <b class="mono">${esc(r)}</b>`:'Sin hora de cierre'}</p>`;
   const tuya=mia?`<p class="mia">Su oferta: <b>${money(mia.monto)}</b><br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(mia.codigo||'')}</span></p>`:'';
@@ -892,7 +909,7 @@ function renderPanel(){const P=S.todosPostores,A=S.todasAprob;
     const cerrada=!!(fin&&new Date(fin)<=Date.now());
     const os=(porLote[c]||[]).filter(o=>Number.isFinite(+o.monto)&&+o.monto>0).map(o=>{const ok=(S.todasAprob[o.uid]||{}).estado==='aprobado',tarde=!!(fin&&o.t&&new Date(o.t)>new Date(fin)),bajo=+o.monto<(+l.precio_base||0);return {...o,ok,tarde,bajo,valida:ok&&!tarde&&!bajo}}).sort((a,b)=>(b.valida-a.valida)||(b.monto-a.monto));
     const sinFoto=S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!l.fotos.length;
-    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.tipo==='combinado'?' · combinado para revendedores':l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!res?`<button class="btn sm" type="button" data-difundir="${esc(c)}">Llegar al comprador</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
+    return `<section class="grupo"><header><b>${esc(c)}</b><span>${esc(l.titulo)} · base ${money(l.precio_base)} · ${os.length} oferta${os.length===1?'':'s'}${l.tipo==='combinado'?' · combinado para revendedores':l.origen==='particular'?' · vendedor particular':''}${fin&&!res?(restante(fin)?' · cierra en '+esc(restante(fin)):' · cerrado'):''}</span>${sinFoto?'<span class="pill seal">Sin foto: no se muestra en la página</span>':''}${res?`<span class="pill ok">Adjudicado${res.monto?' '+money(res.monto):''}</span><button class="btn alt sm" type="button" data-anular="${esc(c)}">Anular</button>`:''}${S.adjud[c]?`<button class="btn alt sm" type="button" data-msgwin="${esc(c)}">Mensaje al ganador</button>${botonCobro(c)}`:''}${S.adjud[c]&&l.origen==='particular'&&l.vendedor?`<button class="btn alt sm" type="button" data-msgvend="${esc(c)}">Mensaje al vendedor</button>`:''}${L.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-compartir="${esc(c)}">Compartir</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)&&!res?`<button class="btn sm" type="button" data-difundir="${esc(c)}">Llegar al comprador</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-mejorar="${esc(c)}">Mejorar anuncio</button>`:''}${S.lotesDb&&S.lotesDb.some(x=>x.lote===c)?`<button class="btn alt sm" type="button" data-quitar="${esc(c)}">Quitar lote</button>`:''}</header>
     ${os.length?`<div class="tabla"><table><thead><tr><th>Postor</th><th>Oferta</th><th>Código</th><th>Hora</th><th></th></tr></thead><tbody>${os.map((o,k)=>{const p=S.todosPostores[o.uid]||{};const avisos=[!o.ok&&'sin aprobar',o.tarde&&'después del cierre',o.bajo&&'menor que la base'].filter(Boolean);return `<tr><td>${esc(p.nombre||'Postor sin inscripción')}${avisos.map(x=>` <span class="pill warn">${x}</span>`).join('')}<br><span style="color:var(--muted)">${esc(p.celular||'')}</span></td><td class="n">${money(+o.monto)}</td><td class="n">${esc(o.codigo)}</td><td class="n">${esc(fecha(o.t))}</td><td>${res?(res.postor===o.uid?'<span class="pill ok">Ganador</span>':''):!o.valida?'<span style="color:var(--muted)">No se puede adjudicar</span>':!cerrada?`<span style="color:var(--muted)">${fin?'Se adjudica al cierre':'Fije el cierre para adjudicar'}</span>`:`<button class="btn ${k===0?'':'alt'} sm" type="button" data-adj="${esc(c)}" data-uid="${esc(o.uid)}" data-monto="${esc(+o.monto)}">Adjudicar</button>`}</td></tr>`}).join('')}</tbody></table></div>`:''}</section>`}).join('')||'<p>No hay lotes ni ofertas.</p>';
   $('#of_nota').hidden=!codes.length;renderReclamos();renderPubs();renderCanales();renderCombinados();renderGrupos();programarCifras()}
 
@@ -916,6 +933,7 @@ $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.pubmsg)msgVendedor(b.dataset.uid,b.dataset.pubmsg);
   else if(b.dataset.pubvideo){const p=((S.todasPubs[b.dataset.uid]||{}).productos||{})[b.dataset.pubvideo];if(p&&videoOk(p.video))verVideo(p.titulo,p.video)}
   else if(b.dataset.msgwin)msgGanador(b.dataset.msgwin);
+  else if(b.dataset.cobro)dlgCobro(b.dataset.cobro);
   else if(b.dataset.rccomp)ADM(b,()=>comparar(b.dataset.rccomp));
   else if(b.dataset.rcmsg)msgReclamo(b.dataset.rcmsg);
   else if(b.dataset.rccerrar)ADM(b,()=>S.db.doc('reclamos/'+b.dataset.rccerrar).set({...S.reclamos[b.dataset.rccerrar],estado:'cerrado',cerrado:t}));
@@ -1011,7 +1029,7 @@ function abrirGrupo(){const K=GR(),d=$('#dlg');let L=grupoSel().map(x=>lotes().f
       d.querySelector('[data-cerrar]').onclick=()=>d.close();render()}catch(x){b.disabled=false;b.textContent='Enviar propuesta';falla('No se pudo enviar. Intente de nuevo.')}};
   if(!d.open)d.showModal();pinta()}
 function misGrupos(){const d=$('#dlg'),G=Object.values(S.misGrupos||{}).filter(g=>g&&g.estado!=='retirada').sort((a,b)=>String(b.t).localeCompare(String(a.t))),E=S.estadoGrupos||{};
-  const txt=g=>{const e=E[g.id]||{};return e.estado==='vendido'?`<span class="pill ok">Vendido</span> ${e.aceptan} artículo(s) por ${money(e.precio)}${e.total?` · total con entrega ${money(e.total)}`:''}. Le escribimos para el pago.`:e.estado==='cancelado'?'<span class="pill mute">No se completó</span>':`<span class="pill warn">Esperando respuestas</span> ${e.aceptan||0} aceptaron, ${e.rechazan||0} no, ${e.pendientes!=null?e.pendientes:g.items.length} sin responder.`};
+  const txt=g=>{const e=E[g.id]||{};return e.estado==='vendido'?`<span class="pill ok">Vendido</span> ${e.aceptan} artículo(s) por ${money(e.precio)}${e.total?` · total con entrega ${money(e.total)}`:''}.${e.pago?bloquePago(e.pago):' Le escribimos para el pago.'}`:e.estado==='cancelado'?'<span class="pill mute">No se completó</span>':`<span class="pill warn">Esperando respuestas</span> ${e.aceptan||0} aceptaron, ${e.rechazan||0} no, ${e.pendientes!=null?e.pendientes:g.items.length} sin responder.`};
   d.innerHTML=`<div class="cuerpo"><h2>Mis grupos</h2>${G.map(g=>`<section class="grupo"><header><b class="mono">${esc(g.codigo)}</b><span>${g.items.length} artículos · ${esc(g.ciudad||'')}${g.rebaja?` · ${g.rebaja} % menos`:''}</span></header><p style="margin:6px 0">${txt(g)}</p>${(E[g.id]||{}).estado?'':`<button class="btn alt sm" type="button" data-gret="${esc(g.id)}">Retirar propuesta</button>`}</section>`).join('')||'<p>No tiene grupos.</p>'}<div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
   d.querySelector('[data-cerrar]').onclick=()=>d.close();d.querySelectorAll('[data-gret]').forEach(b=>b.onclick=async()=>{const grupos={...S.misGrupos,[b.dataset.gret]:{...S.misGrupos[b.dataset.gret],estado:'retirada',retirada:new Date().toISOString()}};await S.db.doc('ofertas/'+S.uid).set({lotes:S.mias||{},grupos,actualizado:new Date().toISOString()});S.misGrupos=grupos;misGrupos();render()});
   if(!d.open)d.showModal()}
@@ -1064,7 +1082,7 @@ function renderGrupos(){const el=$('#gr_lista');if(!el||!S.admin)return;const G=
     return `<section class="grupo"><header><b class="mono">${esc(g.codigo)}</b><span>${esc(p.nombre||'')} · ${g.items.length} artículos · ${esc(g.ciudad||'')} · ${g.rebaja||0} % menos · ${g.entrega==='retiro'?'retira en bodega':'envío'}${g.parcial?' · acepta parcial':''}</span>${st.cerrado?'<span class="pill ok">Vendido</span>':st.vencido?'<span class="pill warn">Plazo vencido</span>':''}</header>
     <div class="tabla"><table><thead><tr><th>Producto</th><th>Vendedor</th><th>Base</th><th>Propuesta</th><th>Respuesta</th><th></th></tr></thead><tbody>${st.its.map(i=>{const v=S.todosPostores[i.l.vendedor]||{};return `<tr><td>${esc(i.titulo)}<br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(i.lote)}</span></td><td>${esc(v.nombre||'')}</td><td class="n">${money(i.precio_base)}</td><td class="n">${money(i.precio)}</td><td>${i.conflicto?`<span class="pill seal">${esc(i.conflicto)}</span>`:i.r?(i.r.acepta?`<span class="pill ok">Aceptó · firmado</span><br><span class="mono" style="font-size:11px;color:var(--muted)">${esc(fecha(i.r.fecha))} · ${esc(String(i.r.hash||'').slice(0,12))}${(S.firmas||{})[i.k]?' · registrada '+esc(fecha(S.firmas[i.k].registrada)):''}</span>`:'<span class="pill mute">No aceptó</span>'):`<span class="pill warn">${i.enviada?'Esperando':'Por enviar'}</span>`}</td><td>${!i.r&&!i.conflicto&&!st.cerrado?`<button class="btn alt sm" type="button" data-gav="${esc(uid+'|'+g.id+'|'+i.lote)}">Avisar por WhatsApp</button>`:i.r&&i.r.acepta&&i.r.texto?`<button class="btn alt sm" type="button" data-gcopia="${esc(uid+'|'+g.id+'|'+i.lote)}">Enviarle copia</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
     ${st.ok.length?`<p class="nota" style="margin:6px 0">Aceptaron ${st.ok.length}: precio ${money(k.acordado)} − ${k.dp} % de descuento de la página = <b>${money(k.precio)}</b>. Los vendedores reciben ${money(k.clientes)}; la página gana ${money(k.gana)}.${ce?` El comprador paga además ${esc(textoEnvio(ce))}.`:''}${st.ok.length<K.minArticulos?` Faltan ${K.minArticulos-st.ok.length} para el mínimo de ${K.minArticulos}.`:''}</p>`:''}
-    <div class="fila">${st.cerrado?`<button class="btn alt sm" type="button" data-cbord="${esc(g.id)}">Ruta y despacho</button><button class="btn alt sm" type="button" data-msgwin="${esc(g.id)}">Mensaje al ganador</button>`:`<button class="btn sm" type="button" data-gcerrar="${esc(uid+'|'+g.id)}"${st.puede&&bodegaDe(g.ciudad)?'':' disabled'}>Cerrar venta</button>${bodegaDe(g.ciudad)?'':`<span class="nota">Registre la bodega de ${esc(g.ciudad||'la ciudad')} en «Lotes combinados».</span>`}`}</div></section>`}).join('')||'<p>Todavía no hay grupos.</p>'}
+    <div class="fila">${st.cerrado?`<button class="btn alt sm" type="button" data-cbord="${esc(g.id)}">Ruta y despacho</button><button class="btn alt sm" type="button" data-msgwin="${esc(g.id)}">Mensaje al ganador</button>${botonCobro(g.id)}`:`<button class="btn sm" type="button" data-gcerrar="${esc(uid+'|'+g.id)}"${st.puede&&bodegaDe(g.ciudad)?'':' disabled'}>Cerrar venta</button>${bodegaDe(g.ciudad)?'':`<span class="nota">Registre la bodega de ${esc(g.ciudad||'la ciudad')} en «Lotes combinados».</span>`}`}</div></section>`}).join('')||'<p>Todavía no hay grupos.</p>'}
 async function cerrarGrupo(uid,gid){const g=(((S.todasOfertas[uid]||{}).grupos)||{})[gid];if(!g)return;const st=estadoGrupo(uid,g);if(!st.puede)throw new Error('no se puede');
   const k=cuentasGrupo(st.ok.map(i=>({...i.l,precio_base:i.precio_base})),g.rebaja),t=new Date().toISOString(),l=loteGrupo(gid,g.ciudad,k.items);
   await S.db.doc('adjudicaciones/'+idSeguro(gid)).set({lote:gid,postor:uid,monto:k.precio,fecha:t,grupo:true,ciudad:g.ciudad||'',titulo:`grupo de ${k.items.length} artículos`,codigo:g.codigo});
@@ -1072,6 +1090,7 @@ async function cerrarGrupo(uid,gid){const g=(((S.todasOfertas[uid]||{}).grupos)|
   const gg=await S.db.doc('ganados/'+uid).get(),gd=(gg.exists&&gg.data())||{},lotesG={...(gd.lotes||{})};k.items.forEach(i=>lotesG[idSeguro(i.lote)]={lote:i.lote,monto:i.precio,fecha:t,grupo:gid});
   const p=S.todosPostores[uid]||{},ce=costoCombinado(l,k.precio,(p.entrega&&p.entrega.ciudad)||p.ciudad||'','',g.entrega==='retiro');
   await S.db.doc('ganados/'+uid).set({...gd,lotes:lotesG,grupos:{...(gd.grupos||{}),[gid]:{estado:'vendido',aceptan:k.items.length,precio:k.precio,total:k.precio+(ce?ce.total:0)}}});
+  await S.db.doc('adjudicaciones/'+idSeguro(gid)).update({total:k.precio+(ce?ce.total:0)}).catch(()=>{});
   /* Cierra las propuestas: a los que no entraron se les dice que no se completó */
   for(const i of st.its){if(!i.l.vendedor)continue;const gd2=await S.db.doc('decisiones/'+i.l.vendedor).get(),cur=(gd2.exists&&gd2.data())||{},pv=(cur.propuestas||{})[i.k];if(pv)await S.db.doc('decisiones/'+i.l.vendedor).set({...cur,propuestas:{...cur.propuestas,[i.k]:{...pv,estado:'cerrada'}}})}
   setTimeout(()=>verOrdenesCombinado(l),600)}
@@ -1986,8 +2005,82 @@ const temaHost=document.documentElement.getAttribute('data-theme');
 const HERO={t1:$('#h_t1').textContent,t2:$('#h_t2').textContent,lead:$('#h_lead').textContent};
 const DF={logo:'',color:false};
 S.cfgBase={...S.cfg};
+/* ---------- Cobros en línea ----------
+   El cobro vive en «adjudicaciones/<lote>.pago» (solo el operador) y una copia sin datos internos en «ganados/<postor>»,
+   que lee solo el ganador: así nadie más ve quién ganó ni el total. */
+function bloquePago(pg){if(!pg)return '';if(pg.estado==='pagado')return '<p class="cierra"><span class="pill ok">Pago recibido</span> Le avisamos cuando salga el envío.</p>';
+  const E=pg.enlaces||{},bs=Object.keys(PASARELAS).filter(k=>enlacePagoOk(k,E[k])).map(k=>`<a class="btn sm" href="${esc(E[k])}" target="_blank" rel="noopener">Pagar con ${PASARELAS[k].n}</a>`).join('');
+  return `<p class="cierra">Total a pagar: <b>${money(pg.total)}</b>${pg.vence?' · hasta '+esc(fecha(pg.vence)):''}<br><span class="mono" style="font-size:12px">Referencia ${esc(pg.referencia||'')}</span></p>${bs?`<div class="fila">${bs}</div><p class="cierra" style="font-size:12px;color:var(--muted)">Pague solo con estos botones: el pago lo recibe ${esc(S.cfg.operador||S.cfg.nombre||'C.A.G')} y el vendedor cobra cuando usted ya recibió el producto. Nunca le pediremos pagar a una cuenta personal.</p>`:'<p class="cierra">Le escribimos con el enlace de pago.</p>'}`}
+function botonCobro(c){const a=S.adjud[c];if(!a)return '';const pg=a.pago||{};return `<button class="btn ${pg.estado==='pagado'?'alt':''} sm" type="button" data-cobro="${esc(c)}">${pg.estado==='pagado'?'Pagado ✓':pg.referencia?'Cobro enviado':'Cobro'}</button>`}
+function totalCobro(a){if(!a)return 0;if(+a.total>0)return Math.round(+a.total);const ce=(a.recogida&&a.recogida.cobro)||a.cobro;return Math.round((+a.monto||0)+(ce&&ce.total&&ce.paga!=='vendedor'?+ce.total:0))}
+async function guardarPago(c,pago){const a=S.adjud[c];if(!a||!a.postor)throw new Error('sin adjudicación');const id=idSeguro(c);
+  await S.db.doc('adjudicaciones/'+id).update({pago});
+  const pub={referencia:pago.referencia,total:pago.total,vence:pago.vence,enlaces:pago.enlaces||{},estado:pago.estado};
+  const g=await S.db.doc('ganados/'+a.postor).get(),gd=(g.exists&&g.data())||{};
+  if(a.grupo){const gr={...(gd.grupos||{})};gr[c]={...(gr[c]||{}),pago:pub};await S.db.doc('ganados/'+a.postor).set({...gd,lotes:gd.lotes||{},grupos:gr})}
+  else{const L={...(gd.lotes||{})};L[id]={...(L[id]||{lote:c,monto:a.monto,fecha:a.fecha}),pago:pub};await S.db.doc('ganados/'+a.postor).set({...gd,lotes:L})}}
+/* Enlace de Wompi Web Checkout firmado: SHA-256 de referencia + centavos + moneda + vencimiento + secreto de integridad */
+async function enlaceWompi(P,secreto,ref,total,vence,p,c){const cents=String(Math.round(total)*100),exp=new Date(vence).toISOString(),firma=await sha(ref+cents+'COP'+exp+secreto);
+  const q=[['public-key',P.wompiLlavePublica],['currency','COP'],['amount-in-cents',cents],['reference',ref],['signature:integrity',firma],['expiration-time',exp]];
+  const vuelta=P.redireccion||(/^https:\/\//.test(String(S.cfg.url||''))?S.cfg.url:'');if(vuelta)q.push(['redirect-url',vuelta.split('#')[0]+'#lote-'+c]);
+  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.correo||''))q.push(['customer-data:email',p.correo]);if(p.nombre)q.push(['customer-data:full-name',p.nombre]);
+  const cel=String(p.celular||'').replace(/\D/g,'').slice(-10);if(cel.length===10)q.push(['customer-data:phone-number',cel],['customer-data:phone-number-prefix','+57']);
+  const td={CC:'CC',CE:'CE',Pasaporte:'PP'}[p.tipo];if(td&&p.documento)q.push(['customer-data:legal-id',String(p.documento)],['customer-data:legal-id-type',td]);
+  return 'https://checkout.wompi.co/p/?'+q.map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')}
+function msgCobro(c){const a=S.adjud[c],pg=a&&a.pago;if(!pg)return;const p=S.todosPostores[a.postor]||{},l=todosLotes().find(x=>x.lote===c)||{titulo:a.titulo||''},E=pg.enlaces||{};
+  const ls=Object.keys(PASARELAS).filter(k=>enlacePagoOk(k,E[k])).map(k=>`${PASARELAS[k].n}: ${E[k]}`).join('\n');
+  dlgMensaje('Mensaje de cobro',`Hola ${p.nombre||''}. Para pagar ${a.grupo?'su grupo':'el lote'} ${c}${l.titulo?' ('+l.titulo+')':''} en ${S.cfg.nombre||'C.A.G'}:\n\nTotal: ${money(pg.total)}\nReferencia: ${pg.referencia}\nPague hasta: ${fecha(pg.vence)}\n\n${ls}\n\nTambién tiene los botones de pago en su lote en la página. Pague solo con estos enlaces: nunca le pediremos consignar a una cuenta personal.`,telCO(p.celular))}
+function dlgCobro(c){const a=S.adjud[c];if(!a)return;const P=limpiarPagos(S.cfg.pagos),p=S.todosPostores[a.postor]||{},pg=a.pago||{},d=$('#dlg'),api=/^https:\/\//.test(String(S.cfg.apiUrl||''));
+  const ref=pg.referencia||('CAG-'+idSeguro(c).slice(0,40)+'-'+Date.now().toString(36).toUpperCase());
+  const plazo=(+S.cfg.plazoPagoHoras||48)*36e5;let vence=pg.vence||new Date(new Date(a.fecha||Date.now()).getTime()+plazo).toISOString();
+  const E=pg.enlaces||{},otras=P.pasarelas.filter(k=>k!=='wompi');
+  d.innerHTML=`<div class="cuerpo"><h2>Cobro ${a.grupo?'del grupo':'del lote'} ${esc(c)}</h2>
+    <p style="margin:0">${esc(p.nombre||'Ganador')} · referencia <b class="mono">${esc(ref)}</b> · vence ${esc(fecha(vence))}${pg.estado==='pagado'?` <span class="pill ok">Pagado${pg.pasarela&&PASARELAS[pg.pasarela]?' con '+PASARELAS[pg.pasarela].n:''} · ${esc(fecha(pg.pagado))}</span>`:pg.referencia?' <span class="pill warn">Esperando pago</span>':''}</p>
+    ${P.pasarelas.length?'':'<p class="error">Primero active al menos una pasarela en «Cobros en línea».</p>'}
+    <div class="campos">
+      <label class="campo">Total a cobrar (COP)<input id="cb_total" type="number" min="1" step="1" value="${pg.total||totalCobro(a)}"></label>
+      ${P.pasarelas.includes('wompi')?`<label class="campo">Secreto de integridad de Wompi (no se guarda)<input id="cb_wsec" type="password" autocomplete="off" placeholder="${S.secretoWompi?'ya escrito en esta sesión':'prod_integrity_…'}"></label>`:''}
+      ${otras.map(k=>`<label class="campo">Enlace de pago de ${PASARELAS[k].n}${api?' (o créelo con el servidor)':''}<input id="cb_${k}" type="url" value="${esc(E[k]||'')}" placeholder="https://…"></label>`).join('')}
+    </div>
+    <p class="mono" id="cb_estado" style="margin:0"></p>
+    <div class="fila">${P.pasarelas.length?'<button class="btn sm" type="button" id="cb_guardar">Guardar y mostrar al ganador</button>':''}${api&&P.pasarelas.length?'<button class="btn alt sm" type="button" id="cb_api">Crear enlaces con el servidor</button>':''}${api&&pg.referencia?'<button class="btn alt sm" type="button" id="cb_consultar">Consultar estado</button>':''}${pg.referencia?'<button class="btn alt sm" type="button" id="cb_msg">Mensaje con los enlaces</button>':''}</div>
+    ${pg.referencia&&pg.estado!=='pagado'?`<div class="fila"><select id="cb_pas" aria-label="Pasarela con la que pagó">${P.pasarelas.map(k=>`<option value="${k}">${PASARELAS[k].n}</option>`).join('')}<option value="otro">Otro medio</option></select><button class="btn alt sm" type="button" id="cb_pagado">Marcar pagado</button></div><p style="margin:0;font-size:13px;color:var(--muted)">Marque pagado solo después de ver la transacción aprobada en el panel de la pasarela con esta referencia y este total.</p>`:''}
+    <div class="acciones"><button class="btn alt" type="button" data-cerrar>Cerrar</button></div></div>`;
+  const est=m=>{$('#cb_estado').textContent=m},cl=()=>({nombre:p.nombre||'',correo:p.correo||'',celular:p.celular||'',tipo:p.tipo||'',documento:p.documento||''});
+  const guardar=async(enl,total)=>{const t=new Date().toISOString();await guardarPago(c,{...pg,referencia:ref,total,vence,enlaces:enl,estado:pg.estado==='pagado'?'pagado':'pendiente',creado:pg.creado||t,actualizado:t});toast('Cobro guardado: el ganador ya ve los botones de pago.');msgCobro(c)};
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  const bg=$('#cb_guardar');if(bg)bg.onclick=()=>ADM(bg,async()=>{const total=Math.round(+$('#cb_total').value);if(!(total>0))return est('Escriba el total a cobrar.');
+    if(new Date(vence).getTime()<Date.now()+30*6e4)vence=new Date(Date.now()+plazo).toISOString();
+    const enl={};
+    if(P.pasarelas.includes('wompi')){const s=($('#cb_wsec').value||'').trim()||S.secretoWompi||'';
+      if(s){if(!/^(test|prod)_integrity_\S+$/.test(s))return est('El secreto de integridad de Wompi empieza por prod_integrity_ (o test_integrity_ en pruebas). Está en el panel de Wompi → Desarrolladores.');
+        if(s.split('_')[0]!==P.wompiLlavePublica.split('_')[1])return est('El secreto y la llave pública de Wompi son de ambientes distintos (pruebas y producción).');
+        S.secretoWompi=s;enl.wompi=await enlaceWompi(P,s,ref,total,vence,p,c)}
+      else if(E.wompi&&pg.total===total&&pg.vence===vence)enl.wompi=E.wompi}
+    for(const k of otras){const v=($('#cb_'+k).value||'').trim();if(!v)continue;if(!enlacePagoOk(k,v))return est(`Ese enlace no es de ${PASARELAS[k].n}. Cópielo tal cual del panel de ${PASARELAS[k].n}.`);enl[k]=v}
+    if(!Object.keys(enl).length)return est(P.pasarelas.includes('wompi')?'Escriba el secreto de integridad de Wompi o pegue un enlace de pago.':'Pegue al menos un enlace de pago.');
+    await guardar(enl,total)});
+  const ba=$('#cb_api');if(ba)ba.onclick=()=>ADM(ba,async()=>{const total=Math.round(+$('#cb_total').value);if(!(total>0))return est('Escriba el total a cobrar.');
+    if(new Date(vence).getTime()<Date.now()+30*6e4)vence=new Date(Date.now()+plazo).toISOString();
+    let r;try{r=await api({tipo:'pago.crear',referencia:ref,lote:c,total,moneda:'COP',vence,pasarelas:P.pasarelas,comprador:cl()})}catch(e){return est('El servidor no respondió. Pegue los enlaces a mano.')}
+    const enl={};for(const k of P.pasarelas){const u=r&&r.enlaces&&r.enlaces[k];if(enlacePagoOk(k,u))enl[k]=u}
+    if(!Object.keys(enl).length)return est('El servidor no devolvió enlaces válidos.');await guardar(enl,total)});
+  const bq=$('#cb_consultar');if(bq)bq.onclick=()=>ADM(bq,async()=>{let r;try{r=await api({tipo:'pago.estado',referencia:ref})}catch(e){return est('El servidor no respondió.')}
+    if(r&&r.estado==='pagado'&&(!r.total||+r.total===+pg.total)){await guardarPago(c,{...pg,estado:'pagado',pagado:new Date().toISOString(),pasarela:PASARELAS[r.pasarela]?r.pasarela:'',transaccion:String(r.transaccion||'').slice(0,80)});toast('Pago confirmado.');d.close()}
+    else est(r&&r.estado?'Estado en la pasarela: '+String(r.estado).slice(0,40):'Sin pago registrado todavía.')});
+  const bm=$('#cb_msg');if(bm)bm.onclick=()=>msgCobro(c);
+  const bp=$('#cb_pagado');if(bp)bp.onclick=()=>{if(bp.dataset.confirma!=='1'){bp.dataset.confirma='1';bp.textContent='¿Lo vio aprobado en la pasarela?';setTimeout(()=>{if(bp.isConnected){bp.dataset.confirma='';bp.textContent='Marcar pagado'}},5000);return}
+    ADM(bp,async()=>{const k=$('#cb_pas').value;await guardarPago(c,{...pg,estado:'pagado',pagado:new Date().toISOString(),pasarela:PASARELAS[k]?k:'otro'});toast('Marcado como pagado.');d.close()})};
+  if(!d.open)d.showModal()}
+function cargarPagos(){if(!S.admin)return;const P=limpiarPagos(S.cfg.pagos);for(const k of Object.keys(PASARELAS))$('#pg_'+k).checked=P.pasarelas.includes(k);$('#pg_wllave').value=P.wompiLlavePublica;$('#pg_red').value=P.redireccion;
+  const pl=$('#pag_pill');pl.textContent=P.pasarelas.length?P.pasarelas.map(k=>PASARELAS[k].n).join(' · '):'Sin pasarelas';pl.className='pill '+(P.pasarelas.length?'ok':'mute')}
+$('#pg_guardar').onclick=e=>{const b=e.currentTarget,raw={pasarelas:Object.keys(PASARELAS).filter(k=>$('#pg_'+k).checked),wompiLlavePublica:$('#pg_wllave').value,redireccion:$('#pg_red').value},P=limpiarPagos(raw);
+  if(/_integrity_|^prv_/.test(raw.wompiLlavePublica)){$('#pg_wllave').value='';return $('#pg_estado').textContent='Eso es una llave privada o el secreto de integridad: no lo escriba aquí, porque esta configuración es pública. Aquí va la llave que empieza por pub_.'}
+  if($('#pg_wompi').checked&&!P.wompiLlavePublica)return $('#pg_estado').textContent='La llave pública de Wompi empieza por pub_prod_ (o pub_test_ para pruebas).';
+  if(raw.redireccion.trim()&&!P.redireccion)return $('#pg_estado').textContent='La dirección de regreso debe empezar por https://.';
+  ADM(b,async()=>{const t=new Date().toISOString(),base=S.disenoGuardado||limpiarDiseno({});await S.db.doc('config/diseno').set({...base,pagos:P,actualizado:t});$('#pg_estado').textContent='Guardado '+fecha(t)})};
 function limpiarDiseno(x){x=x&&typeof x==='object'?x:{};const s=(v,n)=>String(v??'').trim().slice(0,n),hex=s(x.acento,7),pc=x.comisionPct===''||x.comisionPct==null?'':+x.comisionPct,u=s(x.url,300);
-  return {nombre:s(x.nombre,40),lema:s(x.lema,80),url:/^https:\/\/[^\s<>"']+$/.test(u)?u:'',whatsapp:s(x.whatsapp,20).replace(/[^\d+]/g,''),acento:/^#[0-9a-fA-F]{6}$/.test(hex)?hex.toLowerCase():'',modo:['auto','claro','oscuro'].includes(x.modo)?x.modo:'auto',logo:fotoOk(x.logo)?String(x.logo):'',eyebrow:s(x.eyebrow,80),titulo:s(x.titulo,60),resalte:s(x.resalte,40),lead:s(x.lead,400),comisionPct:Number.isFinite(pc)&&pc>=0&&pc<=50?pc:''}}
+  return {nombre:s(x.nombre,40),lema:s(x.lema,80),url:/^https:\/\/[^\s<>"']+$/.test(u)?u:'',whatsapp:s(x.whatsapp,20).replace(/[^\d+]/g,''),acento:/^#[0-9a-fA-F]{6}$/.test(hex)?hex.toLowerCase():'',modo:['auto','claro','oscuro'].includes(x.modo)?x.modo:'auto',logo:fotoOk(x.logo)?String(x.logo):'',eyebrow:s(x.eyebrow,80),titulo:s(x.titulo,60),resalte:s(x.resalte,40),lead:s(x.lead,400),comisionPct:Number.isFinite(pc)&&pc>=0&&pc<=50?pc:'',pagos:limpiarPagos(x.pagos)}}
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const hexDe=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const lum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -1999,7 +2092,7 @@ function paleta(h){const tinta=contraste(h,'#ffffff')>=contraste(h,'#16191a')?'#
 function avisoContraste(h){const m=[],c1=contraste(h,'#f8f8f5');if(c1<4.5)m.push(`El color no se lee bien como texto sobre el fondo claro (contraste ${c1.toFixed(1).replace('.',',')} a 1; lo mínimo legible es 4,5 a 1). Elija un tono más oscuro.`);
   const p=paleta(h);if(contraste(h,p.claro.ink)<4.5)m.push('El texto de los botones no se lee bien sobre este color. Elija un tono más oscuro o más intenso.');return m.join(' ')}
 function aplicarDiseno(raw){const d=raw?limpiarDiseno(raw):null,B=S.cfgBase||S.cfg;S.diseno=d;
-  for(const k of ['nombre','lema','url','whatsapp'])S.cfg[k]=d&&d[k]?d[k]:B[k];S.cfg.comisionPct=d&&d.comisionPct!==''?d.comisionPct:B.comisionPct;
+  for(const k of ['nombre','lema','url','whatsapp'])S.cfg[k]=d&&d[k]?d[k]:B[k];S.cfg.comisionPct=d&&d.comisionPct!==''?d.comisionPct:B.comisionPct;S.cfg.pagos=d&&d.pagos&&d.pagos.pasarelas.length?d.pagos:B.pagos;
   let css='';if(d&&d.acento){const p=paleta(d.acento),v=x=>`--seal:${x.seal};--seal-ink:${x.ink};--seal-soft:${x.soft}`;css=`:root{${v(p.claro)}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${v(p.oscuro)}}}:root[data-theme="dark"]{${v(p.oscuro)}}`}
   let st=$('#diseno_css');if(!st){st=document.createElement('style');st.id='diseno_css';document.body.appendChild(st)}st.textContent=css;
   const root=document.documentElement,m=d?d.modo:'auto';
@@ -2007,14 +2100,14 @@ function aplicarDiseno(raw){const d=raw?limpiarDiseno(raw):null,B=S.cfgBase||S.c
   const lg=$('#logo'),sv=$('#sello_svg');if(d&&d.logo){lg.onerror=()=>{lg.hidden=true;sv.style.display=''};lg.src=d.logo;lg.hidden=false;sv.style.display='none'}else{lg.hidden=true;lg.removeAttribute('src');sv.style.display=''}
   $('#h_t1').textContent=d&&d.titulo||HERO.t1;$('#h_t2').textContent=d&&d.resalte||HERO.t2;$('#h_lead').textContent=d&&d.lead||HERO.lead;
   aplicarMarca();render()}
-function leerForm(){return limpiarDiseno({nombre:$('#d_nombre').value,lema:$('#d_lema').value,url:$('#d_url').value,whatsapp:$('#d_wa').value,acento:DF.color?$('#d_hex').value.trim():'',modo:$('#d_modo').value,logo:DF.logo,eyebrow:$('#d_eyebrow').value,titulo:$('#d_t1').value,resalte:$('#d_t2').value,lead:$('#d_lead').value,comisionPct:$('#d_comision').value===''?'':+$('#d_comision').value})}
+function leerForm(){return limpiarDiseno({nombre:$('#d_nombre').value,lema:$('#d_lema').value,url:$('#d_url').value,whatsapp:$('#d_wa').value,acento:DF.color?$('#d_hex').value.trim():'',modo:$('#d_modo').value,logo:DF.logo,eyebrow:$('#d_eyebrow').value,titulo:$('#d_t1').value,resalte:$('#d_t2').value,lead:$('#d_lead').value,comisionPct:$('#d_comision').value===''?'':+$('#d_comision').value,pagos:(S.disenoGuardado||{}).pagos})}
 function previa(x){x=x||leerForm();$('#d_prev_nombre').textContent=x.nombre||S.cfg.nombre||'C.A.G';$('#d_prev_lema').textContent=x.lema||'';const im=$('#d_prev_logo');if(x.logo){im.src=x.logo;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
   const av=[];if(x.acento){const m=avisoContraste(x.acento);if(m)av.push(m)}const u=$('#d_url').value.trim();if(u&&!/^https:\/\//.test(u))av.push('El enlace público debe empezar por https://.');
   const a=$('#d_aviso');a.textContent=av.join(' ');a.hidden=!av.length;return av}
 function cargarFormDiseno(){if(!S.admin)return;const d=S.disenoGuardado||{},set=(id,v)=>{$(id).value=v??''};
   set('#d_nombre',S.cfg.nombre);set('#d_lema',S.cfg.lema);const ac=d.acento||'#8c1d2a';set('#d_color',ac);set('#d_hex',ac);DF.color=!!d.acento;DF.logo=d.logo||'';
   set('#d_modo',d.modo||'auto');set('#d_eyebrow',d.eyebrow||'');$('#d_eyebrow').placeholder=$('#eyebrow').textContent;set('#d_t1',d.titulo||HERO.t1);set('#d_t2',d.resalte||HERO.t2);set('#d_lead',d.lead||HERO.lead);
-  set('#d_comision',comision());set('#d_url',S.cfg.url);set('#d_wa',S.cfg.whatsapp);previa();const p=$('#dis_pill');p.textContent=S.disenoGuardado?'Guardado':'Diseño original';p.className='pill mute'}
+  set('#d_comision',comision());set('#d_url',S.cfg.url);set('#d_wa',S.cfg.whatsapp);previa();cargarPagos();const p=$('#dis_pill');p.textContent=S.disenoGuardado?'Guardado':'Diseño original';p.className='pill mute'}
 function vivo(){const x=leerForm();S.disenoBorrador=x;aplicarDiseno(x);previa(x);const p=$('#dis_pill');p.textContent='Vista previa: sin guardar';p.className='pill warn';const g=$('#d_guardar');g.dataset.confirma='';g.textContent='Guardar diseño'}
 let disT;$('#dis_bloque').addEventListener('input',e=>{const id=e.target.id;if(id==='d_logo')return;
   if(id==='d_color'){$('#d_hex').value=e.target.value;DF.color=true}

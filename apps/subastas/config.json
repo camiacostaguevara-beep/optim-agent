@@ -9,6 +9,11 @@
   "apiUrl": "",
   "incrementoPct": 5,
   "plazoPagoHoras": 48,
+  "pagos": {
+    "pasarelas": [],
+    "wompiLlavePublica": "",
+    "redireccion": ""
+  },
   "codigosSha256": [],
   "comisionPct": 10,
   "plazoRezagoMeses": 3,

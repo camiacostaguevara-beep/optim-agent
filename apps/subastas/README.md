@@ -48,6 +48,14 @@ Vista previa (privada): https://claude.ai/artifact/KhN88iBRjhoqpuirMGim5z
   - Las transportadoras se configuran en el panel (`adjudicaciones/_transportadoras`).
   - El vendedor ve el estado: por enviar, enviada, recogida o entregada.
 - **Envío.** Si la venta es menor a `envioGratisDesde` ($300.000), lo paga el comprador aparte de su oferta: tarifa fija por tamaño y zona (misma ciudad u otra ciudad, `envioTarifas`) más un seguro del `seguroPct` % con mínimo de `seguroMin`. Desde $300.000 el envío es gratis para el comprador y lo asume el vendedor: se descuenta de lo que recibe, y él lo ve al poner su precio y en «Mis productos». Se muestra en el lote y en el total antes de sellar la oferta, y va en el mensaje al ganador y en la orden de recogida. No hay contra entrega.
+- **Cobros en línea (diciembre de 2026): Wompi, Mercado Pago y ePayco.** El ganador paga con un botón en su lote (PSE, Nequi, tarjetas, Bancolombia y lo que ofrezca cada pasarela). No hay contra entrega.
+  - En el panel, bloque «Cobros en línea»: se activan las pasarelas, se escribe la llave pública de Wompi (`pub_prod_…`) y, si se quiere, la dirección https a la que vuelve el comprador. Se guarda en `config/diseno.pagos` (o `pagos` en `config.json`), que es pública: la página rechaza ahí cualquier llave privada o secreto de integridad.
+  - En cada lote adjudicado (y en cada grupo cerrado), «Cobro» propone el total (oferta más envío y seguro si los paga el comprador; editable), una referencia única `CAG-<lote>-…` y el vencimiento (`plazoPagoHoras`).
+    - **Wompi:** el operador escribe el secreto de integridad (`prod_integrity_…`) y la página firma el enlace de Web Checkout (SHA-256 de referencia + centavos + `COP` + vencimiento + secreto) con los datos del comprador. El secreto queda solo en la memoria de esa pestaña: nunca se guarda en la base ni en la página.
+    - **Mercado Pago y ePayco:** crear un cobro exige su llave privada, que no puede ir en el navegador. El operador pega el link de pago que crea en el panel de cada pasarela, o la página lo pide al servidor (`apiUrl`, ver abajo).
+    - Un enlace solo se acepta y se muestra si es https y del dominio de su pasarela (`checkout.wompi.co`; `mercadopago.com.co`, `mpago.la`, `mpago.li`; `epayco.co`, `payco.link`…), para que nadie meta un enlace falso.
+  - El cobro se guarda en `adjudicaciones/<lote>.pago` (solo el operador) y una copia (referencia, total, vencimiento, enlaces, estado) en `ganados/<comprador>` (solo él la lee), así que el sobre cerrado se mantiene. El ganador ve «Total a pagar» y los botones en su lote; en un grupo, en «Mis grupos». «Mensaje con los enlaces» lo manda también por WhatsApp.
+  - Confirmación: sin servidor, el operador revisa la transacción aprobada en el panel de la pasarela (referencia y total) y toca «Marcar pagado»; el ganador ve «Pago recibido». Con servidor, «Consultar estado» lo pregunta a `apiUrl`. Lo correcto a largo plazo es que el servidor reciba el webhook (evento) de cada pasarela, verifique su firma y marque el pago.
 - **Límites para recoger** (`limites`): hasta 30 kg, 120 cm por lado y 200 cm sumando largo, ancho y alto. El vendedor escribe el peso y las tres medidas; la página calcula el peso cobrable (el mayor entre el real y largo × ancho × alto / 5.000) y el tamaño (sobre, pequeño, mediano o grande). Si se pasa del límite, no deja enviar.
 - **Alto valor** (`altoValorDesde`, $1.000.000): los lotes desde ese precio base llevan el distintivo «Alto valor», tienen filtro propio y botón en la portada. Solo ofertan postores que el operador habilitó con «Habilitar alto valor» (`aprobados/<id>.altoValor`), después de una verificación por videollamada y, si la oferta es alta, un soporte de fondos. La pre-revisión nunca sugiere aprobar un producto de alto valor sin inspección.
 - **Inscripción según el rol.**
@@ -138,6 +146,7 @@ Suba `index.html`, `config.json`, `catalogo.json` y la carpeta `fotos/` a cualqu
 | `apiUrl` | Dirección https que recibe inscripciones y ofertas por POST. Vacío: el postor copia el mensaje y lo envía al operador |
 | `incrementoPct` | Cuánto debe superar una oferta a la anterior del mismo postor |
 | `plazoPagoHoras` | Plazo para pagar después de ganar |
+| `pagos` | `pasarelas` activas (`wompi`, `mercadopago`, `epayco`), `wompiLlavePublica` (`pub_…`) y `redireccion` (https). Solo datos públicos |
 | `codigosSha256` | Lista de SHA-256 de los códigos de postor aprobados. Si tiene elementos, nadie oferta sin un código válido |
 
 Lo que llega a `apiUrl` (JSON):
@@ -146,6 +155,17 @@ Lo que llega a `apiUrl` (JSON):
 { "tipo": "inscripcion", "postor": { "nombre": "…", "tipo": "CC", "documento": "…", "celular": "…", "correo": "…", "ciudad": "…", "fecha": "ISO" } }
 { "tipo": "oferta", "postor": { … }, "lote": "LOTE-CST-1042", "monto": 200000, "t": "ISO", "codigo": "OF-1A2B3C4D" }
 ```
+
+Cobros (si se usan «Crear enlaces con el servidor» o «Consultar estado»):
+
+```json
+{ "tipo": "pago.crear", "referencia": "CAG-L1-…", "lote": "L1", "total": 212000, "moneda": "COP", "vence": "ISO", "pasarelas": ["wompi", "mercadopago", "epayco"], "comprador": { "nombre": "…", "correo": "…", "celular": "…", "tipo": "CC", "documento": "…" } }
+→ { "enlaces": { "wompi": "https://checkout.wompi.co/…", "mercadopago": "https://www.mercadopago.com.co/…", "epayco": "https://…epayco.co/…" } }
+{ "tipo": "pago.estado", "referencia": "CAG-L1-…" }
+→ { "estado": "pagado" | "pendiente" | "rechazado", "pasarela": "wompi", "total": 212000, "transaccion": "…" }
+```
+
+El servidor guarda las llaves privadas (Wompi `prv_…` y secreto de eventos, Mercado Pago `access_token`, ePayco `p_key`/llave privada), crea los cobros con la API de cada pasarela y verifica la firma de sus webhooks antes de responder «pagado».
 
 El servidor debe validar el monto, la hora de cierre y que el postor esté aprobado. La validación del navegador (incluido el código de postor) es una ayuda para el usuario, no un control de seguridad.
 
