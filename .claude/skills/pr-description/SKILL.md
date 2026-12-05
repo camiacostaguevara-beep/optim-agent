@@ -19,7 +19,6 @@ Escribe la descripción **en español**, con lo que muestran el diff y las prueb
 3. **Si el PR ya existe:** lee su descripción actual con `gh api repos/{owner}/{repo}/pulls/{n}`. Partes de ella al actualizarla: conserva lo que sigue siendo cierto, agrega lo nuevo y quita lo que el código ya no hace.
 4. **Pruebas:** junta las que se corrieron en esta sesión y su resultado.
    - `pytest`, `ruff check …` (ver CLAUDE.md).
-   - Pruebas de navegador de `apps/`, que no se suben al repositorio.
    - Si algo no se corrió, va en "Sin probar"; nunca lo marques como probado.
 
 ## 2. Estructura
@@ -56,8 +55,6 @@ Sin probar:
 ## 3. Reglas de este repositorio
 
 **Qué va en cada sección**
-- **Las dos partes del repositorio van por separado.** Los cambios del paquete de Python (`optim_agent/`, pruebas, scripts, docs) y los de las páginas (`apps/custodia` y `apps/subastas`) van en viñetas distintas.
-- **Páginas publicadas:** si un cambio en `apps/` se publicó como artifact, nombra la página (Custodia o Martillo).
 - **Reglas que cambian:** di si cambian las reglas de acceso a la base de datos, el plazo legal de 3 meses, la exigencia de foto o la privacidad del sobre cerrado. Esas reglas están en CLAUDE.md.
 - **Benchmarks:** si cambian, la descripción debe decir modelo, esfuerzo, política de contexto, presupuesto de pruebas, semillas, versión del espacio de búsqueda y línea base (CONTRIBUTING.md).
 - **Sin probar:** di lo que de verdad no se verificó. Por ejemplo: la IA en vivo, el portapapeles o la cámara dentro de claude.ai, un servidor `apiUrl` real.

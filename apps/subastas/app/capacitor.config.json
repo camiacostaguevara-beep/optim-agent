@@ -1,8 +1,0 @@
-{
-  "appId": "co.cag.app",
-  "appName": "C.A.G",
-  "webDir": "www",
-  "android": { "backgroundColor": "#FAF7F2" },
-  "ios": { "backgroundColor": "#FAF7F2" },
-  "server": { "androidScheme": "https" }
-}
